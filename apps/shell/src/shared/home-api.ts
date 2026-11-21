@@ -621,6 +621,12 @@ export interface HomeApi {
   onScreenshotHotkeysChanged(handler: (settings: ScreenshotHotkeysSettings) => void): () => void
   /** open the public GitHub repository in the default browser */
   openGitHubRepo(): Promise<void>
+  /** open the official Facebook Support Group in the default browser */
+  openFacebookGroup(): Promise<void>
+  /** open the official Facebook Fanpage in the default browser */
+  openFacebookPage(): Promise<void>
+  /** open the official YouTube Channel in the default browser */
+  openYouTubeChannel(): Promise<void>
   /** open the VuaOffice website in the default browser */
   openVuaOfficeWebsite(): Promise<void>
   /** current stargazer count of the public repo (null while offline / rate-limited) */
@@ -950,6 +956,9 @@ export const HOME_CHANNELS = {
   pickDefaultSaveDir: 'home:pick-default-save-dir',
   openGenTeam: 'home:open-genteam',
   openGitHubRepo: 'home:open-github-repo',
+  openFacebookGroup: 'home:open-facebook-group',
+  openFacebookPage: 'home:open-facebook-page',
+  openYouTubeChannel: 'home:open-youtube-channel',
   openVuaOfficeWebsite: 'home:open-vuaoffice-website',
   githubStars: 'home:github-stars',
   starPromptShouldShow: 'home:star-prompt-should-show',

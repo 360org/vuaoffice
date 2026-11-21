@@ -628,6 +628,15 @@ const homeApi: HomeApi = {
   async openGitHubRepo() {
     await ipcRenderer.invoke(HOME_CHANNELS.openGitHubRepo)
   },
+  async openFacebookGroup() {
+    await ipcRenderer.invoke(HOME_CHANNELS.openFacebookGroup)
+  },
+  async openFacebookPage() {
+    await ipcRenderer.invoke(HOME_CHANNELS.openFacebookPage)
+  },
+  async openYouTubeChannel() {
+    await ipcRenderer.invoke(HOME_CHANNELS.openYouTubeChannel)
+  },
   async openVuaOfficeWebsite() {
     await ipcRenderer.invoke(HOME_CHANNELS.openVuaOfficeWebsite)
   },

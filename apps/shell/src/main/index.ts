@@ -826,6 +826,9 @@ const GENTEAM_URL = 'https://genoffice.ai/join'
 // 360 CORP credit-usage page opened from the account menu's credits row.
 // Kept main-side so the renderer never supplies the URL.
 const CREDIT_USAGE_URL = 'https://www.genspark.ai/credit-usage'
+const FACEBOOK_GROUP_URL = 'https://www.facebook.com/groups/vuaoffice'
+const FACEBOOK_PAGE_URL = 'https://www.facebook.com/vuaoffice'
+const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@vuahethong'
 const VUAOFFICE_WEBSITE_URL = 'https://vuahethong.net'
 
 // ---- "star us on GitHub" prompt (see star-prompt.ts for the rules) ----
@@ -6034,6 +6037,17 @@ function registerHomeIpc(): void {
     })
   })
 
+  ipcMain.handle(HOME_CHANNELS.openFacebookGroup, () => {
+    shell.openExternal(FACEBOOK_GROUP_URL).catch(() => {})
+  })
+
+  ipcMain.handle(HOME_CHANNELS.openFacebookPage, () => {
+    shell.openExternal(FACEBOOK_PAGE_URL).catch(() => {})
+  })
+
+  ipcMain.handle(HOME_CHANNELS.openYouTubeChannel, () => {
+    shell.openExternal(YOUTUBE_CHANNEL_URL).catch(() => {})
+  })
   ipcMain.handle(HOME_CHANNELS.openVuaOfficeWebsite, () => {
     shell.openExternal(VUAOFFICE_WEBSITE_URL).catch(() => {
       // no browser handler available; nothing actionable for the user here
@@ -6541,6 +6555,19 @@ function helpMenuSubmenu(
           { type: 'separator' as const },
         ]
       : []),
+    {
+      label: 'Nhóm Hỗ Trợ Kỹ Thuật 24/7 (Facebook Group)…',
+      click: () => void shell.openExternal(FACEBOOK_GROUP_URL),
+    },
+    {
+      label: 'Kênh YouTube Hướng Dẫn & Thủ Thuật (@vuahethong)…',
+      click: () => void shell.openExternal(YOUTUBE_CHANNEL_URL),
+    },
+    {
+      label: 'Fanpage Facebook VuaOffice…',
+      click: () => void shell.openExternal(FACEBOOK_PAGE_URL),
+    },
+    { type: 'separator' as const },
     ...extraItems,
     {
       label: tm('menuTroubleshooting'),
