@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(fileURLToPath(import.meta.url), '../..');
 
 // Danh sách các module ứng dụng con độc lập cần giao diện riêng
-const REQUIRED_MODULES = ['docs', 'sheets', 'slides', 'pdf', 'markdown', 'html', 'mail'];
+const REQUIRED_MODULES = ['docs', 'sheets', 'slides', 'pdf', 'markdown', 'html', 'mail', 'erp'];
 
 let violations = [];
 
@@ -113,5 +113,5 @@ if (violations.length > 0) {
   console.error('\n⚠️ Hãy sửa các điểm trên trước khi commit hoặc merge upstream!\n');
   process.exit(1);
 } else {
-  console.log('✅ [Module-Wiring] ĐẠT — Tất cả 7 module (docs, sheets, slides, pdf, markdown, html, mail) đã được đấu nối toàn diện 100%!');
+  console.log('✅ [Module-Wiring] ĐẠT — Tất cả 8 module (docs, sheets, slides, pdf, markdown, html, mail, erp) đã được đấu nối toàn diện 100%!');
 }

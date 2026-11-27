@@ -23,6 +23,8 @@ const RENDERER_DIRS = [
   'apps/markdown/src/renderer',
   'apps/html/src/renderer',
   'apps/mail/src/renderer',
+  'apps/erp/src/renderer',
+  'apps/erp/src/shared',
 ];
 
 const FORBIDDEN_NODE_MODULES = [

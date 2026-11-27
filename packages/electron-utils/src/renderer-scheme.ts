@@ -53,6 +53,8 @@ export type RendererHost =
   | 'help'
   // 360: VuaOffice Mail module
   | 'mail'
+  // 360: VuaOffice ERP (VuaHeThong Pro) module
+  | 'erp'
   // 360: the Screenshots tab, served from the shell's own renderer build
   | 'screenshots'
 

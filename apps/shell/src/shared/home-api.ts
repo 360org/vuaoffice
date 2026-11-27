@@ -459,6 +459,8 @@ export interface HomeApi {
   newPdf(opts?: NewFileOpts): Promise<void>
   /** open VuaOffice Mail tab */
   newMail(): Promise<void>
+  /** open VuaOffice ERP (VuaHeThong Pro) tab */
+  newErp(): Promise<void>
   /** open VuaOffice Screenshots tab */
   newScreenshots(opts?: NewFileOpts): Promise<void>
 
@@ -786,6 +788,9 @@ export interface AccountStatus {
   email?: string
   name?: string
   avatarUrl?: string
+  hasInstance?: boolean
+  instanceUrl?: string
+  plan?: string
 }
 
 /** login flow progress pushed from main (gsk login CLI output) */
@@ -889,6 +894,7 @@ export const HOME_CHANNELS = {
   newHtml: 'home:new-html',
   newPdf: 'home:new-pdf',
   newMail: 'home:new-mail',
+  newErp: 'home:new-erp',
   newScreenshots: 'home:new-screenshots',
   removeRecent: 'home:remove-recent',
   revealPath: 'home:reveal-path',

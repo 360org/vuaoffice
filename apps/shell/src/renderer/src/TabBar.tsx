@@ -173,8 +173,23 @@ function MailIcon() {
   )
 }
 
+function ErpIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 240 240" fill="none" aria-hidden="true">
+      <rect width="240" height="240" rx="48" fill="#0077CD" />
+      <path
+        d="M60 180V80L120 48L180 80V180H140V130H100V180H60Z"
+        fill="#ffffff"
+      />
+      <rect x="85" y="95" width="20" height="20" rx="4" fill="#0077CD" />
+      <rect x="135" y="95" width="20" height="20" rx="4" fill="#0077CD" />
+    </svg>
+  )
+}
+
 const KIND_ICON: Record<TabSummary['kind'], ReactElement> = {
   mail: <MailIcon />,
+  erp: <ErpIcon />,
   home: <HomeIcon />,
   docs: <DocIcon />,
   sheets: <SheetIcon />,

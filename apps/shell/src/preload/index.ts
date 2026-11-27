@@ -257,6 +257,9 @@ const homeApi: HomeApi = {
   async newMail() {
     await ipcRenderer.invoke(HOME_CHANNELS.newMail)
   },
+  async newErp() {
+    await ipcRenderer.invoke(HOME_CHANNELS.newErp)
+  },
   async newScreenshots(opts) {
     await ipcRenderer.invoke(HOME_CHANNELS.newScreenshots, opts)
   },

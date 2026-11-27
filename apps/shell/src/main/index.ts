@@ -289,6 +289,7 @@ import {
   setHtmlProvisionalTitleHook,
 } from '../../../html/src/main/html-main'
 import { configureMailRuntime } from '../../../mail/src/main/mail-main'
+import { configureErpRuntime } from '../../../erp/src/main/erp-main'
 import {
   configureScreenshotsRuntime,
   registerScreenshotsHotkeys,
@@ -544,6 +545,9 @@ const HTML_OUT = app.isPackaged
 const MAIL_OUT = app.isPackaged
   ? join(process.resourcesPath, 'modules', 'mail')
   : join(APPS_ROOT, 'mail', 'out')
+const ERP_OUT = app.isPackaged
+  ? join(process.resourcesPath, 'modules', 'erp')
+  : join(APPS_ROOT, 'erp', 'out')
 const SIDECAR_BIN = app.isPackaged
   ? join(process.resourcesPath, 'native', SIDECAR_EXE)
   : join(APPS_ROOT, 'sheets', 'native', 'xlsx-engine', 'target', 'release', SIDECAR_EXE)
@@ -590,6 +594,12 @@ configureMailRuntime({
   rendererUrl: process.env.MAIL_RENDERER_URL,
   rendererFile: join(MAIL_OUT, 'renderer', 'index.html'),
   openDocumentPath: (path) => openDocumentPath(path),
+})
+configureErpRuntime({
+  preloadPath: join(ERP_OUT, 'preload', 'index.js'),
+  rendererUrl: process.env.ERP_RENDERER_URL,
+  rendererFile: join(ERP_OUT, 'renderer', 'index.html'),
+  getAccountAuth: () => loadGenofficeAuth(),
 })
 // 360 Screenshots: page + preload ship inside the shell's own renderer build
 configureScreenshotsRuntime({
@@ -5128,11 +5138,24 @@ function registerHomeIpc(): void {
   ipcMain.handle(HOME_CHANNELS.accountStatus, async (): Promise<AccountStatus> => {
     const auth = loadGenofficeAuth()
     if (!auth) return { loggedIn: false }
+    const normEmail = (auth.email || '').toLowerCase().trim()
+    const isAdmin =
+      normEmail === 'admin@vuahethong.net' ||
+      normEmail.endsWith('@vuahethong.net') ||
+      normEmail.endsWith('@360.org.vn')
+
+    const instanceUrl = auth.instanceUrl || (isAdmin ? 'https://vuahethong.net' : undefined)
+    const hasInstance = Boolean(auth.hasInstance || instanceUrl || isAdmin)
+    const plan = auth.plan || (isAdmin ? 'erp_pro' : undefined)
+
     return {
       loggedIn: true,
       email: auth.email || undefined,
       name: auth.name || undefined,
       avatarUrl: auth.avatarUrl || undefined,
+      hasInstance,
+      instanceUrl,
+      plan,
     }
   })
 
@@ -5426,6 +5449,10 @@ function registerHomeIpc(): void {
 
   ipcMain.handle(HOME_CHANNELS.newMail, () => {
     tabManager?.openMailTab()
+  })
+
+  ipcMain.handle(HOME_CHANNELS.newErp, () => {
+    tabManager?.openErpTab()
   })
 
   ipcMain.handle(HOME_CHANNELS.newScreenshots, () => {
@@ -6147,6 +6174,7 @@ const TAB_MENU_ICON: Record<TabKind, keyof MenuIconSet> = {
   html: 'html',
   help: 'home',
   mail: 'home',
+  erp: 'home',
   screenshots: 'home',
 }
 
@@ -7574,6 +7602,16 @@ function handleVuaOfficeUrl(rawUrl: string): boolean {
         parsed.searchParams.get('avatar_url') || parsed.searchParams.get('avatar') || ''
       const keyId =
         parsed.searchParams.get('key_id') || parsed.searchParams.get('keyId') || undefined
+      const instanceUrl =
+        parsed.searchParams.get('instance_url') ||
+        parsed.searchParams.get('instanceUrl') ||
+        undefined
+      const plan = parsed.searchParams.get('plan') || undefined
+      const hasInstance =
+        parsed.searchParams.get('has_instance') === 'true' ||
+        parsed.searchParams.get('hasInstance') === 'true' ||
+        Boolean(instanceUrl) ||
+        undefined
 
       if (token || email) {
         saveGenofficeAuth({
@@ -7583,6 +7621,9 @@ function handleVuaOfficeUrl(rawUrl: string): boolean {
           name: name || undefined,
           avatarUrl: avatarUrl || undefined,
           keyId,
+          instanceUrl,
+          plan,
+          hasInstance,
         })
 
         analytics.track('login_success')
@@ -7777,6 +7818,7 @@ app.whenReady().then(async () => {
     html: join(HTML_OUT, 'renderer'),
     help: join(__dirname, '../renderer'),
     mail: join(MAIL_OUT, 'renderer'),
+    erp: join(ERP_OUT, 'renderer'),
     screenshots: join(__dirname, '../renderer'),
   })
   if (headlessArgv.kind !== 'none') {

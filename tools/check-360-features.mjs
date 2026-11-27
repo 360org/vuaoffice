@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const ROOT = process.cwd();
 
-console.log('🔍 [360-Features] Đang kiểm tra tính vẹn toàn của 10 tính năng độc quyền 360 CORP...');
+console.log('🔍 [360-Features] Đang kiểm tra tính vẹn toàn của 14 tính năng độc quyền 360 CORP...');
 
 const checks = [
   {
@@ -103,6 +103,16 @@ const checks = [
              captureArgs.includes('DEFAULT_SCREENSHOT_HOTKEYS') &&
              captureArgs.includes('isValidAccelerator');
     }
+  },
+  {
+    name: '14. Siêu ứng dụng VuaHeThong Pro & Odoo Client Instance SaaS (apps/erp)',
+    test: () => {
+      const erpMain = fs.existsSync(path.join(ROOT, 'apps/erp/src/main/erp-main.ts'));
+      const erpApp = fs.existsSync(path.join(ROOT, 'apps/erp/src/renderer/src/ErpApp.tsx'));
+      const homeCode = fs.readFileSync(path.join(ROOT, 'apps/shell/src/renderer/src/Home.tsx'), 'utf8');
+      const tabMgr = fs.readFileSync(path.join(ROOT, 'apps/shell/src/main/tab-manager.ts'), 'utf8');
+      return erpMain && erpApp && homeCode.includes('VuaHeThong Pro') && tabMgr.includes('openErpTab');
+    }
   }
 ];
 
@@ -126,4 +136,4 @@ if (!allPassed) {
   process.exit(1);
 }
 
-console.log('\n🎉 [360-Features] ĐẠT — Toàn bộ 13/13 tính năng độc quyền của 360 CORP được bảo toàn đầy đủ 100%!\n');
+console.log('\n🎉 [360-Features] ĐẠT — Toàn bộ 14/14 tính năng độc quyền của 360 CORP được bảo toàn đầy đủ 100%!\n');

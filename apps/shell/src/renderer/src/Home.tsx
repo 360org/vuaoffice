@@ -3387,6 +3387,20 @@ export function Home() {
     void window.aiOffice.newMail()
   }
 
+  const isVuaHethongAdmin = Boolean(
+    accountStatus?.email &&
+      (accountStatus.email.toLowerCase() === 'admin@vuahethong.net' ||
+        accountStatus.email.toLowerCase().endsWith('@vuahethong.net') ||
+        accountStatus.email.toLowerCase().endsWith('@360.org.vn')),
+  )
+  const hasErpInstance = Boolean(
+    accountStatus?.hasInstance || accountStatus?.instanceUrl || isVuaHethongAdmin,
+  )
+  const handleNewErp = () => {
+    if (!hasErpInstance) return
+    void window.aiOffice.newErp?.()
+  }
+
   const NEW_ITEMS = [
     {
       ext: 'screenshots',
@@ -3439,6 +3453,18 @@ export function Home() {
       badge: isDevMode ? 'AI' : 'Soon',
       disabled: !isDevMode,
     },
+    {
+      ext: 'erp',
+      title: 'VuaHeThong Pro',
+      sub: hasErpInstance
+        ? (accountStatus?.instanceUrl
+            ? new URL(accountStatus.instanceUrl).hostname
+            : (isVuaHethongAdmin ? 'vuahethong.net' : 'Odoo Enterprise'))
+        : 'Chưa kích hoạt',
+      action: handleNewErp,
+      badge: hasErpInstance ? 'PRO' : undefined,
+      disabled: !hasErpInstance,
+    },
   ]
 
   function renderQuickCards() {
@@ -3449,13 +3475,17 @@ export function Home() {
             key={item.ext}
             className={`quick-card${item.disabled ? ' is-disabled' : ''}`}
             onClick={() => void item.action()}
-            title={item.disabled ? 'Available in Developer Mode' : undefined}
+            title={item.disabled ? (item.ext === 'erp' ? 'Dành riêng cho tài khoản Client Instance (gói VuaHeThong Pro)' : 'Available in Developer Mode') : undefined}
           >
             <FileBadge ext={item.ext} size={30} />
             <span className="quick-text">
               <span className="quick-title-row">
                 <span className="quick-title">{item.title}</span>
-                <span className={item.badge === 'Soon' ? 'soon-chip' : 'ai-chip'}>{item.badge}</span>
+                {item.badge && (
+                  <span className={item.badge === 'Soon' ? 'soon-chip' : item.badge === 'PRO' ? 'ai-chip' : 'ai-chip'}>
+                    {item.badge}
+                  </span>
+                )}
               </span>
               <span className="quick-sub">{item.sub}</span>
             </span>

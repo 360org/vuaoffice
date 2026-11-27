@@ -46,6 +46,7 @@ import {
   slidesIsDirty,
 } from '../../../slides/src/main/slides-main'
 import { createMailView } from '../../../mail/src/main/mail-main'
+import { createErpView } from '../../../erp/src/main/erp-main'
 import {
   createScreenshotsView,
   requestScreenshotsClose,
@@ -567,6 +568,28 @@ export class TabManager {
       kind: 'mail',
       view,
       title: 'VuaOffice Mail',
+      lastActiveAt: Date.now(),
+    })
+    this.activateTab(id)
+    return id
+  }
+
+  openErpTab(): string {
+    const existing = this.tabs.find((t) => t.kind === 'erp')
+    if (existing) {
+      this.activateTab(existing.id)
+      return existing.id
+    }
+    const view = createErpView()
+    const id = `t${this.nextId++}`
+    this.shellWindow.contentView.addChildView(view)
+    view.setVisible(false)
+    this.trackHtmlFullScreen(view)
+    this.tabs.push({
+      id,
+      kind: 'erp',
+      view,
+      title: 'VuaHeThong Pro',
       lastActiveAt: Date.now(),
     })
     this.activateTab(id)

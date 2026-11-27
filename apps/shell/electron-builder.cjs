@@ -316,6 +316,8 @@ function assertModuleTreesPresent() {
     '../pdf/out',
     '../markdown/out',
     '../html/out',
+    '../mail/out',
+    '../erp/out',
     '../../packages/cli/dist/genoffice.cjs',
     '../../packages/cli/dist/node_modules/jsdom',
   ]) {
@@ -652,6 +654,10 @@ const config = {
     {
       from: '../mail/out',
       to: 'modules/mail',
+    },
+    {
+      from: '../erp/out',
+      to: 'modules/erp',
     },
     // PDF text editing engines: the bundled main resolves these under
     // Resources/wasm when node_modules is absent (apps/pdf/src/main/wasm-path.ts)

@@ -31,6 +31,7 @@
     "@genoffice/docs": "*",
     "@genoffice/docx-engine": "*",
     "@genoffice/electron-utils": "*",
+    "@genoffice/erp": "*",
     "@genoffice/cli": "*",
     "@genoffice/i18n": "*",
     "@genoffice/mail": "*",

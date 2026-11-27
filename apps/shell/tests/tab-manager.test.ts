@@ -833,7 +833,7 @@ describe('file path bookkeeping', () => {
     }
     // file-less tabs (the in-app manual) have no path to rename, so they are
     // opened by the enumeration but must not demand a RENAMABLE case
-    const fileless = new Set(['help', 'mail', 'screenshots'])
+    const fileless = new Set(['help', 'mail', 'screenshots', 'erp'])
     expect([...new Set(opened.filter((k) => !fileless.has(k)))].sort()).toEqual(
       RENAMABLE.map((c) => c.kind).sort(),
     )

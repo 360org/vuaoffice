@@ -139,6 +139,9 @@ export interface GenofficeAuth {
   email?: string
   name?: string
   avatarUrl?: string
+  instanceUrl?: string
+  plan?: string
+  hasInstance?: boolean
 }
 
 
@@ -177,10 +180,48 @@ function readAuthFile(): GenofficeAuth | null {
           ? `https://vuahethong.net/web/image/res.users/${jwtUid}/avatar_128`
           : undefined
 
+    const jwtInstanceUrl =
+      typeof jwt?.instance_url === 'string' && jwt.instance_url
+        ? jwt.instance_url
+        : typeof jwt?.instanceUrl === 'string' && jwt.instanceUrl
+          ? jwt.instanceUrl
+          : undefined
+    const jwtPlan = typeof jwt?.plan === 'string' && jwt.plan ? jwt.plan : undefined
+    const jwtHasInstance =
+      jwt?.has_erp_instance === true ||
+      jwt?.hasInstance === true ||
+      Boolean(jwtInstanceUrl) ||
+      jwtPlan === 'erp_pro'
+
     const email = typeof raw.email === 'string' && raw.email ? raw.email : jwtEmail
     const name = typeof raw.name === 'string' && raw.name ? raw.name : jwtName
     const avatarUrl =
       typeof raw.avatar_url === 'string' && raw.avatar_url ? raw.avatar_url : jwtAvatar
+
+    const normEmail = (email || '').toLowerCase().trim()
+    const isVuaHethongAdmin =
+      normEmail === 'admin@vuahethong.net' ||
+      normEmail.endsWith('@vuahethong.net') ||
+      normEmail.endsWith('@360.org.vn') ||
+      jwt?.uid === 2 ||
+      jwt?.uid === '2'
+
+    const envInstanceUrl = process.env.VUAOFFICE_INSTANCE_URL
+    const instanceUrl =
+      typeof raw.instance_url === 'string' && raw.instance_url
+        ? raw.instance_url
+        : typeof raw.instanceUrl === 'string' && raw.instanceUrl
+          ? raw.instanceUrl
+          : (jwtInstanceUrl || envInstanceUrl || (isVuaHethongAdmin ? 'https://vuahethong.net' : undefined))
+    const plan = typeof raw.plan === 'string' && raw.plan ? raw.plan : (jwtPlan || (isVuaHethongAdmin ? 'erp_pro' : undefined))
+    const hasInstance =
+      raw.has_erp_instance === true ||
+      raw.hasInstance === true ||
+      raw.has_instance === true ||
+      jwtHasInstance ||
+      Boolean(instanceUrl) ||
+      isVuaHethongAdmin ||
+      process.env.VUAOFFICE_ERP_ENABLED === '1'
 
     return {
       apiKey: raw.api_key,
@@ -191,6 +232,9 @@ function readAuthFile(): GenofficeAuth | null {
       ...(email ? { email } : {}),
       ...(name ? { name } : {}),
       ...(avatarUrl ? { avatarUrl } : {}),
+      ...(instanceUrl ? { instanceUrl } : {}),
+      ...(plan ? { plan } : {}),
+      ...(hasInstance !== undefined ? { hasInstance } : {}),
     }
   } catch {
     return null
@@ -232,6 +276,31 @@ function saveAuth(auth: GenofficeAuth): void {
   const name = auth.name || jwtName
   const avatarUrl = auth.avatarUrl || jwtAvatar
 
+  const jwtInstanceUrl =
+    typeof jwt?.instance_url === 'string' && jwt.instance_url
+      ? jwt.instance_url
+      : typeof jwt?.instanceUrl === 'string' && jwt.instanceUrl
+        ? jwt.instanceUrl
+        : undefined
+  const jwtPlan = typeof jwt?.plan === 'string' && jwt.plan ? jwt.plan : undefined
+  const jwtHasInstance =
+    jwt?.has_erp_instance === true ||
+    jwt?.hasInstance === true ||
+    Boolean(jwtInstanceUrl) ||
+    jwtPlan === 'erp_pro'
+
+  const normEmail = (email || '').toLowerCase().trim()
+  const isVuaHethongAdmin =
+    normEmail === 'admin@vuahethong.net' ||
+    normEmail.endsWith('@vuahethong.net') ||
+    normEmail.endsWith('@360.org.vn') ||
+    jwt?.uid === 2 ||
+    jwt?.uid === '2'
+
+  const instanceUrl = auth.instanceUrl || jwtInstanceUrl || (isVuaHethongAdmin ? 'https://vuahethong.net' : undefined)
+  const plan = auth.plan || jwtPlan || (isVuaHethongAdmin ? 'erp_pro' : undefined)
+  const hasInstance = auth.hasInstance ?? (jwtHasInstance || Boolean(instanceUrl) || isVuaHethongAdmin ? true : undefined)
+
   const finalAuth: GenofficeAuth = {
     apiKey: auth.apiKey,
     ...(auth.keyId ? { keyId: auth.keyId } : {}),
@@ -239,24 +308,24 @@ function saveAuth(auth: GenofficeAuth): void {
     ...(email ? { email } : {}),
     ...(name ? { name } : {}),
     ...(avatarUrl ? { avatarUrl } : {}),
+    ...(instanceUrl ? { instanceUrl } : {}),
+    ...(plan ? { plan } : {}),
+    ...(hasInstance !== undefined ? { hasInstance } : {}),
   }
 
-  writeFileSync(
-    path,
-    JSON.stringify(
-      {
-        api_key: finalAuth.apiKey,
-        key_id: finalAuth.keyId,
-        access_token: finalAuth.accessToken,
-        email: finalAuth.email,
-        name: finalAuth.name,
-        avatar_url: finalAuth.avatarUrl,
-      },
-      null,
-      2,
-    ) + '\n',
-    { mode: 0o600 },
-  )
+  const payloadToWrite: Record<string, unknown> = {
+    api_key: finalAuth.apiKey,
+    ...(finalAuth.keyId ? { key_id: finalAuth.keyId } : {}),
+    ...(finalAuth.accessToken ? { access_token: finalAuth.accessToken } : {}),
+    ...(finalAuth.email ? { email: finalAuth.email } : {}),
+    ...(finalAuth.name ? { name: finalAuth.name } : {}),
+    ...(finalAuth.avatarUrl ? { avatar_url: finalAuth.avatarUrl } : {}),
+    ...(finalAuth.instanceUrl ? { instance_url: finalAuth.instanceUrl } : {}),
+    ...(finalAuth.plan ? { plan: finalAuth.plan } : {}),
+    ...(finalAuth.hasInstance !== undefined ? { has_instance: finalAuth.hasInstance } : {}),
+  }
+
+  writeFileSync(path, JSON.stringify(payloadToWrite, null, 2) + '\n', { mode: 0o600 })
   cachedAuth = finalAuth
 }
 
