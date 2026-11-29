@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { ErpAccountStatus } from '../src/shared/types'
 import { resolveOdooBackendUrl } from '../src/shared/url'
+import { createErpSkill } from '../src/renderer/src/ai/erp-skill'
 
 describe('ErpAccountStatus & Backend URL logic', () => {
   it('identifies active instance when instanceUrl is present', () => {
@@ -67,5 +68,56 @@ describe('ErpAccountStatus & Backend URL logic', () => {
     expect(resolveOdooBackendUrl('not-a-url')).toBeUndefined()
     expect(resolveOdooBackendUrl('javascript:alert(1)')).toBeUndefined()
     expect(resolveOdooBackendUrl('file:///etc/passwd')).toBeUndefined()
+  })
+})
+
+describe('createErpSkill tools', () => {
+  const makeSkill = () => {
+    const reloadWebview = vi.fn()
+    const skill = createErpSkill({
+      getScreenContext: async () => ({
+        url: 'https://vuahethong.net/web#model=sale.order&id=10',
+        title: 'SO0010',
+        hashParams: { model: 'sale.order', id: '10' },
+        breadcrumbs: ['Đơn bán hàng', 'SO0010'],
+        visibleText: 'Khách hàng: Công ty 360',
+      }),
+      navigateBackend: async (target) => `https://vuahethong.net${target.startsWith('#') ? `/web${target}` : target}`,
+      reloadWebview,
+      syncOffline: async () => ({ success: true, syncedCount: 2 }),
+    })
+    return { skill, reloadWebview }
+  }
+
+  it('reads current Odoo screen context via erp_get_screen_context', async () => {
+    const { skill } = makeSkill()
+    const res = await skill.executeTool({ id: '1', name: 'erp_get_screen_context', input: {} })
+    expect(res.isError).toBeUndefined()
+    expect(res.output).toContain('sale.order')
+    expect(res.output).toContain('SO0010')
+  })
+
+  it('navigates backend cleanly and rejects empty target', async () => {
+    const { skill } = makeSkill()
+    const err = await skill.executeTool({ id: '2', name: 'erp_navigate', input: { target: '   ' } })
+    expect(err.isError).toBe(true)
+
+    const ok = await skill.executeTool({
+      id: '3',
+      name: 'erp_navigate',
+      input: { target: '#model=purchase.order&view_type=list' },
+    })
+    expect(ok.isError).toBeUndefined()
+    expect(ok.output).toContain('purchase.order')
+  })
+
+  it('reloads webview and runs offline sync tools', async () => {
+    const { skill, reloadWebview } = makeSkill()
+    const rel = await skill.executeTool({ id: '4', name: 'erp_reload', input: {} })
+    expect(reloadWebview).toHaveBeenCalledTimes(1)
+    expect(rel.isError).toBeUndefined()
+
+    const sync = await skill.executeTool({ id: '5', name: 'erp_sync_offline', input: {} })
+    expect(sync.output).toContain('"syncedCount":2')
   })
 })

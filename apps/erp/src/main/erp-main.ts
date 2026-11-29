@@ -1,5 +1,5 @@
 import { rendererUrl } from '@genoffice/electron-utils'
-import { BrowserWindow, WebContentsView, app, ipcMain, net, shell } from 'electron'
+import { BrowserWindow, WebContentsView, app, ipcMain, net, session, shell } from 'electron'
 import { join } from 'node:path'
 import { VUA_ERP_IPC } from '../shared/ipc-events'
 import type { ErpAccountStatus } from '../shared/types'
@@ -15,6 +15,8 @@ export interface ErpRuntimeConfig {
     instanceUrl?: string
     plan?: string
     hasInstance?: boolean
+    accessToken?: string
+    apiKey?: string
   } | null
 }
 
@@ -26,6 +28,24 @@ let runtime: ErpRuntimeConfig = {
 
 let activeErpView: WebContentsView | null = null
 let ipcRegistered = false
+
+const ERP_PARTITION = 'persist:vua-erp'
+
+const LOGIN_CHROME_CLEANUP_CSS = `
+  header#top,
+  footer#bottom,
+  #website_cookies_bar,
+  .o_frontend_to_backend_nav,
+  .o_website_floating_btn,
+  [id*="lucky"],
+  [class*="lucky"],
+  [class*="wheel"] {
+    display: none !important;
+  }
+  main, #wrapwrap {
+    padding-top: 0 !important;
+  }
+`
 
 function resolveErpAuth() {
   const auth = runtime.getAccountAuth?.() ?? null
@@ -46,6 +66,41 @@ function resolveErpAuth() {
     plan: auth?.plan ?? (hasInstance ? 'erp_pro' : undefined),
     email: auth?.email,
     name: auth?.name,
+    token: auth?.accessToken || auth?.apiKey,
+  }
+}
+
+const ssoLastAttempt = new Map<string, number>()
+
+async function tryExchangeSsoSession(instanceUrl?: string, token?: string, force = false): Promise<boolean> {
+  if (!instanceUrl || !token) return false
+  const key = `${instanceUrl}:${token}`
+  const now = Date.now()
+  const last = ssoLastAttempt.get(key) ?? 0
+  if (!force && now - last < 60_000) return false
+  if (force && now - last < 10_000) return false
+  ssoLastAttempt.set(key, now)
+
+  try {
+    const origin = new URL(instanceUrl).origin
+    const erpSession = session.fromPartition(ERP_PARTITION)
+
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), 3000)
+    try {
+      const res = await erpSession.fetch(`${origin}/sso/session-login?redirect=/web`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
+        redirect: 'manual',
+        signal: controller.signal,
+      })
+      return res.status === 302 || res.status === 200 || res.type === 'opaqueredirect'
+    } finally {
+      clearTimeout(timer)
+    }
+  } catch {
+    return false
   }
 }
 
@@ -57,8 +112,15 @@ export function initErpBackend(): void {
   if (ipcRegistered) return
   ipcRegistered = true
 
+  const erpSession = session.fromPartition(ERP_PARTITION)
+  erpSession.setPermissionRequestHandler((_wc, permission, callback) => {
+    callback(permission !== 'notifications')
+  })
+  erpSession.setPermissionCheckHandler((_wc, permission) => permission !== 'notifications')
+
   ipcMain.handle(VUA_ERP_IPC.GET_STATUS, async (): Promise<ErpAccountStatus> => {
-    const resolved = resolveErpAuth()
+    const { token, ...resolved } = resolveErpAuth()
+    await tryExchangeSsoSession(resolved.instanceUrl, token)
     return {
       ...resolved,
       isOnline: net.isOnline(),
@@ -106,7 +168,7 @@ export function createErpView(): WebContentsView {
   })
 
   view.webContents.on('did-attach-webview', (_event, guestWebContents) => {
-    const { backendUrl, instanceUrl } = resolveErpAuth()
+    const { backendUrl, instanceUrl, email, token } = resolveErpAuth()
     const instanceOrigin = instanceUrl ? new URL(instanceUrl).origin : ''
 
     const redirectToBackendIfFrontend = (targetUrl: string): string | null => {
@@ -130,6 +192,33 @@ export function createErpView(): WebContentsView {
       return null
     }
 
+    const applyLoginPagePolish = (url: string) => {
+      try {
+        const parsed = new URL(url)
+        if (parsed.origin === instanceOrigin && parsed.pathname.startsWith('/web/login')) {
+          if (token && backendUrl) {
+            void tryExchangeSsoSession(instanceUrl, token, true).then((ok) => {
+              if (ok && !guestWebContents.isDestroyed()) {
+                void guestWebContents.loadURL(backendUrl)
+              }
+            })
+          }
+          void guestWebContents.insertCSS(LOGIN_CHROME_CLEANUP_CSS).catch(() => {})
+          if (email) {
+            const safeEmail = JSON.stringify(email)
+            void guestWebContents
+              .executeJavaScript(
+                `(() => {
+                  const el = document.querySelector('input[name="login"], input#login');
+                  if (el && !el.value) el.value = ${safeEmail};
+                })();`,
+              )
+              .catch(() => {})
+          }
+        }
+      } catch {}
+    }
+
     guestWebContents.on('will-navigate', (navEvent, url) => {
       const forcedBackend = redirectToBackendIfFrontend(url)
       if (forcedBackend && forcedBackend !== url) {
@@ -142,7 +231,13 @@ export function createErpView(): WebContentsView {
       const forcedBackend = redirectToBackendIfFrontend(url)
       if (forcedBackend && forcedBackend !== url) {
         void guestWebContents.loadURL(forcedBackend)
+        return
       }
+      applyLoginPagePolish(url)
+    })
+
+    guestWebContents.on('dom-ready', () => {
+      applyLoginPagePolish(guestWebContents.getURL())
     })
 
     guestWebContents.setWindowOpenHandler(({ url }) => {
