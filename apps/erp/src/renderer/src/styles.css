@@ -72,12 +72,12 @@ body,
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   border: none;
   background: none;
-  border-radius: 6px;
-  padding: 4px 8px 5px;
-  font-size: 11.5px;
+  border-radius: 4px;
+  padding: 4px 7px 6px;
+  font-size: 12px;
   font-family: inherit;
   white-space: nowrap;
   cursor: pointer;
@@ -86,7 +86,7 @@ body,
 }
 
 .rb-big-icon {
-  min-height: 24px;
+  min-height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -166,7 +166,7 @@ body,
   justify-content: space-between;
 }
 
-/* Workspace Split: AI Panel + Odoo WebView */
+/* Workspace Split: AI Panel + VuaHeThong WebView */
 .erp-workspace {
   display: flex;
   flex: 1;
@@ -555,19 +555,29 @@ html[data-ai-panel-side='right'] .ai-panel-resizer {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
   margin-left: auto;
+  flex-shrink: 0;
   border: none;
-  border-radius: 8px;
-  background: var(--accent);
-  color: var(--color-btn-primary-text);
+  border-radius: 35%;
+  background: transparent;
   cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ai-send-btn img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ai-send-btn:hover:not(:disabled) {
+  filter: brightness(0.92);
 }
 
 .ai-send-btn:disabled {
-  background: var(--surface-subtle);
-  color: var(--text-tertiary);
   cursor: default;
 }
 

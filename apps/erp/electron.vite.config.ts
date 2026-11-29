@@ -8,6 +8,8 @@ export default defineConfig({
         exclude: ['@genoffice/i18n', '@genoffice/electron-utils', '@genoffice/ai-provider'],
       }),
     ],
+    // node:sqlite is a Node 22+ builtin the bundler's builtin list may predate
+    build: { rollupOptions: { external: ['node:sqlite'] } },
   },
   preload: {
     plugins: [externalizeDepsPlugin({ exclude: ['@genoffice/i18n'] })],

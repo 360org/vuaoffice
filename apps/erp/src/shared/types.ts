@@ -7,6 +7,8 @@ export interface ErpAccountStatus {
   name?: string
   isOnline: boolean
   offlineCount: number
+  cachedCount?: number
+  lastSyncedAt?: number
 }
 
 export interface ErpAttachmentMeta {
@@ -21,11 +23,38 @@ export interface ErpAttachmentAddResult {
   rejected: string[]
 }
 
+export interface SystemRpcRequest {
+  model: string
+  method: string
+  args?: unknown[]
+  kwargs?: Record<string, unknown>
+}
+
+export interface SystemRpcResponse<T = unknown> {
+  ok: boolean
+  result?: T
+  error?: string
+  fromCache?: boolean
+  queuedOffline?: boolean
+  clientUuid?: string
+  tempName?: string
+}
+
+export interface ErpSyncResult {
+  success: boolean
+  syncedCount: number
+  cachedCount?: number
+  failedCount?: number
+  resequenced?: Array<{ model: string; from: string; to?: string; id?: number }>
+  errors?: string[]
+}
+
 export interface VuaErpApi {
   getStatus(): Promise<ErpAccountStatus>
-  openInBrowser(): Promise<void>
+  openInBrowser(currentUrl?: string): Promise<void>
   reload(): Promise<void>
-  syncOffline(): Promise<{ success: boolean; syncedCount: number }>
+  syncOffline(): Promise<ErpSyncResult>
+  callSystemRpc?<T = unknown>(req: SystemRpcRequest): Promise<SystemRpcResponse<T>>
   getAiSettings?: () => Promise<any>
   setAiSettings?: (settings: unknown) => Promise<void>
   onAiSettingsChanged?: (handler: () => void) => () => void

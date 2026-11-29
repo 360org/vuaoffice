@@ -18,6 +18,7 @@ import { tmpdir } from 'node:os'
 import {
   BrowserWindow,
   Menu,
+  MenuItem,
   app,
   clipboard,
   dialog,
@@ -4214,38 +4215,26 @@ function ensureFolderWatchers(): void {
 function withUserGuide(): void {
   const menu = Menu.getApplicationMenu()
   if (!menu) return
-  const userGuide = {
+  const userGuide: MenuItemConstructorOptions = {
     label: tm('menuUserGuide'),
     accelerator: 'F1',
     click: () => tabManager?.openHelpTab(),
   }
   const help = menu.items.find((item) => item.role === 'help')
   // Slides and Sheets build a File/Edit/View template with no Help menu at
-  // all, so there is nothing to insert into — one is created instead. Without
-  // this the manual would be reachable from four of the seven tab kinds.
+  // all, so there is nothing to insert into — one is created instead.
   if (!help) {
-    menu.append(
-      Menu.buildFromTemplate([{ role: 'help', label: tm('menuHelp'), submenu: [userGuide] }])
-        .items[0]!,
-    )
+    menu.append(new MenuItem({ role: 'help', label: tm('menuHelp'), submenu: [userGuide] }))
+    Menu.setApplicationMenu(menu)
     return
   }
   const submenu = help.submenu
   if (!submenu || submenu.items.some((i) => i.accelerator === 'F1')) return
-  // A separator survives a template only *between* two real items — Electron
-  // drops one at either end, so `[userGuide, separator]` builds a single item
-  // and the destructure below used to hand `undefined` to `insert`, which threw
-  // "Invalid item" and took the main process down on the next tab switch. The
-  // third entry is filler, discarded; the type check is what stops this from
-  // silently regressing if Electron's rule ever changes again.
-  const [item, separator] = Menu.buildFromTemplate([
-    userGuide,
-    { type: 'separator' },
-    { role: 'undo' },
-  ]).items
-  if (!item) return
-  submenu.insert(0, item)
-  if (separator?.type === 'separator') submenu.insert(1, separator)
+  submenu.insert(0, new MenuItem(userGuide))
+  submenu.insert(1, new MenuItem({ type: 'separator' }))
+  // Rebuild macOS native NSMenu from the updated Electron model so inserted
+  // items and separators never drift out of sync with AppKit.
+  Menu.setApplicationMenu(menu)
 }
 
 function applyMenuFor(kind: TabKind): void {
@@ -6574,6 +6563,12 @@ function helpMenuSubmenu(
   const isDevMode = savedSettings.developerMode === true
 
   return [
+    {
+      label: tm('menuUserGuide'),
+      accelerator: 'F1',
+      click: () => tabManager?.openHelpTab(),
+    },
+    { type: 'separator' as const },
     ...(process.platform !== 'darwin'
       ? [
           {
@@ -6984,12 +6979,12 @@ function buildHtmlMenu(): void {
     {
       role: 'help',
       label: tm('menuHelp'),
-      submenu: [
+      submenu: helpMenuSubmenu([
         { label: tm('thirdPartyNotices'), click: () => void openThirdPartyNotices() },
         { type: 'separator' },
         checkUpdatesMenuItem(appMenuLabels(currentLang())),
         aboutMenuItem(appMenuLabels(currentLang())),
-      ],
+      ]),
     },
   ]
   Menu.setApplicationMenu(Menu.buildFromTemplate(template))

@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "license": "Apache-2.0",
   "private": true,
-  "description": "VuaOffice ERP module: Odoo Client Instance integration with offline cache, instant FTS search and cross-app AI sync",
+  "description": "VuaOffice ERP module: VuaHeThong Client Instance integration with offline cache, instant FTS search and cross-app AI sync",
   "main": "out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",

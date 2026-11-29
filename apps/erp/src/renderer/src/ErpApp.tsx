@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { applyAiPanelPrefs, DEFAULT_AI_PANEL_PREFS, type AiPanelPrefs } from '@genoffice/ui'
-import type { ErpAccountStatus } from '../../shared/types'
-import { resolveOdooBackendUrl } from '../../shared/url'
+import type { ErpAccountStatus, ErpSyncResult } from '../../shared/types'
+import { resolveSystemBackendUrl } from '../../shared/url'
 import { ErpAiPanel, VuaAiMark } from './ai/ErpAiPanel'
 import type { ErpAiDeps, ErpScreenContext } from './ai/erp-skill'
 
@@ -15,6 +15,7 @@ interface WebviewElement extends HTMLElement {
   canGoBack(): boolean
   canGoForward(): boolean
   getURL(): string
+  loadURL?(url: string): Promise<void>
   executeJavaScript(code: string): Promise<any>
 }
 
@@ -129,7 +130,10 @@ export function ErpApp(): React.ReactElement {
   useEffect(() => {
     void loadStatus()
 
-    const handleOnline = () => setStatus((prev) => ({ ...prev, isOnline: true }))
+    const handleOnline = () => {
+      setStatus((prev) => ({ ...prev, isOnline: true }))
+      void window.vuaErpApi?.syncOffline().then(() => void loadStatus())
+    }
     const handleOffline = () => setStatus((prev) => ({ ...prev, isOnline: false }))
     window.addEventListener('online', handleOnline)
     window.addEventListener('offline', handleOffline)
@@ -182,7 +186,7 @@ export function ErpApp(): React.ReactElement {
     }
   }, [status.hasInstance, status.backendUrl, status.instanceUrl])
 
-  const targetBackendUrl = status.backendUrl || resolveOdooBackendUrl(status.instanceUrl)
+  const targetBackendUrl = status.backendUrl || resolveSystemBackendUrl(status.instanceUrl)
   const instanceHostname = status.instanceUrl ? new URL(status.instanceUrl).hostname : ''
 
   const handleReload = useCallback(() => {
@@ -199,7 +203,7 @@ export function ErpApp(): React.ReactElement {
     }
   }, [targetBackendUrl])
 
-  const handleSync = useCallback(async () => {
+  const handleSync = useCallback(async (): Promise<ErpSyncResult> => {
     setSyncing(true)
     try {
       const res = await window.vuaErpApi?.syncOffline()
@@ -227,6 +231,9 @@ export function ErpApp(): React.ReactElement {
           const hash = window.location.hash.replace(/^#/, '');
           const hashParams = {};
           for (const [k, v] of new URLSearchParams(hash)) hashParams[k] = v;
+          if (!hashParams.path && window.location.pathname) {
+            hashParams.path = window.location.pathname;
+          }
           const breadcrumbs = Array.from(document.querySelectorAll('.o_breadcrumb li, .breadcrumb-item'))
             .map(el => (el.textContent || '').trim()).filter(Boolean);
           const root = document.querySelector('.o_action_manager, .o_content, main') || document.body;
@@ -256,11 +263,26 @@ export function ErpApp(): React.ReactElement {
             nextUrl = u.toString()
           }
         }
-        wv.src = nextUrl
+        const currentUrl = typeof wv.getURL === 'function' ? wv.getURL() : ''
+        if (currentUrl === nextUrl && typeof wv.reload === 'function') {
+          wv.reload()
+        } else if (typeof wv.executeJavaScript === 'function') {
+          await wv.executeJavaScript(`window.location.href = ${JSON.stringify(nextUrl)}`).catch(() => {
+            wv.src = nextUrl
+          })
+        } else {
+          wv.src = nextUrl
+        }
         return nextUrl
       },
       reloadWebview: handleReload,
       syncOffline: handleSync,
+      callSystemRpc: async (req) => {
+        if (!window.vuaErpApi?.callSystemRpc) {
+          return { ok: false, error: 'Bridge System RPC chưa được khởi tạo.' }
+        }
+        return window.vuaErpApi.callSystemRpc(req)
+      },
     }),
     [handleReload, handleSync, status.instanceUrl, targetBackendUrl],
   )
@@ -278,7 +300,7 @@ export function ErpApp(): React.ReactElement {
             aria-label="VuaAI Pro"
           >
             <span className="rb-big-icon">
-              <VuaAiMark size={24} />
+              <VuaAiMark size={26} />
             </span>
             <span>VuaAI Pro</span>
           </button>
@@ -324,7 +346,7 @@ export function ErpApp(): React.ReactElement {
                   type="button"
                   className="rb-big"
                   onClick={handleBackendHome}
-                  data-tip="Trang chính Odoo Backend (/web)"
+                  data-tip="Trang chính VuaHeThong Backend (/web)"
                 >
                   <span className="rb-big-icon">
                     <IconBackendHome />
@@ -341,7 +363,13 @@ export function ErpApp(): React.ReactElement {
                   <span className="rb-big-icon">
                     <IconSync />
                   </span>
-                  <span>{syncing ? 'Đang đồng bộ' : 'Đồng bộ'}</span>
+                  <span>
+                    {syncing
+                      ? 'Đang đồng bộ'
+                      : status.offlineCount > 0
+                        ? `Đồng bộ (${status.offlineCount})`
+                        : 'Đồng bộ'}
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -372,9 +400,9 @@ export function ErpApp(): React.ReactElement {
       {!status.isOnline && status.hasInstance && (
         <div className="erp-offline-banner">
           <span>
-            <strong>Chế độ Ngoại tuyến</strong>: Dữ liệu đang lưu tạm cục bộ và sẽ tự động đồng bộ khi có mạng trở lại.
+            <strong>Chế độ Ngoại tuyến</strong>: Đang phục vụ từ bộ nhớ đệm cục bộ ({status.cachedCount ?? 0} bản ghi) và lưu tạm thao tác mới vào hàng đợi.
           </span>
-          {status.offlineCount > 0 && <span>Đang chờ: {status.offlineCount} bản ghi</span>}
+          {status.offlineCount > 0 && <span>Chờ đồng bộ: {status.offlineCount} thao tác</span>}
         </div>
       )}
 
@@ -406,7 +434,7 @@ export function ErpApp(): React.ReactElement {
               <div className="erp-empty-card">
                 <h2 className="erp-empty-title">Phân hệ VuaHeThong Pro</h2>
                 <p className="erp-empty-desc">
-                  Tính năng kết nối Odoo Client Instance SaaS chỉ dành cho tài khoản đã kích hoạt gói VuaHeThong Pro.
+                  Tính năng kết nối VuaHeThong Client Instance SaaS chỉ dành cho tài khoản đã kích hoạt gói VuaHeThong Pro.
                   <br />
                   <br />
                   Vui lòng đăng nhập tài khoản khách hàng từ hệ sinh thái <strong>360 CORP / VuaHeThong.net</strong> để tự động kết nối và đồng bộ dữ liệu.

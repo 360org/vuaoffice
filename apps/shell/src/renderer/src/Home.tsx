@@ -3455,7 +3455,7 @@ export function Home() {
     },
     {
       ext: 'erp',
-      title: 'VuaHeThong Pro',
+      title: 'VuaHeThong',
       sub: hasErpInstance
         ? (accountStatus?.instanceUrl
             ? new URL(accountStatus.instanceUrl).hostname

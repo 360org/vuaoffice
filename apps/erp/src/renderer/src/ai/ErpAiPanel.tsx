@@ -14,8 +14,6 @@ import {
   AiTypingIndicator,
   AiUsageChip,
   AttachmentCardIcon,
-  IconSend,
-  IconStop,
   Markdown,
   addTokenUsage,
   aiPanelWidthAtPointer,
@@ -30,6 +28,10 @@ import {
   type AiTokenUsageView,
 } from '@genoffice/ui'
 import type { ErpAttachmentAddResult, ErpAttachmentMeta } from '../../../shared/types'
+import iconUrl from '../assets/vuaoffice-icon.svg'
+import sendEnterOn from '../assets/send-enter-on.png'
+import sendEnterOff from '../assets/send-enter-off.png'
+import sendStop from '../assets/send-stop.png'
 import { createErpSkill, type ErpAiDeps } from './erp-skill'
 import { createErpTransport } from './erp-transport'
 
@@ -37,20 +39,21 @@ const PANEL_WIDTH_KEY = 'erp-ai-panel-width'
 
 export function VuaAiMark({ size = 22 }: { size?: number }): React.ReactElement {
   return (
-    <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="vua-ai-grad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#0077cd" />
-          <stop offset="100%" stopColor="#00ce2c" />
-        </linearGradient>
-      </defs>
-      <rect x="2" y="2" width="24" height="24" rx="7" fill="url(#vua-ai-grad)" />
-      <path
-        d="M14 7.2L15.65 11.75L20.2 13.4L15.65 15.05L14 19.6L12.35 15.05L7.8 13.4L12.35 11.75L14 7.2Z"
-        fill="#ffffff"
-      />
-      <circle cx="19.5" cy="8.5" r="1.3" fill="#ffffff" />
-    </svg>
+    <img
+      src={iconUrl}
+      width={size}
+      height={size}
+      alt="VuaAI Pro"
+      style={{
+        width: size,
+        height: size,
+        display: 'inline-block',
+        verticalAlign: 'middle',
+        objectFit: 'contain',
+        flexShrink: 0,
+      }}
+      aria-hidden
+    />
   )
 }
 
@@ -242,20 +245,20 @@ interface ChatEntry {
 
 const STARTER_PROMPTS = [
   {
-    label: 'Phân tích màn hình Odoo hiện tại',
-    prompt: 'Đọc màn hình Odoo ERP đang mở và tóm tắt các thông tin chính cho anh.',
+    label: 'Phân tích màn hình hệ thống hiện tại',
+    prompt: 'Đọc màn hình VuaHeThong Enterprise đang mở và tóm tắt các thông tin chính cho anh.',
+  },
+  {
+    label: 'Tra cứu khách hàng & cơ hội gần đây',
+    prompt: 'Tìm 5 cơ hội kinh doanh mới nhất trên hệ thống CRM và tóm tắt trạng thái.',
   },
   {
     label: 'Mở phân hệ Bán hàng (Sales)',
-    prompt: 'Chuyển màn hình ERP sang danh sách Đơn bán hàng (Sales).',
-  },
-  {
-    label: 'Mở phân hệ Mua hàng (Purchase)',
-    prompt: 'Chuyển màn hình ERP sang danh sách Đơn mua hàng (Purchase).',
+    prompt: 'Chuyển màn hình Enterprise sang danh sách Đơn bán hàng (Sales).',
   },
   {
     label: 'Đồng bộ dữ liệu ngoại tuyến',
-    prompt: 'Kiểm tra và chạy đồng bộ vi sai dữ liệu ERP ngay bây giờ.',
+    prompt: 'Kiểm tra và chạy đồng bộ vi sai dữ liệu Enterprise ngay bây giờ.',
   },
 ]
 
@@ -478,6 +481,7 @@ export const ErpAiPanel: React.FC<ErpAiPanelProps> = ({
       navigateBackend: (target) => depsRef.current.navigateBackend(target),
       reloadWebview: () => depsRef.current.reloadWebview(),
       syncOffline: () => depsRef.current.syncOffline(),
+      callSystemRpc: (req) => depsRef.current.callSystemRpc(req),
     }
     const erpSkill = createErpSkill(proxyDeps)
     const transport = createErpTransport(() => aiSettingsRef.current)
@@ -586,7 +590,7 @@ export const ErpAiPanel: React.FC<ErpAiPanelProps> = ({
       {
         role: 'user',
         text: textToSend,
-        scope: { label: 'Ngữ cảnh VuaHeThong Pro (Odoo ERP)' },
+        scope: { label: 'Ngữ cảnh VuaHeThong Pro (VuaHeThong Enterprise)' },
         skills: sentSkills.length > 0 ? sentSkills : undefined,
         attachments: sentAtts.length > 0 ? sentAtts : undefined,
       },
@@ -638,7 +642,7 @@ export const ErpAiPanel: React.FC<ErpAiPanelProps> = ({
       />
       <header className="ai-panel-header">
         <span className="ai-panel-title">
-          <VuaAiMark size={20} />
+          <VuaAiMark size={22} />
           VuaAI Pro
         </span>
         <div className="ai-panel-header-actions">
@@ -676,9 +680,9 @@ export const ErpAiPanel: React.FC<ErpAiPanelProps> = ({
       <div className="ai-chat" ref={logRef}>
         {chat.length === 0 ? (
           <div className="ai-chat-empty">
-            <div className="ai-chat-empty-title">Trợ lý VuaAI Pro · ERP</div>
+            <div className="ai-chat-empty-title">Trợ lý VuaAI Pro · Enterprise</div>
             <div className="ai-chat-empty-body">
-              Hỏi dữ liệu đang mở trên Odoo hoặc yêu cầu AI điều hướng và đồng bộ hệ thống.
+              Hỏi dữ liệu đang mở trên hệ thống hoặc yêu cầu AI điều hướng và đồng bộ hệ thống.
             </div>
             <div className="ai-starter-list">
               {STARTER_PROMPTS.map((p, idx) => (
@@ -850,16 +854,16 @@ export const ErpAiPanel: React.FC<ErpAiPanelProps> = ({
           }
           value={input}
           busy={busy}
-          placeholder="Hỏi VuaAI hoặc ra lệnh làm việc với Odoo ERP..."
+          placeholder="Hỏi VuaAI hoặc ra lệnh làm việc với VuaHeThong Enterprise..."
           hintIdle="Enter để gửi"
           hintBusy="Esc để dừng"
           hintIdleTitle="Enter để gửi · Shift+Enter để xuống dòng"
           sendLabel="Gửi"
           stopLabel="Dừng"
           iconOnly
-          sendIconEnabled={<IconSend size={16} />}
-          sendIconDisabled={<IconSend size={16} />}
-          stopIcon={<IconStop size={16} />}
+          sendIconEnabled={<img src={sendEnterOn} alt="" aria-hidden />}
+          sendIconDisabled={<img src={sendEnterOff} alt="" aria-hidden />}
+          stopIcon={<img src={sendStop} alt="" aria-hidden />}
           textareaRef={inputRef}
           onChange={setInput}
           onSend={() => void handleSend()}

@@ -4,4 +4,5 @@ export const VUA_ERP_IPC = {
   RELOAD_INSTANCE: 'erp:reload-instance',
   SYNC_OFFLINE: 'erp:sync-offline',
   CROSS_APP_ACTION: 'erp:cross-app-action',
+  SYSTEM_RPC: 'erp:system-rpc',
 } as const
