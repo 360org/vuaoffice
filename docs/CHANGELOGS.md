@@ -3,6 +3,19 @@
 Tất cả các thay đổi đáng chú ý đối với dự án whitelabel VuaOffice sẽ được ghi lại trong tài liệu này.
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/) và dự án này tuân thủ [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Chưa phát hành] - 2026-11-29
+
+### [FIX] AI Prompt Caching & Token Usage Tracker
+
+- **[IMPROVE] Kích hoạt Prompt Caching đa giao thức (chuẩn Claude Desktop / Anthropic / OpenAI / OpenRouter)**:
+  - Bổ sung `cache_control: { type: 'ephemeral' }` lên phần tử tool cuối cùng trong giao thức Anthropic (`tools → system → messages[-2..]`).
+  - Gửi `prompt_cache_key` theo `sessionId` ổn định trên `openai-compatible` (kèm fallback tự động nếu gateway strict từ chối) và `openai-responses`; bật `cache_control` cho Claude chạy qua OpenRouter.
+  - Mở rộng bộ phân tích usage OpenAI-compatible nhận diện đầy đủ `prompt_tokens_details.cached_tokens`, `prompt_cache_hit_tokens` (DeepSeek), `cache_read_input_tokens`, `cached_tokens` và `cache_creation_input_tokens`.
+- **[FIX] Sửa lỗi đếm `Cached (Bộ đệm): 0` và đồng bộ theo dõi Token Usage**:
+  - Sửa `recordAiTokenUsage()` đọc đúng `cacheReadTokens` từ `AiTokenUsage` (giữ tương thích ngược `cachedTokens`), kiểm tra `mtimeMs` chống stale cache, và khấu trừ đúng chiết khấu 90% chi phí cached input.
+  - Bổ sung ghi nhận `recordAiTokenUsage(usage)` trong `sheets-main.ts` và `slides/ai-ipc.ts`.
+  - Sửa công thức **% Tiết kiệm** (`cachedTokens / inputTokens`) và biểu đồ cột xếp chồng trong `SettingsModal.tsx` không còn đếm trùng `cachedTokens`.
+
 ## [1.0.65] - 2026-11-18
 
 ### [IMPROVE] PDF: Chuẩn hoá Hộp thoại In (Print Dialog) & Tối ưu hoá Trải nghiệm Người dùng

@@ -26,10 +26,13 @@ const history: AgentMessage[] = [
   { role: 'tool', results: [{ id: 't1', name: 'read', output: 'data' }] },
 ]
 
-async function requestBody(baseUrl?: string): Promise<Record<string, unknown>> {
+async function requestBody(
+  baseUrl?: string,
+  tools: Array<{ name: string; description: string; inputSchema: Record<string, unknown> }> = [],
+): Promise<Record<string, unknown>> {
   const fetchMock = vi.fn().mockResolvedValue(okResponse(turn()))
   vi.stubGlobal('fetch', fetchMock)
-  await streamAnthropic({ apiKey: 'k', model: 'm' }, 'sys', history, [], 100, cb(), baseUrl)
+  await streamAnthropic({ apiKey: 'k', model: 'm' }, 'sys', history, tools, 100, cb(), baseUrl)
   return JSON.parse(fetchMock.mock.calls[0]![1].body as string) as Record<string, unknown>
 }
 
@@ -91,5 +94,25 @@ describe('anthropic prompt-cache breakpoints', () => {
     expect(body.messages[0]!.content).toEqual([
       { type: 'text', text: 'only ask', cache_control: { type: 'ephemeral' } },
     ])
+  })
+
+  it('marks only the last tool definition with cache_control on supported endpoints', async () => {
+    const tools = [
+      { name: 'read_doc', description: 'Read', inputSchema: { type: 'object' } },
+      { name: 'edit_doc', description: 'Edit', inputSchema: { type: 'object' } },
+    ]
+    const body = await requestBody(undefined, tools)
+    expect(body['tools']).toEqual([
+      { name: 'read_doc', description: 'Read', input_schema: { type: 'object' } },
+      {
+        name: 'edit_doc',
+        description: 'Edit',
+        input_schema: { type: 'object' },
+        cache_control: { type: 'ephemeral' },
+      },
+    ])
+
+    const localBody = await requestBody('http://localhost:11434', tools)
+    expect(JSON.stringify(localBody)).not.toContain('cache_control')
   })
 })

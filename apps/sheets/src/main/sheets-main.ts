@@ -223,6 +223,7 @@ import {
 } from './temp-files'
 import { XlsxSidecarClient } from './xlsx-sidecar-client'
 import { sessionAfterRename } from './session-rename'
+import { recordAiTokenUsage } from '../../../shell/src/main/ai-token-tracker'
 
 /**
  * Sheets main-process logic as an embeddable module: no top-level lifecycle.
@@ -4632,7 +4633,10 @@ export function registerSheetsAiIpc(): void {
         onStopReason: (reason) => {
           stopReason = reason
         },
-        onUsage: (usage) => send({ requestId, type: 'usage', usage }),
+        onUsage: (usage) => {
+          try { recordAiTokenUsage(usage) } catch {}
+          send({ requestId, type: 'usage', usage })
+        },
       })
       // sheets tsconfig sets exactOptionalPropertyTypes: an explicit
       // `stopReason: undefined` is not assignable to AiStreamChunk, so only

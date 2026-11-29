@@ -124,6 +124,7 @@ function requestBody(
   maxTokens: number,
   options: OpenAiResponsesOptions,
   stream: boolean,
+  sessionId?: string,
 ): string {
   return JSON.stringify({
     model: config.model,
@@ -147,6 +148,9 @@ function requestBody(
       summary: 'auto',
       ...(options.reasoningEffort ? { effort: options.reasoningEffort } : {}),
     },
+    ...(sessionId && options.bodyExtras?.['prompt_cache_key'] === undefined
+      ? { prompt_cache_key: sessionId }
+      : {}),
     ...options.bodyExtras,
     stream,
   })
@@ -170,14 +174,21 @@ interface ResponsesObject {
   usage?: {
     input_tokens?: unknown
     output_tokens?: unknown
-    input_tokens_details?: { cached_tokens?: unknown } | null
+    cached_tokens?: unknown
+    cache_read_input_tokens?: unknown
+    cache_creation_input_tokens?: unknown
+    input_tokens_details?: {
+      cached_tokens?: unknown
+      cache_read_tokens?: unknown
+      cache_creation_tokens?: unknown
+    } | null
   }
   error?: { message?: string } | string | null
 }
 
 function usageOf(raw: ResponsesObject['usage']): AiTokenUsage | undefined {
   if (!raw) return undefined
-  return openAiUsage(raw.input_tokens, raw.output_tokens, raw.input_tokens_details)
+  return openAiUsage(raw.input_tokens, raw.output_tokens, raw.input_tokens_details, raw)
 }
 
 /** Turn the completed items of one response into callbacks; shared by the SSE and JSON paths. */
@@ -290,7 +301,16 @@ async function responsesTurn(
       ...(config.apiKey ? { Authorization: `Bearer ${config.apiKey}` } : {}),
       ...options.headers,
     },
-    body: requestBody(config, system, responsesInput(messages), tools, maxTokens, options, true),
+    body: requestBody(
+      config,
+      system,
+      responsesInput(messages),
+      tools,
+      maxTokens,
+      options,
+      true,
+      cb.sessionId,
+    ),
   })
   onBytes()
   if (!response.ok || !response.body) {

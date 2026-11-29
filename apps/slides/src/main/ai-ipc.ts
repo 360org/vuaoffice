@@ -67,6 +67,7 @@ import type { AiRunFailure } from '../shared/ipc'
 import { EMU_PER_PX_96 } from '@genoffice/pptx-render'
 import { tm } from './i18n-main'
 import { pushHistory, rebuildSlide, scheduleHistoryNotify, sessions } from './session-state'
+import { recordAiTokenUsage } from '../../../shell/src/main/ai-token-tracker'
 
 // ---- AI settings + streaming proxy (the main process does the networking to avoid renderer CORS; implementation shared via @genoffice/ai-provider) ----
 
@@ -265,6 +266,7 @@ export function registerAiIpc(): void {
         },
         onUsage: (usage) => {
           trace?.onUsage(usage)
+          try { recordAiTokenUsage(usage) } catch {}
           send({ requestId, type: 'usage', usage })
         },
       })

@@ -273,19 +273,41 @@ export function usageCount(value: unknown): number | undefined {
   return typeof n === 'number' && Number.isFinite(n) && n >= 0 ? n : undefined
 }
 
-/** OpenAI-shaped usage (Chat Completions and Responses name the same figures differently). */
+export interface OpenAiRawUsageExtras {
+  cached_tokens?: unknown
+  cache_read_input_tokens?: unknown
+  cache_creation_input_tokens?: unknown
+  prompt_cache_hit_tokens?: unknown
+}
+
+export interface OpenAiUsageDetails {
+  cached_tokens?: unknown
+  cache_read_tokens?: unknown
+  cache_creation_tokens?: unknown
+}
+
+/** OpenAI-shaped usage (Chat Completions, Responses, DeepSeek, and compatible proxies). */
 export function openAiUsage(
   input: unknown,
   output: unknown,
-  details: { cached_tokens?: unknown } | null | undefined,
+  details: OpenAiUsageDetails | null | undefined,
+  raw?: OpenAiRawUsageExtras | null,
 ): AiTokenUsage | undefined {
   const usage: AiTokenUsage = {}
   const inputTokens = usageCount(input)
   const outputTokens = usageCount(output)
-  const cached = usageCount(details?.cached_tokens)
+  const cached =
+    usageCount(details?.cached_tokens) ??
+    usageCount(details?.cache_read_tokens) ??
+    usageCount(raw?.cache_read_input_tokens) ??
+    usageCount(raw?.prompt_cache_hit_tokens) ??
+    usageCount(raw?.cached_tokens)
+  const cacheWrite =
+    usageCount(details?.cache_creation_tokens) ?? usageCount(raw?.cache_creation_input_tokens)
   if (inputTokens !== undefined) usage.inputTokens = inputTokens
   if (outputTokens !== undefined) usage.outputTokens = outputTokens
   if (cached !== undefined) usage.cacheReadTokens = cached
+  if (cacheWrite !== undefined) usage.cacheWriteTokens = cacheWrite
   return inputTokens !== undefined || outputTokens !== undefined ? usage : undefined
 }
 

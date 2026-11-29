@@ -552,7 +552,7 @@ function AiUsageChart({ stats }: { stats: AiTokenUsageStats }) {
 
   let maxVal = 1000
   if (metric === 'tokens') {
-    const dataMax = Math.max(0, ...chartDays.map((d) => (d.totalTokens || 0) + (d.cachedTokens || 0)))
+    const dataMax = Math.max(0, ...chartDays.map((d) => Math.max(d.totalTokens || 0, d.cachedTokens || 0)))
     maxVal = dataMax > 0 ? Math.ceil(dataMax * 1.15) : 1000
   } else if (metric === 'requests') {
     const dataMax = Math.max(0, ...chartDays.map((d) => d.requestsCount || 0))
@@ -662,9 +662,10 @@ function AiUsageChart({ stats }: { stats: AiTokenUsageStats }) {
             const shortDate = d.date.slice(5).replace('-', '/')
 
             if (metric === 'tokens') {
-              const activeH = Math.max(2, (d.totalTokens / maxVal) * plotHeight)
-              const cachedH =
-                (d.cachedTokens || 0) > 0 ? Math.max(2, ((d.cachedTokens || 0) / maxVal) * plotHeight) : 0
+              const cached = Math.min(d.totalTokens || 0, d.cachedTokens || 0)
+              const uncached = Math.max(0, (d.totalTokens || 0) - cached)
+              const activeH = uncached > 0 ? Math.max(2, (uncached / maxVal) * plotHeight) : 0
+              const cachedH = cached > 0 ? Math.max(2, (cached / maxVal) * plotHeight) : 0
               const yActive = padTop + plotHeight - activeH
               const yCached = yActive - cachedH
 
@@ -770,7 +771,7 @@ function AiUsageChart({ stats }: { stats: AiTokenUsageStats }) {
                 <span>Prompt: <strong>{formatTokens(activeDay.inputTokens)}</strong></span>
                 <span>Output: <strong>{formatTokens(activeDay.outputTokens)}</strong></span>
                 <span>Cached: <strong>{formatTokens(activeDay.cachedTokens || 0)}</strong></span>
-                <span>Tổng: <strong style={{ color: '#0077cd' }}>{formatTokens(activeDay.totalTokens + (activeDay.cachedTokens || 0))}</strong></span>
+                <span>Tổng: <strong style={{ color: '#0077cd' }}>{formatTokens(activeDay.totalTokens)}</strong></span>
               </>
             ) : metric === 'requests' ? (
               <>
@@ -1103,11 +1104,12 @@ export function SettingsModal({
                       <span className="set-token-stat-sub">
                         <span className="set-token-stat-badge">
                           Tiết kiệm{' '}
-                          {tokenUsage.totalTokens > 0
-                            ? Math.round(
-                                ((tokenUsage.cachedTokens || 0) /
-                                  (tokenUsage.totalTokens + (tokenUsage.cachedTokens || 0))) *
-                                  100,
+                          {tokenUsage.inputTokens > 0
+                            ? Math.min(
+                                100,
+                                Math.round(
+                                  ((tokenUsage.cachedTokens || 0) / tokenUsage.inputTokens) * 100,
+                                ),
                               )
                             : 0}
                           %

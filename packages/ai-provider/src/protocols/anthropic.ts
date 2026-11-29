@@ -263,10 +263,13 @@ async function anthropicTurn(
         messages: anthropicMessages(messages, cache),
         ...(tools.length > 0
           ? {
-              tools: tools.map((t) => ({
+              tools: tools.map((t, i) => ({
                 name: t.name,
                 description: t.description,
                 input_schema: t.inputSchema,
+                // Cache breakpoint on the last tool so the entire tool list stays cached
+                // even when system prompt content shifts (matching Claude Desktop/Code).
+                ...(cache && i === tools.length - 1 ? { cache_control: EPHEMERAL_CACHE } : {}),
               })),
             }
           : {}),

@@ -17,9 +17,11 @@ const checks = [
       const brandCfg = JSON.parse(fs.readFileSync(path.join(ROOT, '360/brand-config.json'), 'utf8'));
       const prov = brandCfg.brand?.defaultProvider;
       const label = brandCfg.brand?.vuaaiproLabel;
+      const openAiProto = fs.readFileSync(path.join(ROOT, 'packages/ai-provider/src/protocols/openai-compatible.ts'), 'utf8');
       return brandCfg.brand?.vendor === '360 CORP' &&
              prov === 'vuaaipro' &&
-             label === 'VuaAI Pro';
+             label === 'VuaAI Pro' &&
+             openAiProto.includes('prompt_cache_key');
     }
   },
   {
@@ -92,9 +94,10 @@ const checks = [
     name: '13. Cấu hình Phím tắt Toàn hệ thống & VuaHệThống AI Profile / Token Usage (apps/shell/SettingsModal)',
     test: () => {
       const modal = fs.readFileSync(path.join(ROOT, 'apps/shell/src/renderer/src/SettingsModal.tsx'), 'utf8');
-      const tracker = fs.existsSync(path.join(ROOT, 'apps/shell/src/main/ai-token-tracker.ts'));
+      const trackerPath = path.join(ROOT, 'apps/shell/src/main/ai-token-tracker.ts');
+      const trackerCode = fs.existsSync(trackerPath) ? fs.readFileSync(trackerPath, 'utf8') : '';
       const captureArgs = fs.readFileSync(path.join(ROOT, '360/screenshots/src/shared/capture-args.ts'), 'utf8');
-      return tracker &&
+      return trackerCode.includes('cacheReadTokens') &&
              modal.includes('ShortcutsPane') &&
              modal.includes('keyEventToAccelerator') &&
              modal.includes('formatAcceleratorBadges') &&

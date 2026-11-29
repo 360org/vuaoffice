@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
+import { readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { app } from 'electron'
 import type { AiTokenUsageStats, DailyAiTokenUsage } from '../shared/home-api'
@@ -16,6 +16,7 @@ const DEFAULT_STATS: AiTokenUsageStats = {
 }
 
 let cachedStats: AiTokenUsageStats | null = null
+let cachedMtimeMs = -1
 
 function defaultUsagePath(): string | null {
   try {
@@ -26,8 +27,15 @@ function defaultUsagePath(): string | null {
   }
 }
 
+/**
+ * Estimated cost (USD) using Sonnet-class pricing.
+ * `input` already includes cached tokens (Anthropic merges fresh + cache_read + cache_creation;
+ * OpenAI-compatible prompt_tokens includes cached). Cached input is billed at ~10% of the
+ * uncached rate ($0.30 vs $3/1M), so the discount is: cached * (3 - 0.30) = cached * 2.7.
+ */
 function calculateCost(input: number, output: number, cached = 0): number {
-  const cost = (input * 3 + output * 15 + cached * 0.75) / 1_000_000
+  // ponytail: single-rate model; upgrade to per-provider pricing table when multiple tiers matter
+  const cost = Math.max(0, (input * 3 + output * 15 - cached * 2.7) / 1_000_000)
   return Math.round(cost * 1000) / 1000
 }
 
@@ -77,13 +85,20 @@ function ensureRecentDays(stats: AiTokenUsageStats): DailyAiTokenUsage[] {
 export function loadAiTokenUsage(filePath?: string): AiTokenUsageStats {
   const target = filePath ?? defaultUsagePath()
   if (!filePath && cachedStats) {
-    return {
-      ...cachedStats,
-      dailyUsage: ensureRecentDays(cachedStats),
+    let mtime = -1
+    if (target) {
+      try { mtime = statSync(target).mtimeMs } catch {}
+    }
+    if (mtime === cachedMtimeMs) {
+      return {
+        ...cachedStats,
+        dailyUsage: ensureRecentDays(cachedStats),
+      }
     }
   }
   if (target) {
     try {
+      const mtime = statSync(target).mtimeMs
       const raw = JSON.parse(readFileSync(target, 'utf8')) as Record<string, unknown>
       if (raw && typeof raw === 'object') {
         const inputTokens = Math.max(0, Number(raw.inputTokens) || 0)
@@ -104,7 +119,10 @@ export function loadAiTokenUsage(filePath?: string): AiTokenUsageStats {
           dailyUsage: rawDaily,
         }
         stats.dailyUsage = ensureRecentDays(stats)
-        if (!filePath) cachedStats = stats
+        if (!filePath) {
+          cachedStats = stats
+          cachedMtimeMs = mtime
+        }
         return { ...stats }
       }
     } catch {
@@ -113,7 +131,10 @@ export function loadAiTokenUsage(filePath?: string): AiTokenUsageStats {
   }
   const fresh = { ...DEFAULT_STATS }
   fresh.dailyUsage = ensureRecentDays(fresh)
-  if (!filePath) cachedStats = fresh
+  if (!filePath) {
+    cachedStats = fresh
+    cachedMtimeMs = -1
+  }
   return { ...fresh }
 }
 
@@ -130,13 +151,14 @@ function writeAtomic(target: string, data: AiTokenUsageStats): void {
 }
 
 export function recordAiTokenUsage(
-  delta: { inputTokens?: number; outputTokens?: number; cachedTokens?: number },
+  delta: { inputTokens?: number; outputTokens?: number; cachedTokens?: number; cacheReadTokens?: number },
   filePath?: string,
 ): AiTokenUsageStats {
   const current = loadAiTokenUsage(filePath)
   const inDelta = Math.max(0, Math.floor(Number(delta.inputTokens) || 0))
   const outDelta = Math.max(0, Math.floor(Number(delta.outputTokens) || 0))
-  const cacheDelta = Math.max(0, Math.floor(Number(delta.cachedTokens) || 0))
+  // AiTokenUsage uses cacheReadTokens; legacy callers may pass cachedTokens
+  const cacheDelta = Math.max(0, Math.floor(Number(delta.cacheReadTokens ?? delta.cachedTokens) || 0))
 
   const nextInput = current.inputTokens + inDelta
   const nextOutput = current.outputTokens + outDelta
@@ -149,7 +171,7 @@ export function recordAiTokenUsage(
   const dailyList = Array.isArray(current.dailyUsage) ? [...current.dailyUsage] : []
   const todayIdx = dailyList.findIndex((d) => d.date === today)
   if (todayIdx >= 0) {
-    const prevDay = dailyList[todayIdx]
+    const prevDay = dailyList[todayIdx]!
     const dIn = prevDay.inputTokens + inDelta
     const dOut = prevDay.outputTokens + outDelta
     const dCache = prevDay.cachedTokens + cacheDelta
@@ -190,7 +212,12 @@ export function recordAiTokenUsage(
 
   if (!filePath) cachedStats = next
   const target = filePath ?? defaultUsagePath()
-  if (target) writeAtomic(target, next)
+  if (target) {
+    writeAtomic(target, next)
+    if (!filePath) {
+      try { cachedMtimeMs = statSync(target).mtimeMs } catch {}
+    }
+  }
   return { ...next, dailyUsage: ensureRecentDays(next) }
 }
 
@@ -202,6 +229,11 @@ export function resetAiTokenUsage(filePath?: string): AiTokenUsageStats {
   }
   if (!filePath) cachedStats = next
   const target = filePath ?? defaultUsagePath()
-  if (target) writeAtomic(target, next)
+  if (target) {
+    writeAtomic(target, next)
+    if (!filePath) {
+      try { cachedMtimeMs = statSync(target).mtimeMs } catch {}
+    }
+  }
   return { ...next }
 }

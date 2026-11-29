@@ -24,20 +24,60 @@ import type { AiTokenUsage } from '../types'
 interface ChatUsage {
   prompt_tokens?: unknown
   completion_tokens?: unknown
-  prompt_tokens_details?: { cached_tokens?: unknown } | null
+  cached_tokens?: unknown
+  cache_read_input_tokens?: unknown
+  cache_creation_input_tokens?: unknown
+  prompt_cache_hit_tokens?: unknown
+  prompt_tokens_details?: {
+    cached_tokens?: unknown
+    cache_read_tokens?: unknown
+    cache_creation_tokens?: unknown
+  } | null
 }
 
 function chatUsage(raw: ChatUsage | undefined): AiTokenUsage | undefined {
   if (!raw) return undefined
-  return openAiUsage(raw.prompt_tokens, raw.completion_tokens, raw.prompt_tokens_details)
+  return openAiUsage(raw.prompt_tokens, raw.completion_tokens, raw.prompt_tokens_details, raw)
+}
+
+const EPHEMERAL_CACHE = { type: 'ephemeral' }
+
+function supportsOpenRouterClaudeCache(baseUrl: string, model: string): boolean {
+  return baseUrl.startsWith('https://openrouter.ai/') && /\bclaude\b/i.test(model)
+}
+
+function markOpenAiMessageCache(msg: Record<string, unknown>): void {
+  const content = msg['content']
+  if (typeof content === 'string') {
+    if (!content) return
+    msg['content'] = [{ type: 'text', text: content, cache_control: EPHEMERAL_CACHE }]
+    return
+  }
+  if (Array.isArray(content)) {
+    for (let i = content.length - 1; i >= 0; i--) {
+      const part = content[i]
+      if (part && typeof part === 'object' && (part as { type?: unknown }).type === 'text') {
+        ;(part as Record<string, unknown>)['cache_control'] = EPHEMERAL_CACHE
+        return
+      }
+    }
+  }
 }
 
 function openAiMessages(
   system: string,
   messages: AgentMessage[],
   echoReasoning: boolean,
+  promptCache = false,
 ): unknown[] {
-  const out: unknown[] = [{ role: 'system', content: system }]
+  const out: Array<Record<string, unknown>> = [
+    promptCache && system
+      ? {
+          role: 'system',
+          content: [{ type: 'text', text: system, cache_control: EPHEMERAL_CACHE }],
+        }
+      : { role: 'system', content: system },
+  ]
   for (const m of messages) {
     if (m.role === 'user') {
       if (!m.images?.length) {
@@ -83,6 +123,10 @@ function openAiMessages(
         })
       }
     }
+  }
+  if (promptCache) {
+    // Slide breakpoints across the last two non-system turns (matching Anthropic's strategy)
+    for (const msg of out.slice(1).slice(-2)) markOpenAiMessageCache(msg)
   }
   return out
 }
@@ -168,10 +212,12 @@ export interface OpenAiRequestOptions {
 }
 
 const usageRejectedGateways = new Set<string>()
+const promptCacheKeyRejectedGateways = new Set<string>()
 
 /** test hook */
 export function resetUsageRejectedGateways(): void {
   usageRejectedGateways.clear()
+  promptCacheKeyRejectedGateways.clear()
 }
 
 export async function streamOpenAiCompatible(
@@ -185,23 +231,37 @@ export async function streamOpenAiCompatible(
   options: OpenAiRequestOptions = {},
 ): Promise<void> {
   const wd = createStreamWatchdog(cb.signal, undefined, options.idleTimeoutMs)
-  return wd.guard(() =>
-    openAiCompatibleTurn(baseUrl, config, system, messages, tools, maxTokens, cb, wd, {
-      ...options,
-      requestUsage: !usageRejectedGateways.has(baseUrl),
-    }).catch((e) => {
-      // Some gateways reject the (spec) stream_options field outright; a 400 that
-      // names it is retried once without it, and the gateway is remembered so
-      // later turns skip the extra round trip — those providers never report usage.
-      if (!/HTTP 4\d\d:[\s\S]*stream_options/i.test(e instanceof Error ? e.message : String(e)))
+  return wd.guard(async () => {
+    let requestUsage = !usageRejectedGateways.has(baseUrl)
+    let sendPromptCacheKey = Boolean(cb.sessionId) && !promptCacheKeyRejectedGateways.has(baseUrl)
+    while (true) {
+      try {
+        return await openAiCompatibleTurn(baseUrl, config, system, messages, tools, maxTokens, cb, wd, {
+          ...options,
+          requestUsage,
+          sendPromptCacheKey,
+        })
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e)
+        // Some gateways reject the (spec) stream_options field outright; a 400 that
+        // names it is retried once without it, and the gateway is remembered so
+        // later turns skip the extra round trip — those providers never report usage.
+        if (requestUsage && /HTTP 4\d\d:[\s\S]*stream_options/i.test(msg)) {
+          usageRejectedGateways.add(baseUrl)
+          requestUsage = false
+          continue
+        }
+        // Strict OpenAI-compatible servers (Ollama, vLLM, NVIDIA NIM) may reject
+        // OpenAI's `prompt_cache_key` field with 400; remember and retry without it.
+        if (sendPromptCacheKey && /HTTP 4\d\d:[\s\S]*prompt_cache_key/i.test(msg)) {
+          promptCacheKeyRejectedGateways.add(baseUrl)
+          sendPromptCacheKey = false
+          continue
+        }
         throw e
-      usageRejectedGateways.add(baseUrl)
-      return openAiCompatibleTurn(baseUrl, config, system, messages, tools, maxTokens, cb, wd, {
-        ...options,
-        requestUsage: false,
-      })
-    }),
-  )
+      }
+    }
+  })
 }
 
 async function openAiCompatibleTurn(
@@ -213,12 +273,16 @@ async function openAiCompatibleTurn(
   maxTokens: number,
   cb: StreamCallbacks,
   wd: StreamWatchdog,
-  options: OpenAiRequestOptions & { requestUsage?: boolean | undefined },
+  options: OpenAiRequestOptions & {
+    requestUsage?: boolean | undefined
+    sendPromptCacheKey?: boolean | undefined
+  },
 ): Promise<void> {
   const onBytes = () => {
     wd.touch()
     cb.onActivity?.()
   }
+  const promptCache = supportsOpenRouterClaudeCache(baseUrl, config.model)
   const response = await aiFetch(endpointUrl(baseUrl, 'chat/completions'), {
     method: 'POST',
     signal: wd.signal,
@@ -240,6 +304,7 @@ async function openAiCompatibleTurn(
         system,
         messages,
         options.echoReasoning ?? modelEchoesReasoning(config.model),
+        promptCache,
       ),
       ...(tools.length > 0
         ? {
@@ -252,6 +317,9 @@ async function openAiCompatibleTurn(
       ...(options.omitTemperature ? {} : { temperature: 0.3 }),
       ...options.bodyExtras,
       ...(options.reasoningEffort ? { reasoning_effort: options.reasoningEffort } : {}),
+      ...(options.sendPromptCacheKey && cb.sessionId && options.bodyExtras?.['prompt_cache_key'] === undefined
+        ? { prompt_cache_key: cb.sessionId }
+        : {}),
       stream: true,
       // OpenAI-class providers only report usage in a stream when asked (a final
       // chunk with empty choices carries it); strict gateways that reject the
