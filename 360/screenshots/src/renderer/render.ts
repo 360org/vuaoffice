@@ -14,6 +14,11 @@ export function getCachedImage(src: string): HTMLImageElement {
   return img
 }
 
+/** Store an already-decoded HTMLImageElement in the render cache so frame 1 paints synchronously. */
+export function cacheImage(src: string, img: HTMLImageElement): void {
+  imageCache.set(src, img)
+}
+
 /** Preload all image assets referenced by image shapes so export won't be blank. */
 export async function ensureImagesLoaded(shapes: readonly Shape[]): Promise<void> {
   const pending: Promise<void>[] = []
@@ -23,8 +28,8 @@ export async function ensureImagesLoaded(shapes: readonly Shape[]): Promise<void
       if (!img.complete) {
         pending.push(
           new Promise<void>((resolve) => {
-            img.onload = () => resolve()
-            img.onerror = () => resolve()
+            img.addEventListener('load', () => resolve(), { once: true })
+            img.addEventListener('error', () => resolve(), { once: true })
           }),
         )
       }

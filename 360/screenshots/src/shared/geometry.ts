@@ -102,12 +102,7 @@ export function pointInPolygon(p: Point, vs: Point[]): boolean {
  * their average color) — irreversible, unlike a gaussian blur, so redacted
  * text cannot be recovered from the exported image.
  */
-export function pixelate(
-  data: Uint8ClampedArray,
-  width: number,
-  r: Rect,
-  block: number,
-): void {
+export function pixelate(data: Uint8ClampedArray, width: number, r: Rect, block: number): void {
   for (let by = r.y; by < r.y + r.height; by += block) {
     for (let bx = r.x; bx < r.x + r.width; bx += block) {
       const yEnd = Math.min(by + block, r.y + r.height)
@@ -166,7 +161,14 @@ export function cropHitTest(r: Rect, p: Point, tol: number): CropHandle | null {
 }
 
 /** `start` dragged by (dx, dy) through `handle`, kept inside a w×h image. */
-export function dragCrop(start: Rect, handle: CropHandle, dx: number, dy: number, w: number, h: number): Rect {
+export function dragCrop(
+  start: Rect,
+  handle: CropHandle,
+  dx: number,
+  dy: number,
+  w: number,
+  h: number,
+): Rect {
   if (handle === 'move') {
     return {
       x: Math.min(Math.max(0, start.x + dx), w - start.width),
@@ -192,7 +194,8 @@ export const ZOOM_STEPS = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4] as const
 
 /** Next zoom step above (dir 1) or below (dir -1) `current`, clamped to the step range. */
 export function stepZoom(current: number, dir: 1 | -1): number {
-  if (dir === 1) return ZOOM_STEPS.find((z) => z > current + 0.01) ?? ZOOM_STEPS[ZOOM_STEPS.length - 1]
+  if (dir === 1)
+    return ZOOM_STEPS.find((z) => z > current + 0.01) ?? ZOOM_STEPS[ZOOM_STEPS.length - 1]
   return [...ZOOM_STEPS].reverse().find((z) => z < current - 0.01) ?? ZOOM_STEPS[0]
 }
 
@@ -201,9 +204,7 @@ export function stepZoom(current: number, dir: 1 | -1): number {
    ───────────────────────────────────────────────────────────── */
 
 export type ShapeHandleId =
-  | 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w'
-  | 'from' | 'mid' | 'to'
-  | 'body'
+  'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w' | 'from' | 'mid' | 'to' | 'body'
 
 export interface ShapeHandleInfo {
   id: ShapeHandleId
@@ -312,10 +313,15 @@ export function hitTestShape(s: Shape, p: Point, tol: number, hollowBorderOnly =
     case 'rect': {
       const r = s.rect
       const bt = Math.max(tol, (s.width ?? 2) + 4)
-      const inOuter = p.x >= r.x - bt && p.x <= r.x + r.width + bt && p.y >= r.y - bt && p.y <= r.y + r.height + bt
+      const inOuter =
+        p.x >= r.x - bt &&
+        p.x <= r.x + r.width + bt &&
+        p.y >= r.y - bt &&
+        p.y <= r.y + r.height + bt
       if (!inOuter) return false
       if (!hollowBorderOnly) return true
-      const inInner = p.x > r.x + bt && p.x < r.x + r.width - bt && p.y > r.y + bt && p.y < r.y + r.height - bt
+      const inInner =
+        p.x > r.x + bt && p.x < r.x + r.width - bt && p.y > r.y + bt && p.y < r.y + r.height - bt
       return !inInner
     }
     case 'ellipse': {
@@ -337,11 +343,22 @@ export function hitTestShape(s: Shape, p: Point, tol: number, hollowBorderOnly =
     case 'blur':
     case 'image': {
       const r = s.rect
-      return p.x >= r.x - tol && p.x <= r.x + r.width + tol && p.y >= r.y - tol && p.y <= r.y + r.height + tol
+      const pad = Math.min(tol, 2)
+      return (
+        p.x >= r.x - pad &&
+        p.x <= r.x + r.width + pad &&
+        p.y >= r.y - pad &&
+        p.y <= r.y + r.height + pad
+      )
     }
     case 'text': {
       const bb = shapeBoundingBox(s)
-      return p.x >= bb.x - tol && p.x <= bb.x + bb.width + tol && p.y >= bb.y - tol && p.y <= bb.y + bb.height + tol
+      return (
+        p.x >= bb.x - tol &&
+        p.x <= bb.x + bb.width + tol &&
+        p.y >= bb.y - tol &&
+        p.y <= bb.y + bb.height + tol
+      )
     }
     case 'step': {
       const radius = 10 + (s.width ?? 2) * 2
@@ -353,7 +370,8 @@ export function hitTestShape(s: Shape, p: Point, tol: number, hollowBorderOnly =
       for (let i = 0; i < s.points.length - 1; i++) {
         if (pointToSegmentDistance(p, s.points[i], s.points[i + 1]) <= w) return true
       }
-      if (s.points.length === 1 && Math.hypot(p.x - s.points[0].x, p.y - s.points[0].y) <= w) return true
+      if (s.points.length === 1 && Math.hypot(p.x - s.points[0].x, p.y - s.points[0].y) <= w)
+        return true
       return false
     }
   }
@@ -423,21 +441,48 @@ export function resizeShapeHandle(s: Shape, handle: ShapeHandleId, p: Point): Sh
   }
   if (s.tool === 'text') {
     const bb = shapeBoundingBox(s)
+    const minH = 14
     let y0 = bb.y
     let y1 = bb.y + bb.height
-    if (handle.includes('n')) y0 = p.y
-    if (handle.includes('s')) y1 = p.y
-    const newHeight = Math.abs(y1 - y0)
-    const newSize = Math.max(10, Math.min(72, Math.round(newHeight / 1.3)))
-    const x0 = handle.includes('w') ? p.x : s.at.x
-    const newY = handle.includes('n') ? p.y : s.at.y
-    return { ...s, at: { x: x0, y: newY }, size: newSize }
+    if (handle.includes('n')) y0 = Math.min(p.y, y1 - minH)
+    if (handle.includes('s')) y1 = Math.max(p.y, y0 + minH)
+    let newHeight = Math.max(minH, y1 - y0)
+    if (handle === 'e' || handle === 'w') {
+      const newW = Math.max(24, handle === 'w' ? bb.x + bb.width - p.x : p.x - bb.x)
+      newHeight = Math.max(minH, (newW / Math.max(1, bb.width)) * bb.height)
+    }
+    const newSize = Math.max(10, Math.min(96, Math.round(newHeight / 1.3)))
+    const newX = handle.includes('w') ? Math.min(p.x, bb.x + bb.width - 24) : s.at.x
+    const newY = handle.includes('n') ? y0 : s.at.y
+    return { ...s, at: { x: newX, y: newY }, size: newSize }
   }
   if (s.tool === 'step') {
     const dist = Math.hypot(p.x - s.at.x, p.y - s.at.y)
     const newWidth = Math.max(2, Math.min(16, Math.round((dist - 10) / 2)))
     return { ...s, width: newWidth }
   }
+  if (s.tool === 'pen' || s.tool === 'marker') {
+    const bb = shapeBoundingBox(s)
+    let x0 = bb.x
+    let y0 = bb.y
+    let x1 = bb.x + bb.width
+    let y1 = bb.y + bb.height
+    if (handle.includes('w')) x0 = p.x
+    if (handle.includes('e')) x1 = p.x
+    if (handle.includes('n')) y0 = p.y
+    if (handle.includes('s')) y1 = p.y
+    const target = normalizeRect({ x: x0, y: y0 }, { x: x1, y: y1 })
+    const nw = Math.max(4, target.width)
+    const nh = Math.max(4, target.height)
+    const ox = bb.width || 1
+    const oy = bb.height || 1
+    return {
+      ...s,
+      points: s.points.map((pt) => ({
+        x: target.x + ((pt.x - bb.x) / ox) * nw,
+        y: target.y + ((pt.y - bb.y) / oy) * nh,
+      })),
+    }
+  }
   return s
 }
-

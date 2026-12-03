@@ -1,4 +1,3 @@
-
 const v360PdfStrings = {
   ocrScanToPdfNative: 'Convert Scanned Page to Native PDF (OCR)',
   ocrConvertImageToPdfNative: 'Recognize & Convert to Native PDF',
@@ -6,11 +5,14 @@ const v360PdfStrings = {
   ocrRunning: 'Recognizing text (OCR)…',
   ocrSuccess: 'Successfully added {count} native text line(s)',
   ocrNoText: 'No text recognized',
-  fileChangedExternally: 'This file changed outside GenOffice since it was last opened or saved. The original was not overwritten; reopen it or use Save As to protect your work.',
+  fileChangedExternally:
+    'This file changed outside VuaOffice since it was last opened or saved. The original was not overwritten; reopen it or use Save As to protect your work.',
   forensicsOriginalTitle: 'Original File (Unmodified)',
   forensicsModifiedTitle: 'Modified Document',
-  forensicsOriginalDesc: 'Structure and revision analysis confirms this is the original exported PDF with no secondary edits or incremental updates.',
-  forensicsModifiedDesc: 'Structure analysis indicates this PDF contains {count} revisions and has been edited or resaved after creation.',
+  forensicsOriginalDesc:
+    'Structure and revision analysis confirms this is the original exported PDF with no secondary edits or incremental updates.',
+  forensicsModifiedDesc:
+    'Structure analysis indicates this PDF contains {count} revisions and has been edited or resaved after creation.',
   forensicsRevisions: 'Revisions',
   forensicsRevisionsCount: '{count} revision(s)',
   forensicsDatesMismatch: 'Modification date differs from creation date',
@@ -2523,11 +2525,6 @@ export const strings = {
     searchNoResults: 'Nincs találat',
     searchMatchCase: 'Kis- és nagybetűk megkülönböztetése',
     searchWholeWord: 'Csak teljes szavak',
-    ocrRecognize: 'Szöveg felismerése',
-    ocrRecognizeTip: 'OCR futtatása a dokumentum összes beolvasott oldalán (oldalkorlát nélkül)',
-    ocrNothing: 'Nincs több felismerendő beolvasott oldal.',
-    texteditReveal:
-      'A szöveg megjelenítése az oldalon szerkesztés után; kikapcsolva a láthatatlan keresési rétegben marad',
     ocrRunning: 'Beolvasott oldalak felismerése: {done} / {total}',
     ocrPageCap:
       'Leállt a felismerés a {limit} oldalas korlátnál: {done} / {total} beolvasott oldal felismerve.',

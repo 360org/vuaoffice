@@ -17,9 +17,9 @@ export const it = {
   aiQcPageSkipped: 'Pagina {n}: controllo automatico del layout saltato',
   aiQcStopped: 'Controllo del layout interrotto',
   aiQcCapped: 'Altre {count} pagina/e non controllate (limite per esecuzione)',
-  aiGskLoginBtn: 'Accedi a Genspark',
+  aiGskLoginBtn: 'Accedi a VuaOffice',
   aiGskLoginOk: 'Accesso a Genspark effettuato',
-  aiPanelTitle: 'Genspark',
+  aiPanelTitle: 'VuaAI Pro',
   aiOpenAssistant: "Apri l'assistente IA",
   aiFactCheckBtn: 'Fact-check IA',
   aiFactCheckPrompt:

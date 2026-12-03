@@ -28,13 +28,25 @@ const RIBBON_H = 66
 
 /** VuaOffice line glyphs replacing the instance's own systray icons (same 24px / 1.5 stroke grid) */
 const SYSTRAY_GLYPHS: Array<[selector: string, svg: string]> = [
-  ['i.fa-circle.text-danger', '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="black"/>'],
+  [
+    'i.fa-circle.text-danger',
+    '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="black"/>',
+  ],
   ['i.oi-search', '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'],
-  ['img.ai-systray-icon', '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>'],
+  [
+    'img.ai-systray-icon',
+    '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',
+  ],
   ['i.fa-comments', '<path d="M4 5h16v11H9l-4 3.5V16H4z"/><path d="M8 9.5h8M8 12.5h5"/>'],
   ['i.fa-clock-o', '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'],
-  ['i.oi-apps', '<circle cx="5" cy="5" r="1.6" fill="black"/><circle cx="12" cy="5" r="1.6" fill="black"/><circle cx="19" cy="5" r="1.6" fill="black"/><circle cx="5" cy="12" r="1.6" fill="black"/><circle cx="12" cy="12" r="1.6" fill="black"/><circle cx="19" cy="12" r="1.6" fill="black"/><circle cx="5" cy="19" r="1.6" fill="black"/><circle cx="12" cy="19" r="1.6" fill="black"/><circle cx="19" cy="19" r="1.6" fill="black"/>'],
-  ['i.fa-building', '<path d="M5 21V4h10v17M15 9h4v12M3 21h18"/><path d="M8.5 7.5h3M8.5 11h3M8.5 14.5h3"/>'],
+  [
+    'i.oi-apps',
+    '<circle cx="5" cy="5" r="1.6" fill="black"/><circle cx="12" cy="5" r="1.6" fill="black"/><circle cx="19" cy="5" r="1.6" fill="black"/><circle cx="5" cy="12" r="1.6" fill="black"/><circle cx="12" cy="12" r="1.6" fill="black"/><circle cx="19" cy="12" r="1.6" fill="black"/><circle cx="5" cy="19" r="1.6" fill="black"/><circle cx="12" cy="19" r="1.6" fill="black"/><circle cx="19" cy="19" r="1.6" fill="black"/>',
+  ],
+  [
+    'i.fa-building',
+    '<path d="M5 21V4h10v17M15 9h4v12M3 21h18"/><path d="M8.5 7.5h3M8.5 11h3M8.5 14.5h3"/>',
+  ],
 ]
 
 const glyphMask = (svg: string) =>
@@ -180,7 +192,17 @@ function applyThemeAttr(theme: string): void {
 
 function IconBackendHome() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
       <rect x="3" y="3" width="7" height="7" rx="1.5" />
       <rect x="14" y="3" width="7" height="7" rx="1.5" />
       <rect x="3" y="14" width="7" height="7" rx="1.5" />
@@ -191,7 +213,17 @@ function IconBackendHome() {
 
 function IconSync() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
       <path d="M20 7h-5V2" />
       <path d="M20 7a9 9 0 0 0-15.5-2.5" />
       <path d="M4 17h5v5" />
@@ -202,7 +234,17 @@ function IconSync() {
 
 function IconExternal() {
   return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
       <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
       <path d="M15 3h6v6" />
       <path d="M10 14L21 3" />
@@ -273,9 +315,7 @@ export function ErpApp(): React.ReactElement {
     void window.vuaErpApi?.getAiPanelPrefs?.().then((p) => {
       applyPrefs(p ? { ...p, side: p.side || 'left' } : undefined)
     })
-    const offPrefs = window.vuaErpApi?.onAiPanelPrefsChanged?.((p) =>
-      applyPrefs(p as AiPanelPrefs),
-    )
+    const offPrefs = window.vuaErpApi?.onAiPanelPrefsChanged?.((p) => applyPrefs(p as AiPanelPrefs))
 
     return () => {
       window.removeEventListener('online', handleOnline)
@@ -318,7 +358,8 @@ export function ErpApp(): React.ReactElement {
     if (!status.hasInstance || !window.vuaErpApi?.loadMenus) return
     let alive = true
     void window.vuaErpApi.loadMenus().then((cached) => {
-      if (alive && cached.ok && cached.apps.length) setMenus((cur) => (cur.length ? cur : cached.apps))
+      if (alive && cached.ok && cached.apps.length)
+        setMenus((cur) => (cur.length ? cur : cached.apps))
     })
     return () => {
       alive = false
@@ -337,10 +378,13 @@ export function ErpApp(): React.ReactElement {
           if (apps.length === 0) return
           setMenus(apps)
           setActiveAppId(typeof res?.appId === 'number' ? res.appId : undefined)
-          void wv.insertCSS?.(systrayStripCss()).then((key) => {
-            stripCssKey.current = key
-            setStripReady(true)
-          }).catch(() => {})
+          void wv
+            .insertCSS?.(systrayStripCss())
+            .then((key) => {
+              stripCssKey.current = key
+              setStripReady(true)
+            })
+            .catch(() => {})
           void window.vuaErpApi?.cacheMenus?.(apps)
         })
         .catch(() => {})
@@ -362,7 +406,10 @@ export function ErpApp(): React.ReactElement {
     const ro = new ResizeObserver(push)
     if (panel) ro.observe(panel)
     const mo = new MutationObserver(push)
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-ai-panel-side'] })
+    mo.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-ai-panel-side'],
+    })
     return () => {
       ro.disconnect()
       mo.disconnect()
@@ -375,11 +422,14 @@ export function ErpApp(): React.ReactElement {
     if (!wv || !stripReady) return setTrayReserve(0)
     let timer: ReturnType<typeof setTimeout> | undefined
     const measureNow = () => {
-      void wv.executeJavaScript(TRAY_LEFT_JS).then((left: number | null) => {
-        if (typeof left !== 'number') return
-        const r = wv.getBoundingClientRect()
-        setTrayReserve(Math.max(0, Math.round(window.innerWidth - (r.left + left)) + 8))
-      }).catch(() => {})
+      void wv
+        .executeJavaScript(TRAY_LEFT_JS)
+        .then((left: number | null) => {
+          if (typeof left !== 'number') return
+          const r = wv.getBoundingClientRect()
+          setTrayReserve(Math.max(0, Math.round(window.innerWidth - (r.left + left)) + 8))
+        })
+        .catch(() => {})
     }
     // the guest re-lays out its bar after the host resize lands, so measure once it has settled
     const measure = () => {
@@ -480,7 +530,10 @@ export function ErpApp(): React.ReactElement {
           nextUrl = `${origin}${clean}`
         } else if (clean.startsWith('http://') || clean.startsWith('https://')) {
           const u = new URL(clean)
-          if (u.origin === origin && (u.pathname.startsWith('/web') || u.pathname.startsWith('/odoo'))) {
+          if (
+            u.origin === origin &&
+            (u.pathname.startsWith('/web') || u.pathname.startsWith('/odoo'))
+          ) {
             nextUrl = u.toString()
           }
         }
@@ -488,9 +541,11 @@ export function ErpApp(): React.ReactElement {
         if (currentUrl === nextUrl && typeof wv.reload === 'function') {
           wv.reload()
         } else if (typeof wv.executeJavaScript === 'function') {
-          await wv.executeJavaScript(`window.location.href = ${JSON.stringify(nextUrl)}`).catch(() => {
-            wv.src = nextUrl
-          })
+          await wv
+            .executeJavaScript(`window.location.href = ${JSON.stringify(nextUrl)}`)
+            .catch(() => {
+              wv.src = nextUrl
+            })
         } else {
           wv.src = nextUrl
         }
@@ -524,13 +579,13 @@ export function ErpApp(): React.ReactElement {
           className={`rb-big ai-entry${aiOpen ? ' active' : ''}`}
           disabled={!status.hasInstance}
           onClick={() => setAiOpen((v) => !v)}
-          data-tip="Mở / ẩn trợ lý Genspark AI"
-          aria-label="Genspark AI"
+          data-tip="Mở / ẩn trợ lý VuaAI Pro"
+          aria-label="VuaAI Pro"
         >
           <span className="rb-big-icon">
             <VuaAiMark size={26} />
           </span>
-          <span>Genspark AI</span>
+          <span>VuaAI Pro</span>
         </button>
 
         {status.hasInstance && (
@@ -558,7 +613,11 @@ export function ErpApp(): React.ReactElement {
               }}
             />
             <div className="rb-sep erp-tools-sep" />
-            <div className="erp-ribbon-group erp-tools" role="group" aria-label="Công cụ VuaHeThong Pro">
+            <div
+              className="erp-ribbon-group erp-tools"
+              role="group"
+              aria-label="Công cụ VuaHeThong Pro"
+            >
               <button
                 type="button"
                 className="rb-big"
@@ -605,13 +664,13 @@ export function ErpApp(): React.ReactElement {
             </div>
           </>
         )}
-
       </header>
 
       {!status.isOnline && status.hasInstance && (
         <div className="erp-offline-banner">
           <span>
-            <strong>Chế độ Ngoại tuyến</strong>: Đang phục vụ từ bộ nhớ đệm cục bộ ({status.cachedCount ?? 0} bản ghi) và lưu tạm thao tác mới vào hàng đợi.
+            <strong>Chế độ Ngoại tuyến</strong>: Đang phục vụ từ bộ nhớ đệm cục bộ (
+            {status.cachedCount ?? 0} bản ghi) và lưu tạm thao tác mới vào hàng đợi.
           </span>
           {status.offlineCount > 0 && <span>Chờ đồng bộ: {status.offlineCount} thao tác</span>}
         </div>
@@ -619,12 +678,7 @@ export function ErpApp(): React.ReactElement {
 
       <div className="erp-workspace">
         {status.hasInstance && (
-          <ErpAiPanel
-            isOpen={aiOpen}
-            onClose={() => setAiOpen(false)}
-            deps={aiDeps}
-            lang={lang}
-          />
+          <ErpAiPanel isOpen={aiOpen} onClose={() => setAiOpen(false)} deps={aiDeps} lang={lang} />
         )}
 
         <main className="erp-content">
@@ -645,10 +699,12 @@ export function ErpApp(): React.ReactElement {
               <div className="erp-empty-card">
                 <h2 className="erp-empty-title">Phân hệ VuaHeThong Pro</h2>
                 <p className="erp-empty-desc">
-                  Tính năng kết nối VuaHeThong Client Instance SaaS chỉ dành cho tài khoản đã kích hoạt gói VuaHeThong Pro.
+                  Tính năng kết nối VuaHeThong Client Instance SaaS chỉ dành cho tài khoản đã kích
+                  hoạt gói VuaHeThong Pro.
                   <br />
                   <br />
-                  Vui lòng đăng nhập tài khoản khách hàng từ hệ sinh thái <strong>360 CORP / VuaHeThong.net</strong> để tự động kết nối và đồng bộ dữ liệu.
+                  Vui lòng đăng nhập tài khoản khách hàng từ hệ sinh thái{' '}
+                  <strong>360 CORP / VuaHeThong.net</strong> để tự động kết nối và đồng bộ dữ liệu.
                 </p>
                 <button
                   type="button"

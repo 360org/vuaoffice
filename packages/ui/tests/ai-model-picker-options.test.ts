@@ -3,35 +3,47 @@ import { AI_PROVIDERS, defaultAiSettings } from '@genoffice/ai-provider'
 import {
   aiModelPickerGroups,
   aiModelPickerSelection,
+  formatModelDisplayName,
   withAiModelSelection,
 } from '../src/ai-model-picker-options'
 
 const anthropicModels = AI_PROVIDERS.find((m) => m.id === 'anthropic')!.models
 
 describe('aiModelPickerGroups', () => {
-  it('lists nothing while signed out with no keys', () => {
-    expect(aiModelPickerGroups(defaultAiSettings(), false)).toEqual([])
+  it('always returns VuaAI Pro with default pack when using default settings', () => {
+    expect(aiModelPickerGroups(defaultAiSettings(), false)).toEqual([
+      { id: 'vuaaipro', label: 'VuaAI Pro', models: ['vuaai-daily'] },
+    ])
   })
 
-  it('lists Genspark only when signed in', () => {
-    const ids = aiModelPickerGroups(defaultAiSettings(), true).map((g) => g.id)
-    expect(ids).toEqual(['genspark'])
-  })
-
-  it('adds a vendor once its key is set and puts an off-catalog model first', () => {
+  it('keeps VuaAI Pro as the active picker group even when other vendor keys are present', () => {
     const settings = defaultAiSettings()
     settings.providers.anthropic = { apiKey: 'k', model: 'claude-next' }
-    const groups = aiModelPickerGroups(settings, false)
-    expect(groups.map((g) => g.id)).toEqual(['anthropic'])
-    expect(groups[0]!.models).toEqual(['claude-next', ...anthropicModels])
+    settings.providers.custom = { apiKey: '', model: 'llama', baseUrl: 'http://localhost:11434/v1' }
+    const groups = aiModelPickerGroups(settings, true)
+    expect(groups).toEqual([{ id: 'vuaaipro', label: 'VuaAI Pro', models: ['vuaai-daily'] }])
   })
 
-  it('needs a base URL for custom endpoints', () => {
+  it('lists licensed server packs and filters out legacy hardcoded model names', () => {
     const settings = defaultAiSettings()
-    settings.providers.custom = { apiKey: '', model: 'llama', baseUrl: '' }
-    expect(aiModelPickerGroups(settings, false)).toEqual([])
-    settings.providers.custom = { apiKey: '', model: 'llama', baseUrl: 'http://localhost:11434/v1' }
-    expect(aiModelPickerGroups(settings, false).map((g) => g.id)).toEqual(['custom'])
+    settings.providers.vuaaipro = {
+      ...settings.providers.vuaaipro,
+      model: 'chau-le-ba/pack/premium',
+      models: ['claude-3-5-sonnet', 'chau-le-ba/pack/pro', 'gpt-4o'],
+    } as typeof settings.providers.vuaaipro & { models?: string[] }
+    expect(aiModelPickerGroups(settings, false)).toEqual([
+      {
+        id: 'vuaaipro',
+        label: 'VuaAI Pro',
+        models: ['chau-le-ba/pack/premium', 'chau-le-ba/pack/pro'],
+      },
+    ])
+  })
+
+  it('formats pack display names concisely', () => {
+    expect(formatModelDisplayName('chau-le-ba/pack/premium')).toBe('premium')
+    expect(formatModelDisplayName('org/vuaai-daily')).toBe('vuaai-daily')
+    expect(formatModelDisplayName('')).toBe('')
   })
 })
 
@@ -52,21 +64,10 @@ describe('selection round trip', () => {
     expect(settings.providers.anthropic.model).toBe(anthropicModels[0])
   })
 
-  it('falls back to Genspark when the stored provider is unusable', () => {
+  it('falls back to VuaAI Pro when the stored provider is unusable', () => {
     const settings = defaultAiSettings()
     settings.provider = 'anthropic'
-    expect(aiModelPickerSelection(settings).provider).toBe('genspark')
-  })
-})
-
-describe('CLI vendors', () => {
-  it('lists Codex only after the settings page stored a path or model', () => {
-    const settings = defaultAiSettings()
-    expect(aiModelPickerGroups(settings, false)).toEqual([])
-    settings.providers.codex = { apiKey: '', model: '', cliPath: '/usr/local/bin/codex' }
-    expect(aiModelPickerGroups(settings, false)).toEqual([
-      { id: 'codex', label: 'Codex CLI', models: [] },
-    ])
+    expect(aiModelPickerSelection(settings).provider).toBe('vuaaipro')
   })
 })
 
@@ -92,14 +93,6 @@ describe('custom endpoints', () => {
       { id: 'c', name: 'Empty', baseUrl: '', apiKey: '', model: 'm' },
     ],
     customEndpoint: 'a',
-  })
-
-  it('lists one group per configured endpoint with its cached models', () => {
-    const groups = aiModelPickerGroups(settings(), false)
-    expect(groups).toEqual([
-      { id: 'custom', endpoint: 'a', label: 'Ollama', models: ['llama3'] },
-      { id: 'custom', endpoint: 'b', label: 'gw.example.com', models: ['gpt-x', 'gpt-y'] },
-    ])
   })
 
   it('picking a model on another endpoint activates that endpoint', () => {

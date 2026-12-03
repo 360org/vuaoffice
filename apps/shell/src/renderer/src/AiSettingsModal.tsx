@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AI_PROVIDERS } from '@genoffice/ai-provider/browser'
-import type { AiSettings, AiProviderId, AiProviderConfig } from '@genoffice/ai-provider/browser'
+import type { AiSettings } from '@genoffice/ai-provider/browser'
 import { useI18n } from './locale'
 
 interface AiSettingsModalProps {
@@ -9,7 +8,7 @@ interface AiSettingsModalProps {
 }
 
 export function AiSettingsModal({ onClose, initialDevMode = false }: AiSettingsModalProps) {
-  const { lang, t } = useI18n()
+  const { t } = useI18n()
   const [settings, setSettings] = useState<AiSettings | null>(null)
   const [isDeveloperMode, setIsDeveloperMode] = useState(initialDevMode)
   // Chỉ còn 1 state string cho custom model thay cho isCustomModelActive/Overrides phức tạp
@@ -114,7 +113,7 @@ export function AiSettingsModal({ onClose, initialDevMode = false }: AiSettingsM
         <form className="ai-settings-form" onSubmit={handleSave}>
           <div className="ai-settings-group" style={{ marginBottom: '16px' }}>
             <p style={{ fontSize: '13px', color: 'var(--text-muted)', lineHeight: '1.4' }}>
-              GenOffice tự động đồng bộ tài khoản AI của bạn qua vuahethong.net. Nhập mã định tuyến
+              VuaOffice tự động đồng bộ tài khoản AI của bạn qua vuahethong.net. Nhập mã định tuyến
               AI Pack của bạn vào ô dưới đây để sử dụng mô hình tùy chỉnh.
             </p>
           </div>

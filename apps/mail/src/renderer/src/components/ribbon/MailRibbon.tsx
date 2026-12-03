@@ -152,7 +152,14 @@ export const MailRibbon: React.FC<MailRibbonProps> = ({
 
         {/* Global Search Bar centered/aligned */}
         <div className="ribbon-search-box">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary, #606366)" strokeWidth="1.6">
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="var(--text-secondary, #606366)"
+            strokeWidth="1.6"
+          >
             <circle cx="11" cy="11" r="8" />
             <line x1="21" y1="21" x2="16.65" y2="16.65" />
           </svg>
@@ -180,7 +187,11 @@ export const MailRibbon: React.FC<MailRibbonProps> = ({
             <button
               type="button"
               className="account-badge profile-icon-btn"
-              title={activeAccountEmail ? `Hồ sơ & Cài đặt (${activeAccountEmail})` : 'Hồ sơ cá nhân & Cài đặt tài khoản'}
+              title={
+                activeAccountEmail
+                  ? `Hồ sơ & Cài đặt (${activeAccountEmail})`
+                  : 'Hồ sơ cá nhân & Cài đặt tài khoản'
+              }
               onClick={onOpenProfile}
             >
               <span className="profile-icon-avatar">
@@ -421,19 +432,19 @@ export const MailRibbon: React.FC<MailRibbonProps> = ({
                   type="button"
                   className={`rb-big ai-entry ${aiOpen ? 'active' : ''}`}
                   onClick={onToggleAi}
-                  title="Mở bảng trợ lý Genspark AI"
+                  title="Mở bảng trợ lý VuaAI Pro"
                 >
                   <span className="rb-big-icon">
                     <GensparkMark size={24} />
                   </span>
-                  <span>Genspark AI</span>
+                  <span>VuaAI Pro</span>
                 </button>
                 <button
                   type="button"
                   className="rb-big ai-entry"
                   disabled={!hasSelectedEmail}
                   onClick={onAiAssist}
-                  title="Tóm tắt nội dung email bằng Genspark AI"
+                  title="Tóm tắt nội dung email bằng VuaAI Pro"
                 >
                   <span className="rb-big-icon">
                     <IconFileText size={22} />
@@ -565,4 +576,3 @@ export const MailRibbon: React.FC<MailRibbonProps> = ({
     </div>
   )
 }
-

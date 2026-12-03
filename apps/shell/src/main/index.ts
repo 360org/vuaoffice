@@ -1,4 +1,4 @@
-import { execSync, spawn } from 'node:child_process'
+import { execSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import {
   cpSync,
@@ -153,7 +153,6 @@ import {
   readCloudProjectsStore,
   syncCloudProjects,
 } from './cloud-projects'
-import { ProjectStore } from '@genoffice/project-store'
 import { handleDroppedFiles } from './dropped-files'
 import { collectLaunchPaths } from './launch-paths'
 import {
@@ -162,7 +161,6 @@ import {
   saveGenofficeAuth,
   setGenofficeLoginSuccessListener,
   setGskProxyUrl,
-  startGenofficeLogin,
   watchGskApiKey,
 } from '@genoffice/ai-search'
 
@@ -342,7 +340,11 @@ import type {
   FileSearchSettings,
   ScreenshotHotkeysSettings,
 } from '../shared/home-api'
-import { DEFAULT_SCREENSHOT_HOTKEYS, HOME_CHANNELS, CSV_IMPORT_LIMIT_CHOICES_MB } from '../shared/home-api'
+import {
+  DEFAULT_SCREENSHOT_HOTKEYS,
+  HOME_CHANNELS,
+  CSV_IMPORT_LIMIT_CHOICES_MB,
+} from '../shared/home-api'
 import { loadAiTokenUsage } from './ai-token-tracker'
 import { csvImportLimitMb } from './csv-import-limit'
 import {
@@ -502,8 +504,8 @@ if (!app.isPackaged) {
     // moves once — it sits on the same volume as appData, so the rename is
     // atomic, and a concurrent dev instance keeps its open file handles.
     const appData = app.getPath('appData')
-    const devDir = join(appData, 'GenOffice-Dev')
-    const oldDevDir = join(appData, 'GenOffice Dev')
+    const devDir = join(appData, 'VuaOffice-Dev')
+    const oldDevDir = join(appData, 'VuaOffice Dev')
     let userData = devDir
     if (existsSync(oldDevDir) && !existsSync(devDir)) {
       try {
@@ -936,7 +938,7 @@ let cachedGithubStars: number | null = null
 async function fetchGithubStars(): Promise<number | null> {
   if (cachedGithubStars !== null) return cachedGithubStars
   try {
-    const response = await fetch('https://api.github.com/repos/genspark-ai/genoffice', {
+    const response = await fetch('https://api.github.com/repos/360org/vuaoffice', {
       headers: { Accept: 'application/vnd.github+json' },
       signal: AbortSignal.timeout(5000),
     })
@@ -4495,7 +4497,7 @@ function createShellWindow(): void {
     ...(restored ? { x: restored.x, y: restored.y } : {}),
     minWidth: SHELL_WINDOW_MIN_WIDTH,
     minHeight: SHELL_WINDOW_MIN_HEIGHT,
-    title: 'GenOffice',
+    title: 'VuaOffice',
     // Paint the theme's surface before the renderer's first frame so the window
     // does not flash white in dark mode. nativeTheme.themeSource is already set
     // from the saved theme in app.whenReady, before this window is created.
@@ -4556,15 +4558,15 @@ function createShellWindow(): void {
         ? tm('menuUserGuide')
         : kind === 'screenshots'
           ? screenshotsStrings(currentLang()).title
-        : kind === 'docs'
-          ? tm('untitledDoc')
-          : kind === 'slides'
-            ? tm('untitledDeck')
-            : kind === 'markdown'
-              ? tm('untitledMarkdown')
-              : kind === 'html'
-                ? tm('untitledHtml')
-                : tm('untitledSheet'),
+          : kind === 'docs'
+            ? tm('untitledDoc')
+            : kind === 'slides'
+              ? tm('untitledDeck')
+              : kind === 'markdown'
+                ? tm('untitledMarkdown')
+                : kind === 'html'
+                  ? tm('untitledHtml')
+                  : tm('untitledSheet'),
     // the tab strip is interface chrome, so its height follows the scale
     () => currentUiScale,
   )
@@ -4803,7 +4805,6 @@ function createShellWindow(): void {
 }
 
 // ---- routing: one dispatch function for every open path ----
-
 
 /**
  * Single source of truth for the open-dialog filter. .doc/.dot and .ppt route
@@ -5062,7 +5063,7 @@ function newDocTab(): void {
 
 /** MCP: open a blank docs tab and return its webContents id, for the visible-editor bridge */
 function openBlankDocsTabForMcp(): number {
-  if (!tabManager) throw new Error('GenOffice is not ready')
+  if (!tabManager) throw new Error('VuaOffice is not ready')
   const tabId = tabManager.openDocsTab(undefined, { newBlank: true })
   const view = tabManager.docsTabs().find((t) => t.id === tabId)
   if (!view) throw new Error('the new document tab could not be opened')
@@ -5079,7 +5080,7 @@ function openBlankDocsTabForMcp(): number {
  * marking is skipped, the file name is the agent's business.
  */
 async function openBlankSheetsTabForMcp(): Promise<number> {
-  if (!tabManager) throw new Error('GenOffice is not ready')
+  if (!tabManager) throw new Error('VuaOffice is not ready')
   const filePath = uniquePathIn(defaultSaveDir(), `${tm('untitledSheet')}.xlsx`)
   await atomicWriteFile(filePath, await blankXlsxBuffer())
   const tabId = tabManager.openSheetsTab(filePath)
@@ -5150,7 +5151,7 @@ function abandonBlankTabForMcp(
 
 /** MCP: open a blank slides tab and return its webContents id, for the visible-deck bridge */
 function openBlankSlidesTabForMcp(): number {
-  if (!tabManager) throw new Error('GenOffice is not ready')
+  if (!tabManager) throw new Error('VuaOffice is not ready')
   const tabId = tabManager.openSlidesTab()
   const view = tabManager.slidesTabs().find((t) => t.id === tabId)
   if (!view) throw new Error('the new presentation tab could not be opened')
@@ -5644,7 +5645,12 @@ function registerHomeIpc(): void {
   })
 
   ipcMain.handle(HOME_CHANNELS.revealPath, (_event, path: unknown) => {
-    if (typeof path === 'string' && isRevealablePath(path) && existsSync(path) && assertSafeUserPath(path))
+    if (
+      typeof path === 'string' &&
+      isRevealablePath(path) &&
+      existsSync(path) &&
+      assertSafeUserPath(path)
+    )
       shell.showItemInFolder(path)
   })
 
@@ -5688,7 +5694,10 @@ function registerHomeIpc(): void {
     const targets = fileTargetSources()
     // a missing path still passes so the ghost recent/star entry gets cleaned up
     const list = stringPaths(paths).filter(
-      (p) => assertSafeUserPath(p) && isUserVisibleFile(p, targets) && statMaybeFile(p)?.isFile() !== false,
+      (p) =>
+        assertSafeUserPath(p) &&
+        isUserVisibleFile(p, targets) &&
+        statMaybeFile(p)?.isFile() !== false,
     )
     for (const p of list) {
       try {
@@ -6210,15 +6219,15 @@ function registerHomeIpc(): void {
   })
 
   ipcMain.handle(HOME_CHANNELS.syncAiConfig, async () => {
-    return await handshakeOdooAiConfig(APP_SETTINGS_PATH(), AI_SETTINGS_PATH());
+    return await handshakeOdooAiConfig(APP_SETTINGS_PATH(), AI_SETTINGS_PATH())
   })
 
   ipcMain.handle(HOME_CHANNELS.getAiConfigStatus, () => {
-    return getAiHandshakeStatus();
+    return getAiHandshakeStatus()
   })
 
   ipcMain.handle(HOME_CHANNELS.openAiProfile, (_e, setupUrl) => {
-    void shell.openExternal(setupUrl || 'https://vuahethong.net/my/ai-provider?tab=packs');
+    void shell.openExternal(setupUrl || 'https://vuahethong.net/my/ai-provider?tab=packs')
   })
 
   ipcMain.handle(HOME_CHANNELS.getAiTokenUsage, () => {
@@ -6227,8 +6236,7 @@ function registerHomeIpc(): void {
 
   ipcMain.handle(HOME_CHANNELS.getScreenshotHotkeys, (): ScreenshotHotkeysSettings => {
     const saved = readAppSettings(APP_SETTINGS_PATH()).screenshotHotkeys as
-      | Partial<ScreenshotHotkeysSettings>
-      | undefined
+      Partial<ScreenshotHotkeysSettings> | undefined
     return saved ? { ...DEFAULT_SCREENSHOT_HOTKEYS, ...saved } : { ...DEFAULT_SCREENSHOT_HOTKEYS }
   })
 
@@ -6811,32 +6819,6 @@ function registerTabsIpc(): void {
   })
 }
 
-// ---- macOS application menu (About, Check for Updates, Services, Hide, Quit) ----
-
-function macAppMenu(): MenuItemConstructorOptions[] {
-  if (process.platform !== 'darwin') return []
-  return [
-    {
-      label: app.name,
-      submenu: [
-        { role: 'about' },
-        {
-          label: tm('menuCheckForUpdates'),
-          click: () => checkForUpdatesNow(),
-        },
-        { type: 'separator' },
-        { role: 'services' },
-        { type: 'separator' },
-        { role: 'hide' },
-        { role: 'hideOthers' },
-        { role: 'unhide' },
-        { type: 'separator' },
-        { role: 'quit' },
-      ],
-    },
-  ]
-}
-
 // ---- home menu ----
 
 function helpMenuSubmenu(
@@ -6870,7 +6852,7 @@ function helpMenuSubmenu(
       click: () => void shell.openExternal(YOUTUBE_CHANNEL_URL),
     },
     {
-      label: 'Fanpage Facebook GenOffice…',
+      label: 'Fanpage Facebook VuaOffice…',
       click: () => void shell.openExternal(FACEBOOK_PAGE_URL),
     },
     { type: 'separator' as const },
@@ -6958,7 +6940,9 @@ function buildHomeMenu(): void {
         },
         { type: 'separator' },
         { role: 'close', label: tm('menuClose') },
-        ...(process.platform === 'darwin' ? [] : [{ type: 'separator' as const }, settingsMenuItem(labels)]),
+        ...(process.platform === 'darwin'
+          ? []
+          : [{ type: 'separator' as const }, settingsMenuItem(labels)]),
       ],
     },
     viewMenuTemplate(),
@@ -7049,7 +7033,9 @@ function buildPdfMenu(): void {
           accelerator: 'CmdOrCtrl+W',
           click: () => closeFocusedEditor(),
         },
-        ...(process.platform === 'darwin' ? [] : [{ type: 'separator' as const }, settingsMenuItem(labels)]),
+        ...(process.platform === 'darwin'
+          ? []
+          : [{ type: 'separator' as const }, settingsMenuItem(labels)]),
       ],
     },
     editMenuTemplate(process.platform, appMenuLabels(currentLang())),
@@ -7155,7 +7141,9 @@ function buildMarkdownMenu(): void {
           accelerator: 'CmdOrCtrl+W',
           click: () => closeFocusedEditor(),
         },
-        ...(process.platform === 'darwin' ? [] : [{ type: 'separator' as const }, settingsMenuItem(labels)]),
+        ...(process.platform === 'darwin'
+          ? []
+          : [{ type: 'separator' as const }, settingsMenuItem(labels)]),
       ],
     },
     editMenuTemplate(process.platform, appMenuLabels(currentLang())),
@@ -7254,7 +7242,9 @@ function buildHtmlMenu(): void {
           accelerator: 'CmdOrCtrl+W',
           click: () => closeFocusedEditor(),
         },
-        ...(process.platform === 'darwin' ? [] : [{ type: 'separator' as const }, settingsMenuItem(labels)]),
+        ...(process.platform === 'darwin'
+          ? []
+          : [{ type: 'separator' as const }, settingsMenuItem(labels)]),
       ],
     },
     editMenuTemplate(process.platform, appMenuLabels(currentLang())),
@@ -7913,7 +7903,9 @@ function handleVuaOfficeUrl(rawUrl: string): boolean {
 
         analytics.track('login_success')
 
-        handshakeOdooAiConfig(APP_SETTINGS_PATH(), AI_SETTINGS_PATH()).catch(e => console.error('[AI] Handshake error:', e))
+        handshakeOdooAiConfig(APP_SETTINGS_PATH(), AI_SETTINGS_PATH()).catch((e) =>
+          console.error('[AI] Handshake error:', e),
+        )
 
         for (const wc of webContents.getAllWebContents()) {
           wc.send(HOME_CHANNELS.accountLoginEvent, { phase: 'success' })
@@ -8034,7 +8026,7 @@ registerUserSkillsIpc({
 setSessionPathResolver(resolveSheetsSessionPath)
 
 /** Dev-only pid marker for the takeover below; scoped to userData like the lock itself. */
-app.name = 'GenOffice'
+app.name = 'VuaOffice'
 const devPidFile = () => join(app.getPath('userData'), 'dev-instance.pid')
 
 /** Hidden-window exporters, one per editor module (HEADLESS_TARGETS says which formats each takes). */
@@ -8078,7 +8070,9 @@ async function runHeadlessExportEntry(
 
 app.whenReady().then(async () => {
   setDelimitedImportLimit(currentCsvImportLimitMb() * 1024 * 1024)
-  handshakeOdooAiConfig(APP_SETTINGS_PATH(), AI_SETTINGS_PATH()).catch(e => console.error('[AI] Handshake error on start:', e))
+  handshakeOdooAiConfig(APP_SETTINGS_PATH(), AI_SETTINGS_PATH()).catch((e) =>
+    console.error('[AI] Handshake error on start:', e),
+  )
 
   // Re-verify device authorization when user switches back to VuaOffice
   app.on('browser-window-focus', () => {
@@ -8151,10 +8145,10 @@ app.whenReady().then(async () => {
   }
   // 360 Screenshots: system-wide capture hotkeys (configurable), only in the instance that owns the lock
   const savedHotkeys = readAppSettings(APP_SETTINGS_PATH()).screenshotHotkeys as
-    | Partial<ScreenshotHotkeysSettings>
-    | undefined
+    Partial<ScreenshotHotkeysSettings> | undefined
   const hotkeyReg = registerScreenshotsHotkeys(savedHotkeys)
-  if (hotkeyReg.taken.length > 0) console.warn('[screenshots] hotkeys held by another app:', hotkeyReg.taken)
+  if (hotkeyReg.taken.length > 0)
+    console.warn('[screenshots] hotkeys held by another app:', hotkeyReg.taken)
   // another GenOffice-family app re-logging in rotates the shared key; the
   // home page re-reads its account status. A logout that leaves only the
   // gsk CLI fallback key is not a login

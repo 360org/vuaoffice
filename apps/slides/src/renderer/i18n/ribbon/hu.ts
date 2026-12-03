@@ -1427,7 +1427,7 @@ export const hu = {
   ribbonPasteFormatHtml: 'HTML-formátum',
   ribbonPasteFormatText: 'Formázatlan Unicode-szöveg',
   ribbonPasteFormatPicture: 'Kép (PNG)',
-  ribbonPasteFormatObject: 'GenOffice Slides-objektum',
+  ribbonPasteFormatObject: 'VuaOffice Slides-objektum',
   ribbonAnimPainter: 'Animációmásoló',
   ribbonAnimTrigger: 'Eseményindító',
   ribbonAnimTriggerOnClickOf: 'Kattintáskor',

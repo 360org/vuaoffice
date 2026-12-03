@@ -20,7 +20,7 @@ export function registerMailIpc(
   storage: AsyncMailStorage,
   syncOrchestrator: MailSyncOrchestrator,
   tokenStore: TokenStore,
-  openDocRouter?: (filePath: string) => boolean
+  openDocRouter?: (filePath: string) => boolean,
 ): void {
   ipcMain.handle(VUA_MAIL_IPC.GET_ACCOUNTS, async () => {
     return storage.getAccounts()
@@ -31,10 +31,30 @@ export function registerMailIpc(
     if (account.password) {
       tokenStore.setCredentials(created.id, {
         appPassword: account.password,
-        authType: 'app_password',
+        authType: 'password',
       })
     }
+    syncOrchestrator.syncAllAccounts().catch(() => {})
     return created
+  })
+
+  ipcMain.handle(VUA_MAIL_IPC.UPDATE_ACCOUNT, async (_evt, accountId: string, patch) => {
+    const updated = await storage.updateAccount(accountId, patch)
+    if (!updated) return null
+    if (patch.password && String(patch.password).trim()) {
+      const existing = tokenStore.getCredentials(accountId)
+      tokenStore.setCredentials(accountId, {
+        ...(existing || {}),
+        appPassword: String(patch.password).trim(),
+        authType: existing?.authType === 'oauth2' ? 'oauth2' : 'password',
+      })
+    }
+    syncOrchestrator.syncAllAccounts().catch(() => {})
+    return updated
+  })
+
+  ipcMain.handle(VUA_MAIL_IPC.TEST_ACCOUNT_CONNECTION, async (_evt, input) => {
+    return syncOrchestrator.testAccountConnection(input)
   })
 
   ipcMain.handle(VUA_MAIL_IPC.REMOVE_ACCOUNT, async (_evt, accountId: string) => {
@@ -50,9 +70,12 @@ export function registerMailIpc(
     return storage.getFolders(accountId)
   })
 
-  ipcMain.handle(VUA_MAIL_IPC.GET_EMAILS, async (_evt, folderId: string, category?: 'focused' | 'other') => {
-    return storage.getEmails(folderId, category)
-  })
+  ipcMain.handle(
+    VUA_MAIL_IPC.GET_EMAILS,
+    async (_evt, folderId: string, category?: 'focused' | 'other') => {
+      return storage.getEmails(folderId, category)
+    },
+  )
 
   ipcMain.handle(VUA_MAIL_IPC.GET_EMAIL_BODY, async (_evt, emailId: string) => {
     return storage.getEmailBody(emailId)
@@ -74,21 +97,33 @@ export function registerMailIpc(
     await storage.archiveEmail(emailId)
   })
 
-  ipcMain.handle(VUA_MAIL_IPC.MOVE_EMAIL, async (_evt, emailId: string, targetFolderId: string, targetAccountId?: string) => {
-    return storage.moveEmail(emailId, targetFolderId, targetAccountId)
-  })
+  ipcMain.handle(
+    VUA_MAIL_IPC.MOVE_EMAIL,
+    async (_evt, emailId: string, targetFolderId: string, targetAccountId?: string) => {
+      return storage.moveEmail(emailId, targetFolderId, targetAccountId)
+    },
+  )
 
   ipcMain.handle(VUA_MAIL_IPC.RESTORE_EMAIL, async (_evt, emailId: string) => {
     return storage.restoreEmail(emailId)
   })
 
   ipcMain.handle(VUA_MAIL_IPC.SEND_EMAIL, async (_evt, draft) => {
-    return storage.sendEmail(draft)
+    const res = await storage.sendEmail(draft)
+    if (res.success && res.emailId) {
+      const sendResult = await syncOrchestrator.flushEmailSendNow(res.emailId)
+      return {
+        ...res,
+        smtpSent: sendResult.sent,
+        error: sendResult.error,
+      }
+    }
+    return res
   })
 
   ipcMain.handle(VUA_MAIL_IPC.OPEN_ATTACHMENT, async (_evt, attachment: EmailAttachment) => {
     try {
-      const tempDir = join(app.getPath('temp'), 'GenOffice-Attachments')
+      const tempDir = join(app.getPath('temp'), 'VuaOffice-Attachments')
       if (!existsSync(tempDir)) {
         mkdirSync(tempDir, { recursive: true })
       }
@@ -150,11 +185,21 @@ export function registerMailIpc(
     VUA_MAIL_IPC.START_OAUTH_FLOW,
     async (
       _evt,
-      targetProvider: 'google' | 'microsoft' | 'microsoft_personal' | '360' | 'icloud' | 'yahoo' | 'exchange' | 'auto',
-      emailHint?: string
+      targetProvider:
+        | 'google'
+        | 'microsoft'
+        | 'microsoft_personal'
+        | '360'
+        | 'icloud'
+        | 'yahoo'
+        | 'exchange'
+        | 'auto',
+      emailHint?: string,
     ) => {
       const rawEmail = (emailHint || '').trim()
-      let provider: 'google' | 'microsoft' | 'microsoft_personal' | '360' | 'icloud' | 'yahoo' | 'exchange' = 'google'
+      let provider:
+        'google' | 'microsoft' | 'microsoft_personal' | '360' | 'icloud' | 'yahoo' | 'exchange' =
+        'google'
 
       if (targetProvider === 'auto' && rawEmail) {
         const lower = rawEmail.toLowerCase()
@@ -167,12 +212,13 @@ export function registerMailIpc(
           lower.endsWith('@msn.com')
         ) {
           provider = 'microsoft_personal'
-        } else if (
-          lower.endsWith('@microsoft.com') ||
-          lower.endsWith('@office365.com')
-        ) {
+        } else if (lower.endsWith('@microsoft.com') || lower.endsWith('@office365.com')) {
           provider = 'microsoft'
-        } else if (lower.endsWith('@icloud.com') || lower.endsWith('@me.com') || lower.endsWith('@mac.com')) {
+        } else if (
+          lower.endsWith('@icloud.com') ||
+          lower.endsWith('@me.com') ||
+          lower.endsWith('@mac.com')
+        ) {
           provider = 'icloud'
         } else if (lower.endsWith('@yahoo.com') || lower.endsWith('@ymail.com')) {
           provider = 'yahoo'
@@ -196,8 +242,8 @@ export function registerMailIpc(
           provider === 'google'
             ? 'Google Workspace'
             : provider === 'microsoft_personal'
-            ? 'Outlook Personal'
-            : 'Microsoft 365'
+              ? 'Outlook Personal'
+              : 'Microsoft 365'
 
         const account = await storage.addAccount({
           email: oauthRes.email,
@@ -221,51 +267,57 @@ export function registerMailIpc(
 
       // 2. 360 CORP SSO: In-App SSO Gateway Authentication
       if (provider === '360') {
-        return new Promise<{ success: boolean; account?: EmailAccount; error?: string }>((resolve) => {
-          const authUrl = 'https://vuahethong.net/web/login'
-          const loginWin = new BrowserWindow({
-            width: 680,
-            height: 780,
-            title: 'Đăng nhập 360 CORP SSO',
-            autoHideMenuBar: true,
-            webPreferences: {
-              nodeIntegration: false,
-              contextIsolation: true,
-              sandbox: true,
-            },
-          })
+        return new Promise<{ success: boolean; account?: EmailAccount; error?: string }>(
+          (resolve) => {
+            const authUrl = 'https://vuahethong.net/web/login'
+            const loginWin = new BrowserWindow({
+              width: 680,
+              height: 780,
+              title: 'Đăng nhập 360 CORP SSO',
+              autoHideMenuBar: true,
+              webPreferences: {
+                nodeIntegration: false,
+                contextIsolation: true,
+                sandbox: true,
+              },
+            })
 
-          let finished = false
-          const checkNavigation = async (url: string) => {
-            if (finished) return
-            try {
-              const parsed = new URL(url)
-              if (parsed.pathname.startsWith('/web') && !parsed.pathname.includes('/login') && !parsed.pathname.includes('/reset_password')) {
-                finished = true
-                const finalEmail = rawEmail || 'chau.le@360.org.vn'
-                const account = await storage.addAccount({
-                  email: finalEmail,
-                  name: `Châu Lê (360 CORP)`,
-                  provider: 'custom_imap',
-                  imapHost: 'imap.360.org.vn',
-                  imapPort: 993,
-                  smtpHost: 'smtp.360.org.vn',
-                  smtpPort: 587,
-                })
-                setTimeout(() => {
-                  if (!loginWin.isDestroyed()) loginWin.close()
-                }, 300)
-                resolve({ success: true, account })
-              }
-            } catch {}
-          }
+            let finished = false
+            const checkNavigation = async (url: string) => {
+              if (finished) return
+              try {
+                const parsed = new URL(url)
+                if (
+                  parsed.pathname.startsWith('/web') &&
+                  !parsed.pathname.includes('/login') &&
+                  !parsed.pathname.includes('/reset_password')
+                ) {
+                  finished = true
+                  const finalEmail = rawEmail || 'chau.le@360.org.vn'
+                  const account = await storage.addAccount({
+                    email: finalEmail,
+                    name: `Châu Lê (360 CORP)`,
+                    provider: 'custom_imap',
+                    imapHost: 'imap.360.org.vn',
+                    imapPort: 993,
+                    smtpHost: 'smtp.360.org.vn',
+                    smtpPort: 587,
+                  })
+                  setTimeout(() => {
+                    if (!loginWin.isDestroyed()) loginWin.close()
+                  }, 300)
+                  resolve({ success: true, account })
+                }
+              } catch {}
+            }
 
-          loginWin.webContents.on('did-navigate', (_e, url) => checkNavigation(url))
-          loginWin.on('closed', () => {
-            if (!finished) resolve({ success: false, error: 'Đã đóng cửa sổ đăng nhập SSO' })
-          })
-          loginWin.loadURL(authUrl).catch(() => {})
-        })
+            loginWin.webContents.on('did-navigate', (_e, url) => checkNavigation(url))
+            loginWin.on('closed', () => {
+              if (!finished) resolve({ success: false, error: 'Đã đóng cửa sổ đăng nhập SSO' })
+            })
+            loginWin.loadURL(authUrl).catch(() => {})
+          },
+        )
       }
 
       // 3. iCloud, Yahoo, Exchange: Direct App Password requirement
@@ -273,7 +325,7 @@ export function registerMailIpc(
         success: false,
         error: `Nhà cung cấp ${provider.toUpperCase()} yêu cầu sử dụng Mật khẩu Ứng dụng (App-specific password) qua tab Cài đặt IMAP/SMTP thủ công.`,
       }
-    }
+    },
   )
 
   ipcMain.handle(VUA_MAIL_IPC.CANCEL_OAUTH_FLOW, () => {
@@ -285,10 +337,7 @@ export function registerMailIpc(
   })
 
   ipcMain.handle(VUA_MAIL_IPC.OPEN_EMAIL_POPUP, async (_evt, emailId: string) => {
-    const email = storage.storage.getEmails('all_inbox').find((e) => e.id === emailId) ||
-      storage.storage.getEmails('f_trash').find((e) => e.id === emailId) ||
-      storage.storage.getEmails('f_archive').find((e) => e.id === emailId) ||
-      storage.storage.getEmails('f_sent').find((e) => e.id === emailId)
+    const email = storage.storage.getEmailById(emailId)
     const body = await storage.getEmailBody(emailId)
 
     const popupWin = new BrowserWindow({
@@ -296,7 +345,7 @@ export function registerMailIpc(
       height: 700,
       minWidth: 600,
       minHeight: 400,
-      title: email ? `${email.subject} - GenOffice Mail` : 'Chi tiết thư',
+      title: email ? `${email.subject} - VuaOffice Mail` : 'Chi tiết thư',
       autoHideMenuBar: true,
       webPreferences: {
         nodeIntegration: false,
@@ -310,7 +359,7 @@ export function registerMailIpc(
       <html>
         <head>
           <meta charset="utf-8" />
-          <title>${email?.subject || 'GenOffice Mail'}</title>
+          <title>${email?.subject || 'VuaOffice Mail'}</title>
           <style>
             body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 24px; background: #ffffff; color: #232425; }
             .header { border-bottom: 1px solid #e3e6ea; padding-bottom: 16px; margin-bottom: 20px; }
@@ -343,10 +392,7 @@ export function registerMailIpc(
   })
 
   ipcMain.handle(VUA_MAIL_IPC.PRINT_EMAIL, async (_evt, emailId: string) => {
-    const email = storage.storage.getEmails('all_inbox').find((e) => e.id === emailId) ||
-      storage.storage.getEmails('f_trash').find((e) => e.id === emailId) ||
-      storage.storage.getEmails('f_archive').find((e) => e.id === emailId) ||
-      storage.storage.getEmails('f_sent').find((e) => e.id === emailId)
+    const email = storage.storage.getEmailById(emailId)
     const body = await storage.getEmailBody(emailId)
 
     const printWin = new BrowserWindow({
@@ -359,7 +405,7 @@ export function registerMailIpc(
       <html>
         <head>
           <meta charset="utf-8" />
-          <title>${email?.subject || 'GenOffice Mail'}</title>
+          <title>${email?.subject || 'VuaOffice Mail'}</title>
           <style>
             body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 20px; color: #000; }
             .header { border-bottom: 2px solid #333; padding-bottom: 12px; margin-bottom: 16px; }
@@ -392,10 +438,7 @@ export function registerMailIpc(
   })
 
   ipcMain.handle(VUA_MAIL_IPC.SAVE_EMAIL_EML, async (_evt, emailId: string) => {
-    const email = storage.storage.getEmails('all_inbox').find((e) => e.id === emailId) ||
-      storage.storage.getEmails('f_trash').find((e) => e.id === emailId) ||
-      storage.storage.getEmails('f_archive').find((e) => e.id === emailId) ||
-      storage.storage.getEmails('f_sent').find((e) => e.id === emailId)
+    const email = storage.storage.getEmailById(emailId)
     const body = await storage.getEmailBody(emailId)
     if (!email) return false
 

@@ -1,4 +1,4 @@
-import { rendererUrl } from "@genoffice/electron-utils"
+import { rendererUrl } from '@genoffice/electron-utils'
 import { BrowserWindow, WebContentsView, app } from 'electron'
 import { join } from 'node:path'
 import { AsyncMailStorage } from './db/async-storage'
@@ -39,17 +39,12 @@ export function initMailBackend(): AsyncMailStorage {
     syncOrchestrator = new MailSyncOrchestrator(unifiedStorage, tokenStore)
     syncOrchestrator.startSyncLoop(60000)
 
-    registerMailIpc(
-      asyncMailStorage,
-      syncOrchestrator,
-      tokenStore,
-      (filePath) => {
-        if (runtime.openDocumentPath) {
-          return runtime.openDocumentPath(filePath)
-        }
-        return false
+    registerMailIpc(asyncMailStorage, syncOrchestrator, tokenStore, (filePath) => {
+      if (runtime.openDocumentPath) {
+        return runtime.openDocumentPath(filePath)
       }
-    )
+      return false
+    })
   }
   return asyncMailStorage
 }
@@ -86,7 +81,7 @@ export function startMailStandalone(): void {
       height: 800,
       minWidth: 900,
       minHeight: 600,
-      title: 'GenOffice Mail',
+      title: 'VuaOffice Mail',
       webPreferences: {
         preload: runtime.preloadPath,
         contextIsolation: true,

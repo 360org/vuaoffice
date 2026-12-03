@@ -17,9 +17,9 @@ export const ru = {
   aiQcPageSkipped: 'Страница {n}: автоматическая проверка макета пропущена',
   aiQcStopped: 'Проверка макета остановлена',
   aiQcCapped: 'Ещё {count} стр. не проверено (лимит за один запуск)',
-  aiGskLoginBtn: 'Войти в Genspark',
+  aiGskLoginBtn: 'Войти в VuaOffice',
   aiGskLoginOk: 'Выполнен вход в Genspark',
-  aiPanelTitle: 'Genspark',
+  aiPanelTitle: 'VuaAI Pro',
   aiOpenAssistant: 'Открыть ИИ-помощника',
   aiFactCheckBtn: 'ИИ-фактчекинг',
   aiFactCheckPrompt:

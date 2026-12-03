@@ -58,6 +58,9 @@ export const App: React.FC = () => {
     body?: string
   }>({})
   const [isSyncing, setIsSyncing] = useState(false)
+  const [syncNotice, setSyncNotice] = useState<{ type: 'error' | 'info'; message: string } | null>(
+    null,
+  )
 
   // Load initial accounts & all folders
   useEffect(() => {
@@ -94,7 +97,9 @@ export const App: React.FC = () => {
   // Switch account handler
   const handleSelectAccount = (accountId: string) => {
     setActiveAccountId(accountId)
-    const accFolder = folders.find((f) => f.accountId === accountId && f.kind === 'inbox') || folders.find((f) => f.accountId === accountId)
+    const accFolder =
+      folders.find((f) => f.accountId === accountId && f.kind === 'inbox') ||
+      folders.find((f) => f.accountId === accountId)
     if (accFolder) {
       setActiveFolderId(accFolder.id)
     }
@@ -112,7 +117,7 @@ export const App: React.FC = () => {
       if (!window.vuaMail || !activeFolderId) return
       const list = await window.vuaMail.getEmails(
         activeFolderId,
-        categoryTab === 'primary' ? 'focused' : categoryTab === 'all' ? undefined : 'other'
+        categoryTab === 'primary' ? 'focused' : categoryTab === 'all' ? undefined : 'other',
       )
       setEmails(list)
       if (list.length > 0) {
@@ -142,9 +147,15 @@ export const App: React.FC = () => {
     loadBody()
   }, [selectedEmailId])
 
-  const activeAccount = accounts.find((a) => a.id === activeAccountId) || accounts[0] || null
+  const activeAccount =
+    accounts.find((a) => a.id === activeAccountId) ||
+    accounts.find((a) => a.isDefault) ||
+    accounts[0] ||
+    null
   const selectedEmail = emails.find((e) => e.id === selectedEmailId) || null
-  const targetAccountForSelected = selectedEmail ? accounts.find((a) => a.id === selectedEmail.accountId) : null
+  const targetAccountForSelected = selectedEmail
+    ? accounts.find((a) => a.id === selectedEmail.accountId)
+    : null
   const activeFolder = folders.find((f) => f.id === activeFolderId)
   const isTrashFolder = activeFolder?.kind === 'trash'
 
@@ -153,7 +164,8 @@ export const App: React.FC = () => {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Skip if focus is inside an input, textarea or contenteditable element
       const target = e.target as HTMLElement
-      const isInput = target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable
+      const isInput =
+        target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable
       if (isInput && e.key !== 'F9') return
 
       const isMac = navigator.platform.toUpperCase().includes('MAC')
@@ -213,7 +225,11 @@ export const App: React.FC = () => {
     }
   }
 
-  const handleMoveEmail = async (emailId: string, targetFolderId: string, targetAccountId?: string) => {
+  const handleMoveEmail = async (
+    emailId: string,
+    targetFolderId: string,
+    targetAccountId?: string,
+  ) => {
     if (!window.vuaMail) return
     const success = await window.vuaMail.moveEmail(emailId, targetFolderId, targetAccountId)
     if (success) {
@@ -265,7 +281,7 @@ export const App: React.FC = () => {
     if (!selectedEmail) return
     setIsAiPanelOpen(true)
     setAiSummary(
-      `Tóm tắt nội dung chính:\n• Email thông báo tiến độ cập nhật và vận hành của hệ sinh thái GenOffice Mail.\n• Đã kết nối thành công SQLite Engine và giao diện Fluent UI Outlook 365.\n• Đề xuất Sếp kiểm tra lại và duyệt release.`
+      `Tóm tắt nội dung chính:\n• Email thông báo tiến độ cập nhật và vận hành của hệ sinh thái VuaOffice Mail.\n• Đã kết nối thành công SQLite Engine và giao diện Fluent UI Outlook 365.\n• Đề xuất Sếp kiểm tra lại và duyệt release.`,
     )
   }
 
@@ -273,7 +289,9 @@ export const App: React.FC = () => {
     if (!selectedEmail) return
     setComposeInitial({
       to: selectedEmail.senderEmail,
-      subject: selectedEmail.subject.startsWith('Re:') ? selectedEmail.subject : `Re: ${selectedEmail.subject}`,
+      subject: selectedEmail.subject.startsWith('Re:')
+        ? selectedEmail.subject
+        : `Re: ${selectedEmail.subject}`,
       body: `${replyText}\n\n---\nOn ${new Date(selectedEmail.dateIso).toLocaleString()}, ${selectedEmail.senderName} wrote:\n> ${selectedEmail.snippet}`,
     })
     setIsComposeOpen(true)
@@ -288,7 +306,9 @@ export const App: React.FC = () => {
     if (!selectedEmail) return
     setComposeInitial({
       to: selectedEmail.senderEmail,
-      subject: selectedEmail.subject.startsWith('Re:') ? selectedEmail.subject : `Re: ${selectedEmail.subject}`,
+      subject: selectedEmail.subject.startsWith('Re:')
+        ? selectedEmail.subject
+        : `Re: ${selectedEmail.subject}`,
       body: `\n\n---\nOn ${new Date(selectedEmail.dateIso).toLocaleString()}, ${selectedEmail.senderName} wrote:\n> ${selectedEmail.snippet}`,
     })
     setIsComposeOpen(true)
@@ -304,33 +324,56 @@ export const App: React.FC = () => {
     setIsSyncing(true)
     try {
       const status = await window.vuaMail.syncNow()
-      if (status.syncedCount > 0) {
-        const list = await window.vuaMail.getEmails(activeFolderId, categoryTab === 'primary' ? 'focused' : 'other')
-        setEmails(list)
+      await refreshFolderCounts()
+      const categoryFilter =
+        categoryTab === 'primary' ? 'focused' : categoryTab === 'all' ? undefined : 'other'
+      const list = await window.vuaMail.getEmails(activeFolderId, categoryFilter)
+      setEmails(list)
+      if (status?.error) {
+        setSyncNotice({ type: 'error', message: `Đồng bộ thất bại: ${status.error}` })
+      } else {
+        setSyncNotice(null)
       }
+    } catch (err: any) {
+      setSyncNotice({ type: 'error', message: err?.message || 'Lỗi đồng bộ hộp thư' })
     } finally {
       setIsSyncing(false)
     }
   }
 
   const handleSendDraft = async (draft: {
+    accountId?: string
     to: string[]
     cc?: string[]
     bcc?: string[]
     subject: string
     bodyHtml: string
   }) => {
-    if (!window.vuaMail || !activeAccount) return
-    await window.vuaMail.sendEmail({
-      accountId: activeAccount.id,
+    const targetAccountId = draft.accountId || activeAccount?.id
+    if (!window.vuaMail || !targetAccountId) return
+    const res = await window.vuaMail.sendEmail({
+      accountId: targetAccountId,
       to: draft.to,
       cc: draft.cc,
       bcc: draft.bcc,
       subject: draft.subject,
       bodyHtml: draft.bodyHtml,
     })
-    if (activeFolderId === 'f_sent' || activeFolderId === 'f2_sent') {
-      const list = await window.vuaMail.getEmails(activeFolderId, categoryTab === 'primary' ? 'focused' : 'other')
+    await refreshFolderCounts()
+    if (!res.success || res.smtpSent === false) {
+      setSyncNotice({
+        type: 'error',
+        message: res.error
+          ? `Gửi thư thất bại: ${res.error}`
+          : 'Không thể gửi thư qua SMTP — thư đã được lưu vào Hàng đợi gửi.',
+      })
+    } else {
+      setSyncNotice({ type: 'info', message: 'Đã gửi thư thành công qua SMTP.' })
+    }
+    if (activeFolder?.kind === 'sent') {
+      const categoryFilter =
+        categoryTab === 'primary' ? 'focused' : categoryTab === 'all' ? undefined : 'other'
+      const list = await window.vuaMail.getEmails(activeFolderId, categoryFilter)
       setEmails(list)
     }
   }
@@ -342,6 +385,37 @@ export const App: React.FC = () => {
       body: '',
     })
     setIsComposeOpen(true)
+  }
+
+  const handleAccountsUpdated = async () => {
+    if (!window.vuaMail) return
+    const api = window.vuaMail
+    const accList = await api.getAccounts()
+    setAccounts(accList)
+    const allFolderPromises = [
+      api.getFolders('all_accounts'),
+      ...accList.map((acc) => api.getFolders(acc.id)),
+    ]
+    const folderResults = await Promise.all(allFolderPromises)
+    const combinedFolders = folderResults.flat()
+    setFolders(combinedFolders)
+    if (
+      accList.length > 0 &&
+      activeAccountId !== 'all_accounts' &&
+      !accList.some((a) => a.id === activeAccountId)
+    ) {
+      setActiveAccountId(accList[0].id)
+      const defaultFolder =
+        combinedFolders.find((f) => f.accountId === accList[0].id && f.kind === 'inbox') ||
+        combinedFolders[0]
+      if (defaultFolder) {
+        setActiveFolderId(defaultFolder.id)
+      }
+    }
+    const categoryFilter =
+      categoryTab === 'primary' ? 'focused' : categoryTab === 'all' ? undefined : 'other'
+    const list = await api.getEmails(activeFolderId, categoryFilter)
+    setEmails(list)
   }
 
   return (
@@ -370,7 +444,7 @@ export const App: React.FC = () => {
             await window.vuaMail.markRead(selectedEmail.id, updatedRead)
           }
           setEmails((prev) =>
-            prev.map((e) => (e.id === selectedEmail.id ? { ...e, isRead: updatedRead } : e))
+            prev.map((e) => (e.id === selectedEmail.id ? { ...e, isRead: updatedRead } : e)),
           )
         }}
         onToggleFlag={async () => {
@@ -380,7 +454,7 @@ export const App: React.FC = () => {
             await window.vuaMail.toggleStarred(selectedEmail.id)
           }
           setEmails((prev) =>
-            prev.map((e) => (e.id === selectedEmail.id ? { ...e, isStarred: updatedStarred } : e))
+            prev.map((e) => (e.id === selectedEmail.id ? { ...e, isStarred: updatedStarred } : e)),
           )
         }}
         onCategorize={() => {
@@ -397,7 +471,9 @@ export const App: React.FC = () => {
         onAiAssist={handleTriggerAiSummary}
         onAiDraft={() => {
           if (!selectedEmail) return
-          handleSmartReply('Kính gửi Quý đối tác/Khách hàng,\n\nTôi đã nhận được thông tin và hoàn toàn nhất trí với đề xuất. Đội ngũ GenOffice sẽ triển khai theo đúng lộ trình.\n\nTrân trọng,')
+          handleSmartReply(
+            'Kính gửi Quý đối tác/Khách hàng,\n\nTôi đã nhận được thông tin và hoàn toàn nhất trí với đề xuất. Đội ngũ VuaOffice sẽ triển khai theo đúng lộ trình.\n\nTrân trọng,',
+          )
         }}
         onSyncNow={handleSyncNow}
         onManageRules={() => setIsRulesOpen(true)}
@@ -414,6 +490,40 @@ export const App: React.FC = () => {
         activeAccountEmail={activeAccount?.email}
       />
 
+      {syncNotice && (
+        <div
+          role="status"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '6px 14px',
+            fontSize: '12px',
+            fontWeight: 500,
+            backgroundColor: syncNotice.type === 'error' ? '#fef2f2' : '#f0fdf4',
+            color: syncNotice.type === 'error' ? '#991b1b' : '#166534',
+            borderBottom: `1px solid ${syncNotice.type === 'error' ? '#fecaca' : '#86efac'}`,
+          }}
+        >
+          <span>{syncNotice.message}</span>
+          <button
+            type="button"
+            onClick={() => setSyncNotice(null)}
+            style={{
+              background: 'transparent',
+              border: 'none',
+              color: 'inherit',
+              fontSize: '12px',
+              fontWeight: 600,
+              cursor: 'pointer',
+              padding: '2px 6px',
+            }}
+          >
+            Đóng
+          </button>
+        </div>
+      )}
+
       {/* Main Workspace Frame: AppRail + Content Multi-columns + Sliding AiDock */}
       <div className="mail-shell-layout">
         {/* Left Navigation Rail (56px) */}
@@ -421,9 +531,7 @@ export const App: React.FC = () => {
 
         {/* Dynamic Workspace Body */}
         <div className="mail-workspace">
-          {activeRailTab === 'brain' && (
-            <BrainView />
-          )}
+          {activeRailTab === 'brain' && <BrainView />}
 
           {activeRailTab === 'mail' && (
             <div className="mail-mail-columns">
@@ -456,7 +564,9 @@ export const App: React.FC = () => {
                   setSelectedEmailId(emailId)
                   setComposeInitial({
                     to: target.senderEmail,
-                    subject: target.subject.startsWith('Re:') ? target.subject : `Re: ${target.subject}`,
+                    subject: target.subject.startsWith('Re:')
+                      ? target.subject
+                      : `Re: ${target.subject}`,
                     body: `\n\n---\nOn ${new Date(target.dateIso).toLocaleString()}, ${target.senderName} wrote:\n> ${target.snippet}`,
                   })
                   setIsComposeOpen(true)
@@ -468,7 +578,9 @@ export const App: React.FC = () => {
                   setComposeInitial({
                     to: target.senderEmail,
                     cc: target.ccEmails?.join(', '),
-                    subject: target.subject.startsWith('Re:') ? target.subject : `Re: ${target.subject}`,
+                    subject: target.subject.startsWith('Re:')
+                      ? target.subject
+                      : `Re: ${target.subject}`,
                     body: `\n\n---\nOn ${new Date(target.dateIso).toLocaleString()}, ${target.senderName} wrote:\n> ${target.snippet}`,
                   })
                   setIsComposeOpen(true)
@@ -479,7 +591,9 @@ export const App: React.FC = () => {
                   setSelectedEmailId(emailId)
                   setComposeInitial({
                     to: '',
-                    subject: target.subject.startsWith('Fwd:') ? target.subject : `Fwd: ${target.subject}`,
+                    subject: target.subject.startsWith('Fwd:')
+                      ? target.subject
+                      : `Fwd: ${target.subject}`,
                     body: `\n\n---------- Thư chuyển tiếp ----------\nTừ: ${target.senderName} <${target.senderEmail}>\nNgày: ${new Date(target.dateIso).toLocaleString()}\nTiêu đề: ${target.subject}\n\n${target.snippet}`,
                   })
                   setIsComposeOpen(true)
@@ -505,7 +619,9 @@ export const App: React.FC = () => {
                   const nextRead = !target.isRead
                   if (window.vuaMail) await window.vuaMail.markRead(emailId, nextRead)
                   setEmails((prev) =>
-                    prev.map((item) => (item.id === emailId ? { ...item, isRead: nextRead } : item))
+                    prev.map((item) =>
+                      item.id === emailId ? { ...item, isRead: nextRead } : item,
+                    ),
                   )
                   refreshFolderCounts()
                 }}
@@ -516,7 +632,9 @@ export const App: React.FC = () => {
                   const nextStarred = !target.isStarred
                   if (window.vuaMail) await window.vuaMail.toggleStarred(emailId)
                   setEmails((prev) =>
-                    prev.map((item) => (item.id === emailId ? { ...item, isStarred: nextStarred } : item))
+                    prev.map((item) =>
+                      item.id === emailId ? { ...item, isStarred: nextStarred } : item,
+                    ),
                   )
                 }}
               />
@@ -538,7 +656,9 @@ export const App: React.FC = () => {
                   if (!selectedEmail) return
                   setComposeInitial({
                     to: selectedEmail.senderEmail,
-                    subject: selectedEmail.subject.startsWith('Re:') ? selectedEmail.subject : `Re: ${selectedEmail.subject}`,
+                    subject: selectedEmail.subject.startsWith('Re:')
+                      ? selectedEmail.subject
+                      : `Re: ${selectedEmail.subject}`,
                     body: text
                       ? `${text}\n\n---\nOn ${new Date(selectedEmail.dateIso).toLocaleString()}, ${selectedEmail.senderName} wrote:\n> ${selectedEmail.snippet}`
                       : `\n\n---\nOn ${new Date(selectedEmail.dateIso).toLocaleString()}, ${selectedEmail.senderName} wrote:\n> ${selectedEmail.snippet}`,
@@ -548,7 +668,9 @@ export const App: React.FC = () => {
                 onDelete={handleDelete}
                 onRestore={handleRestore}
                 onArchive={handleArchive}
-                onOpenInNewWindow={selectedEmailId ? () => handleOpenInNewWindow(selectedEmailId) : undefined}
+                onOpenInNewWindow={
+                  selectedEmailId ? () => handleOpenInNewWindow(selectedEmailId) : undefined
+                }
                 onPrint={selectedEmailId ? () => handlePrintEmail(selectedEmailId) : undefined}
                 onSaveEml={selectedEmailId ? () => handleSaveEml(selectedEmailId) : undefined}
                 onCreateTask={(_title) => setActiveRailTab('todo')}
@@ -566,23 +688,19 @@ export const App: React.FC = () => {
             </div>
           )}
 
-          {activeRailTab === 'people' && (
-            <PeopleView onSendEmailTo={handleSendEmailToContact} />
-          )}
+          {activeRailTab === 'people' && <PeopleView onSendEmailTo={handleSendEmailToContact} />}
 
-          {activeRailTab === 'calendar' && (
-            <CalendarView />
-          )}
+          {activeRailTab === 'calendar' && <CalendarView />}
 
-          {activeRailTab === 'todo' && (
-            <TodoView />
-          )}
+          {activeRailTab === 'todo' && <TodoView />}
         </div>
       </div>
 
       {/* Compose Email Modal */}
       <ComposeModal
         isOpen={isComposeOpen}
+        accounts={accounts}
+        initialAccountId={activeAccount?.id}
         initialTo={composeInitial.to}
         initialCc={composeInitial.cc}
         initialBcc={composeInitial.bcc}
@@ -604,7 +722,10 @@ export const App: React.FC = () => {
             subject: `[Imported] ${parsed.subject || '(No subject)'}`,
             bodyHtml: parsed.htmlBody || `<pre>${parsed.textBody || ''}</pre>`,
           })
-          const list = await window.vuaMail.getEmails(activeFolderId, categoryTab === 'primary' ? 'focused' : 'other')
+          const list = await window.vuaMail.getEmails(
+            activeFolderId,
+            categoryTab === 'primary' ? 'focused' : 'other',
+          )
           setEmails(list)
         }}
       />
@@ -630,7 +751,8 @@ export const App: React.FC = () => {
                   else if (cond.field === 'to') fieldVal = email.senderEmail
                   else if (cond.field === 'subject') fieldVal = email.subject
                   else if (cond.field === 'body') fieldVal = email.snippet
-                  else if (cond.field === 'hasAttachments') return email.hasAttachments === Boolean(cond.value)
+                  else if (cond.field === 'hasAttachments')
+                    return email.hasAttachments === Boolean(cond.value)
 
                   const sVal = String(cond.value).toLowerCase()
                   const fVal = fieldVal.toLowerCase()
@@ -654,7 +776,7 @@ export const App: React.FC = () => {
                 }
               }
               return updated
-            })
+            }),
           )
         }}
       />
@@ -682,16 +804,7 @@ export const App: React.FC = () => {
             <ProfileView
               accounts={accounts}
               activeAccountId={activeAccountId}
-              onAccountsUpdated={async () => {
-                if (!window.vuaMail) return
-                const api = window.vuaMail
-                const accList = await api.getAccounts()
-                setAccounts(accList)
-                const allFolderPromises = accList.map((acc) => api.getFolders(acc.id))
-                const folderResults = await Promise.all(allFolderPromises)
-                const combinedFolders = folderResults.flat()
-                setFolders(combinedFolders)
-              }}
+              onAccountsUpdated={handleAccountsUpdated}
               onSelectAccount={handleSelectAccount}
               onOpenImportExport={() => {
                 setIsProfileModalOpen(false)
@@ -709,23 +822,7 @@ export const App: React.FC = () => {
         onClose={() => setIsSettingsOpen(false)}
         accounts={accounts}
         activeAccountId={activeAccountId}
-        onAccountsUpdated={async () => {
-          if (!window.vuaMail) return
-          const api = window.vuaMail
-          const accList = await api.getAccounts()
-          setAccounts(accList)
-          const allFolderPromises = accList.map((acc) => api.getFolders(acc.id))
-          const folderResults = await Promise.all(allFolderPromises)
-          const combinedFolders = folderResults.flat()
-          setFolders(combinedFolders)
-          if (accList.length > 0 && !accList.some((a) => a.id === activeAccountId)) {
-            setActiveAccountId(accList[0].id)
-            const defaultFolder = combinedFolders.find((f) => f.accountId === accList[0].id && f.kind === 'inbox') || combinedFolders[0]
-            if (defaultFolder) {
-              setActiveFolderId(defaultFolder.id)
-            }
-          }
-        }}
+        onAccountsUpdated={handleAccountsUpdated}
       />
     </div>
   )

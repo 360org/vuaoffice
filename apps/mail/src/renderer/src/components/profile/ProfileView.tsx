@@ -27,6 +27,7 @@ import {
   type EmailSignature,
   type EmailTemplate,
 } from '../../services/template-store'
+import { AccountConfigForm } from '../settings/AccountConfigForm'
 
 interface ProfileViewProps {
   accounts: EmailAccount[]
@@ -51,16 +52,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const [activeTab, setActiveTab] = useState<ProfileTab>('accounts')
   const [isAddingAccount, setIsAddingAccount] = useState(false)
   const [addStep, setAddStep] = useState<AddAccountStep>('input_email')
+  const [editingAccount, setEditingAccount] = useState<EmailAccount | null>(null)
 
-  // Manual account form state
-  const [provider, setProvider] = useState<'google' | 'microsoft' | 'custom_imap'>('custom_imap')
-  const [accName, setAccName] = useState('')
   const [accEmail, setAccEmail] = useState('')
-  const [accPassword, setAccPassword] = useState('')
-  const [imapHost, setImapHost] = useState('imap.360.org.vn')
-  const [imapPort, setImapPort] = useState(993)
-  const [smtpHost, setSmtpHost] = useState('smtp.360.org.vn')
-  const [smtpPort, setSmtpPort] = useState(587)
   const [isAuthenticating, setIsAuthenticating] = useState(false)
   const [authStatusMessage, setAuthStatusMessage] = useState<string | null>(null)
 
@@ -87,16 +81,27 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     setSignatures(getStoredSignatures())
     setTemplates(getStoredTemplates())
     if (window.vuaMail?.getAppVersion) {
-      window.vuaMail.getAppVersion().then((ver) => {
-        if (ver) setAppVersion(ver)
-      }).catch(() => {})
+      window.vuaMail
+        .getAppVersion()
+        .then((ver) => {
+          if (ver) setAppVersion(ver)
+        })
+        .catch(() => {})
     }
   }, [])
 
   // Trigger OAuth 2.0 / SSO Login Flow
   const handleStartOAuthLogin = async (
-    selectedService: 'google' | 'microsoft' | 'microsoft_personal' | '360' | 'icloud' | 'yahoo' | 'exchange' | 'auto',
-    emailHintInput?: string
+    selectedService:
+      | 'google'
+      | 'microsoft'
+      | 'microsoft_personal'
+      | '360'
+      | 'icloud'
+      | 'yahoo'
+      | 'exchange'
+      | 'auto',
+    emailHintInput?: string,
   ) => {
     setIsAuthenticating(true)
     const emailToUse = emailHintInput || accEmail
@@ -154,36 +159,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       handleStartOAuthLogin('icloud', raw)
     } else if (raw.endsWith('@yahoo.com') || raw.endsWith('@ymail.com')) {
       handleStartOAuthLogin('yahoo', raw)
-    } else if (raw.endsWith('@360.org.vn') || raw.endsWith('@vuahethong.com') || raw.endsWith('@vuaai.net')) {
+    } else if (
+      raw.endsWith('@360.org.vn') ||
+      raw.endsWith('@vuahethong.com') ||
+      raw.endsWith('@vuaai.net')
+    ) {
       handleStartOAuthLogin('360', raw)
     } else {
       setAddStep('choose_provider')
-    }
-  }
-
-  const handleCreateAccountManual = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!accEmail.trim() || !window.vuaMail) return
-    setIsAuthenticating(true)
-    try {
-      await window.vuaMail.addAccount({
-        email: accEmail.trim(),
-        name: accName.trim() || accEmail.split('@')[0],
-        provider,
-        imapHost: provider === 'custom_imap' ? imapHost : undefined,
-        imapPort: provider === 'custom_imap' ? Number(imapPort) : undefined,
-        smtpHost: provider === 'custom_imap' ? smtpHost : undefined,
-        smtpPort: provider === 'custom_imap' ? Number(smtpPort) : undefined,
-        password: accPassword,
-      })
-      setIsAddingAccount(false)
-      setAddStep('input_email')
-      setAccEmail('')
-      setAccName('')
-      setAccPassword('')
-      onAccountsUpdated()
-    } finally {
-      setIsAuthenticating(false)
     }
   }
 
@@ -246,9 +229,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <IconSettings size={18} color="var(--mail-primary-blue, #0077cd)" />
             <span>Cài đặt & Hồ sơ</span>
           </div>
-          <div className="settings-sidebar-subtitle">
-            Hệ thống quản trị thư điện tử GenOffice
-          </div>
+          <div className="settings-sidebar-subtitle">Hệ thống quản trị thư điện tử VuaOffice</div>
         </div>
 
         <div className="settings-nav-group">
@@ -280,7 +261,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         </div>
 
         <div className="settings-sidebar-footer">
-          <span>GenOffice Mail v{appVersion || '1.0.10'}</span>
+          <span>VuaOffice Mail v{appVersion || '1.0.10'}</span>
           <span style={{ color: 'var(--mail-brand-green)', fontWeight: 600 }}>● Trực tuyến</span>
         </div>
       </div>
@@ -298,11 +279,16 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               {activeTab === 'shortcuts' && 'Phím tắt thao tác nhanh'}
             </h2>
             <p>
-              {activeTab === 'accounts' && 'Quản lý tài khoản hộp thư Microsoft 365, Google Workspace, Exchange và IMAP/SMTP'}
-              {activeTab === 'general' && 'Tuỳ biến trải nghiệm đọc, nhận thông báo, sao lưu dữ liệu và trợ lý AI'}
-              {activeTab === 'signatures' && 'Tạo và chỉ định chữ ký chuẩn hóa tự động chèn vào thư gửi đi'}
-              {activeTab === 'templates' && 'Danh mục mẫu email chuyên nghiệp cho công việc và kinh doanh'}
-              {activeTab === 'shortcuts' && 'Bảng tổ hợp phím tắt chuẩn Outlook 365 tăng năng suất làm việc'}
+              {activeTab === 'accounts' &&
+                'Quản lý tài khoản hộp thư Microsoft 365, Google Workspace, Exchange và IMAP/SMTP'}
+              {activeTab === 'general' &&
+                'Tuỳ biến trải nghiệm đọc, nhận thông báo, sao lưu dữ liệu và trợ lý AI'}
+              {activeTab === 'signatures' &&
+                'Tạo và chỉ định chữ ký chuẩn hóa tự động chèn vào thư gửi đi'}
+              {activeTab === 'templates' &&
+                'Danh mục mẫu email chuyên nghiệp cho công việc và kinh doanh'}
+              {activeTab === 'shortcuts' &&
+                'Bảng tổ hợp phím tắt chuẩn Outlook 365 tăng năng suất làm việc'}
             </p>
           </div>
           {onClose && (
@@ -319,14 +305,17 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           {/* ========================================================================= */}
           {activeTab === 'accounts' && (
             <>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div
+                style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+              >
                 <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}>
                   Danh sách hộp thư đang liên kết ({accounts.length})
                 </div>
-                {!isAddingAccount && (
+                {!isAddingAccount && !editingAccount && (
                   <button
                     type="button"
                     onClick={() => {
+                      setEditingAccount(null)
                       setIsAddingAccount(true)
                       setAddStep('input_email')
                     }}
@@ -417,9 +406,16 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                         </button>
                       </div>
 
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                        }}
+                      >
                         <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
-                          Hệ thống tự động phát hiện Microsoft 365, Google Workspace, Exchange hoặc 360 CORP SSO.
+                          Hệ thống tự động phát hiện Microsoft 365, Google Workspace, Exchange hoặc
+                          360 CORP SSO.
                         </span>
                         <button
                           type="button"
@@ -438,14 +434,32 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                         </button>
                       </div>
 
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', margin: '4px 0' }}>
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '10px',
+                          margin: '4px 0',
+                        }}
+                      >
                         <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border)' }} />
-                        <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>HOẶC ĐĂNG NHẬP NHANH 1-CLICK</span>
+                        <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                          HOẶC ĐĂNG NHẬP NHANH 1-CLICK
+                        </span>
                         <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border)' }} />
                       </div>
 
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
-                        <div className="provider-tile" onClick={() => handleStartOAuthLogin('microsoft')}>
+                      <div
+                        style={{
+                          display: 'grid',
+                          gridTemplateColumns: 'repeat(3, 1fr)',
+                          gap: '10px',
+                        }}
+                      >
+                        <div
+                          className="provider-tile"
+                          onClick={() => handleStartOAuthLogin('microsoft')}
+                        >
                           <IconMicrosoft size={26} />
                           <div>
                             <div className="provider-tile-name">Microsoft 365</div>
@@ -453,7 +467,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                           </div>
                         </div>
 
-                        <div className="provider-tile" onClick={() => handleStartOAuthLogin('google')}>
+                        <div
+                          className="provider-tile"
+                          onClick={() => handleStartOAuthLogin('google')}
+                        >
                           <IconGoogle size={26} />
                           <div>
                             <div className="provider-tile-name">Google Workspace</div>
@@ -471,13 +488,31 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       </div>
 
                       {authStatusMessage && (
-                        <div style={{ padding: '8px 12px', borderRadius: '6px', backgroundColor: 'var(--mail-primary-blue-soft)', color: 'var(--mail-primary-blue)', fontSize: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div
+                          style={{
+                            padding: '8px 12px',
+                            borderRadius: '6px',
+                            backgroundColor: 'var(--mail-primary-blue-soft)',
+                            color: 'var(--mail-primary-blue)',
+                            fontSize: '12px',
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                          }}
+                        >
                           <span>⏳ {authStatusMessage}</span>
                           {isAuthenticating && (
                             <button
                               type="button"
                               onClick={handleCancelOAuth}
-                              style={{ background: '#fff', border: '1px solid var(--mail-primary-blue)', borderRadius: '4px', padding: '2px 8px', fontSize: '11px', cursor: 'pointer' }}
+                              style={{
+                                background: '#fff',
+                                border: '1px solid var(--mail-primary-blue)',
+                                borderRadius: '4px',
+                                padding: '2px 8px',
+                                fontSize: '11px',
+                                cursor: 'pointer',
+                              }}
                             >
                               Hủy
                             </button>
@@ -493,32 +528,59 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)' }}>
                         Chọn loại nhà cung cấp dịch vụ thư điện tử:
                       </div>
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px' }}>
-                        <div className="provider-tile" onClick={() => handleStartOAuthLogin('microsoft', accEmail)}>
+                      <div
+                        style={{
+                          display: 'grid',
+                          gridTemplateColumns: 'repeat(4, 1fr)',
+                          gap: '10px',
+                        }}
+                      >
+                        <div
+                          className="provider-tile"
+                          onClick={() => handleStartOAuthLogin('microsoft', accEmail)}
+                        >
                           <IconMicrosoft size={24} />
                           <div className="provider-tile-name">Microsoft 365</div>
                         </div>
-                        <div className="provider-tile" onClick={() => handleStartOAuthLogin('microsoft_personal', accEmail)}>
+                        <div
+                          className="provider-tile"
+                          onClick={() => handleStartOAuthLogin('microsoft_personal', accEmail)}
+                        >
                           <IconMicrosoft size={24} />
                           <div className="provider-tile-name">Outlook.com</div>
                         </div>
-                        <div className="provider-tile" onClick={() => handleStartOAuthLogin('google', accEmail)}>
+                        <div
+                          className="provider-tile"
+                          onClick={() => handleStartOAuthLogin('google', accEmail)}
+                        >
                           <IconGoogle size={24} />
                           <div className="provider-tile-name">Google Workspace</div>
                         </div>
-                        <div className="provider-tile" onClick={() => handleStartOAuthLogin('exchange', accEmail)}>
+                        <div
+                          className="provider-tile"
+                          onClick={() => handleStartOAuthLogin('exchange', accEmail)}
+                        >
                           <IconServer size={24} color="var(--mail-primary-blue)" />
                           <div className="provider-tile-name">Exchange Server</div>
                         </div>
-                        <div className="provider-tile" onClick={() => handleStartOAuthLogin('icloud', accEmail)}>
+                        <div
+                          className="provider-tile"
+                          onClick={() => handleStartOAuthLogin('icloud', accEmail)}
+                        >
                           <IconApple size={24} />
                           <div className="provider-tile-name">iCloud Mail</div>
                         </div>
-                        <div className="provider-tile" onClick={() => handleStartOAuthLogin('yahoo', accEmail)}>
+                        <div
+                          className="provider-tile"
+                          onClick={() => handleStartOAuthLogin('yahoo', accEmail)}
+                        >
                           <IconYahoo size={24} />
                           <div className="provider-tile-name">Yahoo Mail</div>
                         </div>
-                        <div className="provider-tile" onClick={() => handleStartOAuthLogin('360', accEmail)}>
+                        <div
+                          className="provider-tile"
+                          onClick={() => handleStartOAuthLogin('360', accEmail)}
+                        >
                           <IconGlobe size={24} color="var(--mail-primary-blue)" />
                           <div className="provider-tile-name">360 CORP SSO</div>
                         </div>
@@ -530,57 +592,43 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     </div>
                   )}
 
-                  {/* STEP 3: MANUAL IMAP */}
+                  {/* STEP 3: MANUAL IMAP/POP3 */}
                   {addStep === 'manual_imap' && (
-                    <form onSubmit={handleCreateAccountManual} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-                        <div>
-                          <label style={{ fontSize: '11.5px', fontWeight: 600, display: 'block', marginBottom: '3px' }}>Địa chỉ Email:</label>
-                          <input type="email" required placeholder="admin@360.org.vn" value={accEmail} onChange={(e) => setAccEmail(e.target.value)} style={{ width: '100%', padding: '7px 10px', borderRadius: '4px', border: '1px solid var(--border)', fontSize: '12px' }} />
-                        </div>
-                        <div>
-                          <label style={{ fontSize: '11.5px', fontWeight: 600, display: 'block', marginBottom: '3px' }}>Tên hiển thị:</label>
-                          <input type="text" required placeholder="Châu Lê" value={accName} onChange={(e) => setAccName(e.target.value)} style={{ width: '100%', padding: '7px 10px', borderRadius: '4px', border: '1px solid var(--border)', fontSize: '12px' }} />
-                        </div>
-                      </div>
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-                        <div>
-                          <label style={{ fontSize: '11.5px', fontWeight: 600, display: 'block', marginBottom: '3px' }}>Mật khẩu ứng dụng (App Password):</label>
-                          <input type="password" required placeholder="••••••••••••" value={accPassword} onChange={(e) => setAccPassword(e.target.value)} style={{ width: '100%', padding: '7px 10px', borderRadius: '4px', border: '1px solid var(--border)', fontSize: '12px' }} />
-                        </div>
-                        <div>
-                          <label style={{ fontSize: '11.5px', fontWeight: 600, display: 'block', marginBottom: '3px' }}>Giao thức kết nối:</label>
-                          <select value={provider} onChange={(e: any) => setProvider(e.target.value)} style={{ width: '100%', padding: '7px 10px', borderRadius: '4px', border: '1px solid var(--border)', fontSize: '12px' }}>
-                            <option value="custom_imap">Custom IMAP / SMTP (SSL/TLS)</option>
-                            <option value="microsoft">Microsoft Exchange</option>
-                            <option value="google">Google Workspace</option>
-                          </select>
-                        </div>
-                      </div>
-                      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 2fr 1fr', gap: '8px' }}>
-                        <div>
-                          <label style={{ fontSize: '11px', color: 'var(--text-muted)' }}>IMAP Host:</label>
-                          <input type="text" value={imapHost} onChange={(e) => setImapHost(e.target.value)} style={{ width: '100%', padding: '5px 8px', fontSize: '11px', border: '1px solid var(--border)', borderRadius: '4px' }} />
-                        </div>
-                        <div>
-                          <label style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Port:</label>
-                          <input type="number" value={imapPort} onChange={(e) => setImapPort(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', fontSize: '11px', border: '1px solid var(--border)', borderRadius: '4px' }} />
-                        </div>
-                        <div>
-                          <label style={{ fontSize: '11px', color: 'var(--text-muted)' }}>SMTP Host:</label>
-                          <input type="text" value={smtpHost} onChange={(e) => setSmtpHost(e.target.value)} style={{ width: '100%', padding: '5px 8px', fontSize: '11px', border: '1px solid var(--border)', borderRadius: '4px' }} />
-                        </div>
-                        <div>
-                          <label style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Port:</label>
-                          <input type="number" value={smtpPort} onChange={(e) => setSmtpPort(Number(e.target.value))} style={{ width: '100%', padding: '5px 8px', fontSize: '11px', border: '1px solid var(--border)', borderRadius: '4px' }} />
-                        </div>
-                      </div>
-                      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '6px' }}>
-                        <button type="button" onClick={() => setAddStep('choose_provider')} style={{ padding: '6px 12px', fontSize: '12px', border: '1px solid var(--border)', borderRadius: '4px', cursor: 'pointer', background: 'var(--surface)' }}>Quay lại</button>
-                        <button type="submit" disabled={isAuthenticating} style={{ backgroundColor: 'var(--mail-primary-blue)', color: '#fff', border: 'none', padding: '6px 16px', borderRadius: '4px', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}>{isAuthenticating ? 'Đang lưu...' : 'Lưu tài khoản'}</button>
-                      </div>
-                    </form>
+                    <AccountConfigForm
+                      mode="add"
+                      initialEmail={accEmail}
+                      onCancel={() => setAddStep('choose_provider')}
+                      onSaved={(saved) => {
+                        setIsAddingAccount(false)
+                        setAddStep('input_email')
+                        setAccEmail('')
+                        onAccountsUpdated()
+                        onSelectAccount(saved.id)
+                      }}
+                    />
                   )}
+                </div>
+              )}
+
+              {/* Edit Account Panel */}
+              {editingAccount && (
+                <div className="settings-card" style={{ borderColor: 'var(--mail-primary-blue)' }}>
+                  <div className="settings-card-header">
+                    <div className="settings-card-title">
+                      <IconServer size={16} color="var(--mail-primary-blue)" />
+                      <span>Chỉnh sửa cấu hình máy chủ: {editingAccount.email}</span>
+                    </div>
+                  </div>
+                  <AccountConfigForm
+                    key={editingAccount.id}
+                    mode="edit"
+                    initialAccount={editingAccount}
+                    onCancel={() => setEditingAccount(null)}
+                    onSaved={() => {
+                      setEditingAccount(null)
+                      onAccountsUpdated()
+                    }}
+                  />
                 </div>
               )}
 
@@ -592,6 +640,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   const initial = (acc.name || acc.email).charAt(0).toUpperCase()
                   const colors = ['#0077cd', '#004c87', '#107c41', '#8b5cf6', '#d97706']
                   const avatarBg = colors[idx % colors.length]
+                  const protoLabel = (acc.incomingProtocol || 'imap').toUpperCase()
+                  const serverInfo = acc.imapHost
+                    ? `${protoLabel}: ${acc.imapHost}:${acc.imapPort || (acc.incomingProtocol === 'pop3' ? 995 : 993)}${acc.smtpHost ? ` • SMTP: ${acc.smtpHost}:${acc.smtpPort || 587}` : ''}`
+                    : acc.provider.toUpperCase()
 
                   return (
                     <div
@@ -604,27 +656,76 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                         </div>
                         <div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <span style={{ fontSize: '13.5px', fontWeight: 700, color: 'var(--text-primary)' }}>
+                            <span
+                              style={{
+                                fontSize: '13.5px',
+                                fontWeight: 700,
+                                color: 'var(--text-primary)',
+                              }}
+                            >
                               {acc.name}
                             </span>
                             {isPrimary && (
-                              <span style={{ fontSize: '10.5px', fontWeight: 600, padding: '2px 6px', borderRadius: '4px', backgroundColor: 'var(--mail-primary-blue-soft)', color: 'var(--mail-primary-blue)' }}>
+                              <span
+                                style={{
+                                  fontSize: '10.5px',
+                                  fontWeight: 600,
+                                  padding: '2px 6px',
+                                  borderRadius: '4px',
+                                  backgroundColor: 'var(--mail-primary-blue-soft)',
+                                  color: 'var(--mail-primary-blue)',
+                                }}
+                              >
                                 Hộp thư chính (Default)
                               </span>
                             )}
                             {isCurrentViewing && !isPrimary && (
-                              <span style={{ fontSize: '10.5px', fontWeight: 500, padding: '2px 6px', borderRadius: '4px', backgroundColor: 'var(--surface-subtle)', color: 'var(--text-secondary)' }}>
+                              <span
+                                style={{
+                                  fontSize: '10.5px',
+                                  fontWeight: 500,
+                                  padding: '2px 6px',
+                                  borderRadius: '4px',
+                                  backgroundColor: 'var(--surface-subtle)',
+                                  color: 'var(--text-secondary)',
+                                }}
+                              >
                                 Đang xem
                               </span>
                             )}
                           </div>
-                          <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                            {acc.email} • {acc.provider.toUpperCase()} • Đang đồng bộ tự động (Push/IMAP)
+                          <div
+                            style={{
+                              fontSize: '11.5px',
+                              color: 'var(--text-muted)',
+                              marginTop: '2px',
+                            }}
+                          >
+                            {acc.email} • {serverInfo}
                           </div>
                         </div>
                       </div>
 
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsAddingAccount(false)
+                            setEditingAccount(acc)
+                          }}
+                          style={{
+                            padding: '5px 10px',
+                            borderRadius: '4px',
+                            border: '1px solid var(--mail-primary-blue, #0077cd)',
+                            backgroundColor: 'var(--surface)',
+                            color: 'var(--mail-primary-blue, #0077cd)',
+                            fontSize: '11.5px',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          Sửa cấu hình
+                        </button>
                         {!isPrimary && (
                           <button
                             type="button"
@@ -688,8 +789,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     <span className="switch-slider" />
                   </label>
                 </div>
-                <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                  Tự động phân tách hộp thư đến thành tab <strong>Ưu tiên (Focused)</strong> và tab <strong>Khác (Other)</strong> để tập trung xử lý các email quan trọng từ đối tác và công việc.
+                <div
+                  style={{ fontSize: '12.5px', color: 'var(--text-secondary)', lineHeight: 1.5 }}
+                >
+                  Tự động phân tách hộp thư đến thành tab <strong>Ưu tiên (Focused)</strong> và tab{' '}
+                  <strong>Khác (Other)</strong> để tập trung xử lý các email quan trọng từ đối tác
+                  và công việc.
                 </div>
               </div>
 
@@ -698,13 +803,21 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <div className="settings-card-header">
                   <div className="settings-card-title">
                     <IconSparkles size={16} color="var(--mail-primary-blue)" />
-                    <span>Trợ lý thông minh Genspark AI</span>
+                    <span>Trợ lý thông minh VuaAI Pro</span>
                   </div>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                    }}
+                  >
                     <div>
-                      <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}>
+                      <div
+                        style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}
+                      >
                         Tự động tóm tắt nội dung email (AI Executive Summary)
                       </div>
                       <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
@@ -722,9 +835,17 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     </label>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                    }}
+                  >
                     <div>
-                      <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}>
+                      <div
+                        style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}
+                      >
                         Gợi ý câu trả lời thông minh (Smart Reply Chips)
                       </div>
                       <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
@@ -753,7 +874,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   </div>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                    }}
+                  >
                     <span style={{ fontSize: '13px', color: 'var(--text-primary)' }}>
                       Phát âm thanh thông báo khi có email mới
                     </span>
@@ -768,9 +895,17 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     </label>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                    }}
+                  >
                     <div>
-                      <div style={{ fontSize: '13px', color: 'var(--text-primary)', fontWeight: 500 }}>
+                      <div
+                        style={{ fontSize: '13px', color: 'var(--text-primary)', fontWeight: 500 }}
+                      >
                         Thời gian hoàn tác gửi (Undo Send)
                       </div>
                       <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
@@ -780,7 +915,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     <select
                       value={undoSendSeconds}
                       onChange={(e) => setUndoSendSeconds(Number(e.target.value))}
-                      style={{ padding: '6px 10px', borderRadius: '4px', border: '1px solid var(--border)', fontSize: '12px' }}
+                      style={{
+                        padding: '6px 10px',
+                        borderRadius: '4px',
+                        border: '1px solid var(--border)',
+                        fontSize: '12px',
+                      }}
                     >
                       <option value={5}>5 giây</option>
                       <option value={10}>10 giây (Mặc định)</option>
@@ -799,9 +939,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     <span>Sao lưu & Nhập / Xuất dữ liệu hộp thư</span>
                   </div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div
+                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
+                >
                   <div>
-                    <div style={{ fontSize: '13px', color: 'var(--text-primary)', fontWeight: 600 }}>
+                    <div
+                      style={{ fontSize: '13px', color: 'var(--text-primary)', fontWeight: 600 }}
+                    >
                       Nhập/Xuất tệp Outlook PST và EML Archive
                     </div>
                     <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
@@ -837,7 +981,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           {/* ========================================================================= */}
           {activeTab === 'signatures' && (
             <>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div
+                style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+              >
                 <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}>
                   Danh sách chữ ký công việc ({signatures.length})
                 </div>
@@ -846,7 +992,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   onClick={() => {
                     setEditingSigId('new')
                     setSigNameInput('')
-                    setSigHtmlInput('<p>--<br/><strong>Họ và tên</strong><br/>Chức vụ | 360 CORP<br/>Email: user@company.com</p>')
+                    setSigHtmlInput(
+                      '<p>--<br/><strong>Họ và tên</strong><br/>Chức vụ | 360 CORP<br/>Email: user@company.com</p>',
+                    )
                   }}
                   style={{
                     backgroundColor: 'var(--mail-primary-blue, #0077cd)',
@@ -877,29 +1025,67 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     </div>
                   </div>
                   <div>
-                    <label style={{ fontSize: '11.5px', fontWeight: 600, display: 'block', marginBottom: '4px' }}>Tên chữ ký:</label>
+                    <label
+                      style={{
+                        fontSize: '11.5px',
+                        fontWeight: 600,
+                        display: 'block',
+                        marginBottom: '4px',
+                      }}
+                    >
+                      Tên chữ ký:
+                    </label>
                     <input
                       type="text"
                       placeholder="VD: Chữ ký công việc chính"
                       value={sigNameInput}
                       onChange={(e) => setSigNameInput(e.target.value)}
-                      style={{ width: '100%', padding: '7px 10px', borderRadius: '4px', border: '1px solid var(--border)', fontSize: '12px' }}
+                      style={{
+                        width: '100%',
+                        padding: '7px 10px',
+                        borderRadius: '4px',
+                        border: '1px solid var(--border)',
+                        fontSize: '12px',
+                      }}
                     />
                   </div>
                   <div>
-                    <label style={{ fontSize: '11.5px', fontWeight: 600, display: 'block', marginBottom: '4px' }}>Nội dung HTML:</label>
+                    <label
+                      style={{
+                        fontSize: '11.5px',
+                        fontWeight: 600,
+                        display: 'block',
+                        marginBottom: '4px',
+                      }}
+                    >
+                      Nội dung HTML:
+                    </label>
                     <textarea
                       rows={5}
                       value={sigHtmlInput}
                       onChange={(e) => setSigHtmlInput(e.target.value)}
-                      style={{ width: '100%', padding: '8px 10px', borderRadius: '4px', border: '1px solid var(--border)', fontSize: '12px', fontFamily: 'monospace' }}
+                      style={{
+                        width: '100%',
+                        padding: '8px 10px',
+                        borderRadius: '4px',
+                        border: '1px solid var(--border)',
+                        fontSize: '12px',
+                        fontFamily: 'monospace',
+                      }}
                     />
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
                     <button
                       type="button"
                       onClick={() => setEditingSigId(null)}
-                      style={{ padding: '5px 12px', borderRadius: '4px', border: '1px solid var(--border)', background: 'var(--surface)', fontSize: '12px', cursor: 'pointer' }}
+                      style={{
+                        padding: '5px 12px',
+                        borderRadius: '4px',
+                        border: '1px solid var(--border)',
+                        background: 'var(--surface)',
+                        fontSize: '12px',
+                        cursor: 'pointer',
+                      }}
                     >
                       Hủy
                     </button>
@@ -921,13 +1107,22 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                             : signatures.map((s) =>
                                 s.id === editingSigId
                                   ? { ...s, name: sigNameInput.trim(), contentHtml: sigHtmlInput }
-                                  : s
+                                  : s,
                               )
                         setSignatures(updated)
                         saveStoredSignatures(updated)
                         setEditingSigId(null)
                       }}
-                      style={{ padding: '5px 16px', borderRadius: '4px', border: 'none', background: 'var(--mail-primary-blue)', color: '#fff', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}
+                      style={{
+                        padding: '5px 16px',
+                        borderRadius: '4px',
+                        border: 'none',
+                        background: 'var(--mail-primary-blue)',
+                        color: '#fff',
+                        fontSize: '12px',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
                     >
                       Lưu chữ ký
                     </button>
@@ -939,11 +1134,26 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 {signatures.map((sig) => (
                   <div key={sig.id} className="settings-card">
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                      }}
+                    >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <span style={{ fontSize: '13.5px', fontWeight: 700 }}>{sig.name}</span>
                         {sig.isDefault && (
-                          <span style={{ fontSize: '10.5px', padding: '2px 6px', borderRadius: '3px', background: 'var(--mail-primary-blue-soft)', color: 'var(--mail-primary-blue)', fontWeight: 600 }}>
+                          <span
+                            style={{
+                              fontSize: '10.5px',
+                              padding: '2px 6px',
+                              borderRadius: '3px',
+                              background: 'var(--mail-primary-blue-soft)',
+                              color: 'var(--mail-primary-blue)',
+                              fontWeight: 600,
+                            }}
+                          >
                             Mặc định
                           </span>
                         )}
@@ -953,11 +1163,21 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                           <button
                             type="button"
                             onClick={() => {
-                              const updated = signatures.map((s) => ({ ...s, isDefault: s.id === sig.id }))
+                              const updated = signatures.map((s) => ({
+                                ...s,
+                                isDefault: s.id === sig.id,
+                              }))
                               setSignatures(updated)
                               saveStoredSignatures(updated)
                             }}
-                            style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid var(--border)', background: 'var(--surface)', fontSize: '11px', cursor: 'pointer' }}
+                            style={{
+                              padding: '4px 8px',
+                              borderRadius: '4px',
+                              border: '1px solid var(--border)',
+                              background: 'var(--surface)',
+                              fontSize: '11px',
+                              cursor: 'pointer',
+                            }}
                           >
                             Đặt mặc định
                           </button>
@@ -969,7 +1189,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                             setSigNameInput(sig.name)
                             setSigHtmlInput(sig.contentHtml)
                           }}
-                          style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid var(--border)', background: 'var(--surface)', fontSize: '11px', cursor: 'pointer' }}
+                          style={{
+                            padding: '4px 8px',
+                            borderRadius: '4px',
+                            border: '1px solid var(--border)',
+                            background: 'var(--surface)',
+                            fontSize: '11px',
+                            cursor: 'pointer',
+                          }}
                         >
                           Chỉnh sửa
                         </button>
@@ -980,7 +1207,15 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                             setSignatures(updated)
                             saveStoredSignatures(updated)
                           }}
-                          style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid var(--border)', background: 'var(--surface)', color: '#ef4444', fontSize: '11px', cursor: 'pointer' }}
+                          style={{
+                            padding: '4px 8px',
+                            borderRadius: '4px',
+                            border: '1px solid var(--border)',
+                            background: 'var(--surface)',
+                            color: '#ef4444',
+                            fontSize: '11px',
+                            cursor: 'pointer',
+                          }}
                         >
                           Xóa
                         </button>
@@ -1007,7 +1242,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           {/* ========================================================================= */}
           {activeTab === 'templates' && (
             <>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div
+                style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+              >
                 <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}>
                   Mẫu email chuẩn hóa ({templates.length})
                 </div>
@@ -1045,55 +1282,125 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   <div className="settings-card-header">
                     <div className="settings-card-title">
                       <IconTemplate size={16} color="var(--mail-primary-blue)" />
-                      <span>{editingTplId === 'new' ? 'Tạo mẫu thư mới' : 'Chỉnh sửa mẫu thư'}</span>
+                      <span>
+                        {editingTplId === 'new' ? 'Tạo mẫu thư mới' : 'Chỉnh sửa mẫu thư'}
+                      </span>
                     </div>
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '8px' }}>
                     <div>
-                      <label style={{ fontSize: '11.5px', fontWeight: 600, display: 'block', marginBottom: '4px' }}>Tên mẫu:</label>
+                      <label
+                        style={{
+                          fontSize: '11.5px',
+                          fontWeight: 600,
+                          display: 'block',
+                          marginBottom: '4px',
+                        }}
+                      >
+                        Tên mẫu:
+                      </label>
                       <input
                         type="text"
                         placeholder="VD: Thư chào hàng / Báo giá"
                         value={tplTitleInput}
                         onChange={(e) => setTplTitleInput(e.target.value)}
-                        style={{ width: '100%', padding: '6px 10px', borderRadius: '4px', border: '1px solid var(--border)', fontSize: '12px' }}
+                        style={{
+                          width: '100%',
+                          padding: '6px 10px',
+                          borderRadius: '4px',
+                          border: '1px solid var(--border)',
+                          fontSize: '12px',
+                        }}
                       />
                     </div>
                     <div>
-                      <label style={{ fontSize: '11.5px', fontWeight: 600, display: 'block', marginBottom: '4px' }}>Danh mục:</label>
+                      <label
+                        style={{
+                          fontSize: '11.5px',
+                          fontWeight: 600,
+                          display: 'block',
+                          marginBottom: '4px',
+                        }}
+                      >
+                        Danh mục:
+                      </label>
                       <input
                         type="text"
                         placeholder="VD: Kinh doanh / Nhân sự"
                         value={tplCategoryInput}
                         onChange={(e) => setTplCategoryInput(e.target.value)}
-                        style={{ width: '100%', padding: '6px 10px', borderRadius: '4px', border: '1px solid var(--border)', fontSize: '12px' }}
+                        style={{
+                          width: '100%',
+                          padding: '6px 10px',
+                          borderRadius: '4px',
+                          border: '1px solid var(--border)',
+                          fontSize: '12px',
+                        }}
                       />
                     </div>
                   </div>
                   <div>
-                    <label style={{ fontSize: '11.5px', fontWeight: 600, display: 'block', marginBottom: '4px' }}>Tiêu đề mặc định (Subject):</label>
+                    <label
+                      style={{
+                        fontSize: '11.5px',
+                        fontWeight: 600,
+                        display: 'block',
+                        marginBottom: '4px',
+                      }}
+                    >
+                      Tiêu đề mặc định (Subject):
+                    </label>
                     <input
                       type="text"
                       placeholder="VD: [Báo giá] Đề xuất cung cấp giải pháp phần mềm..."
                       value={tplSubjectInput}
                       onChange={(e) => setTplSubjectInput(e.target.value)}
-                      style={{ width: '100%', padding: '6px 10px', borderRadius: '4px', border: '1px solid var(--border)', fontSize: '12px' }}
+                      style={{
+                        width: '100%',
+                        padding: '6px 10px',
+                        borderRadius: '4px',
+                        border: '1px solid var(--border)',
+                        fontSize: '12px',
+                      }}
                     />
                   </div>
                   <div>
-                    <label style={{ fontSize: '11.5px', fontWeight: 600, display: 'block', marginBottom: '4px' }}>Nội dung mẫu thư (HTML):</label>
+                    <label
+                      style={{
+                        fontSize: '11.5px',
+                        fontWeight: 600,
+                        display: 'block',
+                        marginBottom: '4px',
+                      }}
+                    >
+                      Nội dung mẫu thư (HTML):
+                    </label>
                     <textarea
                       rows={5}
                       value={tplBodyInput}
                       onChange={(e) => setTplBodyInput(e.target.value)}
-                      style={{ width: '100%', padding: '8px 10px', borderRadius: '4px', border: '1px solid var(--border)', fontSize: '12px', fontFamily: 'monospace' }}
+                      style={{
+                        width: '100%',
+                        padding: '8px 10px',
+                        borderRadius: '4px',
+                        border: '1px solid var(--border)',
+                        fontSize: '12px',
+                        fontFamily: 'monospace',
+                      }}
                     />
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
                     <button
                       type="button"
                       onClick={() => setEditingTplId(null)}
-                      style={{ padding: '5px 12px', borderRadius: '4px', border: '1px solid var(--border)', background: 'var(--surface)', fontSize: '12px', cursor: 'pointer' }}
+                      style={{
+                        padding: '5px 12px',
+                        borderRadius: '4px',
+                        border: '1px solid var(--border)',
+                        background: 'var(--surface)',
+                        fontSize: '12px',
+                        cursor: 'pointer',
+                      }}
                     >
                       Hủy
                     </button>
@@ -1122,13 +1429,22 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                                       category: tplCategoryInput.trim() || 'Công việc',
                                       bodyHtml: tplBodyInput,
                                     }
-                                  : t
+                                  : t,
                               )
                         setTemplates(updated)
                         saveStoredTemplates(updated)
                         setEditingTplId(null)
                       }}
-                      style={{ padding: '5px 16px', borderRadius: '4px', border: 'none', background: 'var(--mail-primary-blue)', color: '#fff', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}
+                      style={{
+                        padding: '5px 16px',
+                        borderRadius: '4px',
+                        border: 'none',
+                        background: 'var(--mail-primary-blue)',
+                        color: '#fff',
+                        fontSize: '12px',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
                     >
                       Lưu mẫu thư
                     </button>
@@ -1140,11 +1456,18 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                 {templates.map((tpl) => (
                   <div key={tpl.id} className="settings-card">
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'flex-start',
+                      }}
+                    >
                       <div>
                         <div style={{ fontSize: '13px', fontWeight: 700 }}>{tpl.title}</div>
                         <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                          {tpl.category ? `[${tpl.category}] ` : ''}{tpl.subject}
+                          {tpl.category ? `[${tpl.category}] ` : ''}
+                          {tpl.subject}
                         </div>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -1157,7 +1480,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                             setTplCategoryInput(tpl.category || '')
                             setTplBodyInput(tpl.bodyHtml)
                           }}
-                          style={{ padding: '3px 6px', borderRadius: '3px', border: '1px solid var(--border)', background: 'var(--surface)', fontSize: '10.5px', cursor: 'pointer' }}
+                          style={{
+                            padding: '3px 6px',
+                            borderRadius: '3px',
+                            border: '1px solid var(--border)',
+                            background: 'var(--surface)',
+                            fontSize: '10.5px',
+                            cursor: 'pointer',
+                          }}
                         >
                           Sửa
                         </button>
@@ -1168,7 +1498,15 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                             setTemplates(updated)
                             saveStoredTemplates(updated)
                           }}
-                          style={{ padding: '3px 6px', borderRadius: '3px', border: '1px solid var(--border)', background: 'var(--surface)', color: '#ef4444', fontSize: '10.5px', cursor: 'pointer' }}
+                          style={{
+                            padding: '3px 6px',
+                            borderRadius: '3px',
+                            border: '1px solid var(--border)',
+                            background: 'var(--surface)',
+                            color: '#ef4444',
+                            fontSize: '10.5px',
+                            cursor: 'pointer',
+                          }}
                         >
                           Xóa
                         </button>
@@ -1205,29 +1543,143 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 </div>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 10px', backgroundColor: 'var(--surface-subtle)', borderRadius: '6px' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    padding: '8px 10px',
+                    backgroundColor: 'var(--surface-subtle)',
+                    borderRadius: '6px',
+                  }}
+                >
                   <span style={{ fontSize: '12px' }}>Soạn thư mới (New Mail)</span>
-                  <kbd style={{ padding: '2px 6px', backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '3px', fontSize: '11px', fontWeight: 600 }}>⌘ N / Ctrl+N</kbd>
+                  <kbd
+                    style={{
+                      padding: '2px 6px',
+                      backgroundColor: 'var(--surface)',
+                      border: '1px solid var(--border)',
+                      borderRadius: '3px',
+                      fontSize: '11px',
+                      fontWeight: 600,
+                    }}
+                  >
+                    ⌘ N / Ctrl+N
+                  </kbd>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 10px', backgroundColor: 'var(--surface-subtle)', borderRadius: '6px' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    padding: '8px 10px',
+                    backgroundColor: 'var(--surface-subtle)',
+                    borderRadius: '6px',
+                  }}
+                >
                   <span style={{ fontSize: '12px' }}>Gửi thư (Send Mail)</span>
-                  <kbd style={{ padding: '2px 6px', backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '3px', fontSize: '11px', fontWeight: 600 }}>⌘ Enter / Ctrl+Enter</kbd>
+                  <kbd
+                    style={{
+                      padding: '2px 6px',
+                      backgroundColor: 'var(--surface)',
+                      border: '1px solid var(--border)',
+                      borderRadius: '3px',
+                      fontSize: '11px',
+                      fontWeight: 600,
+                    }}
+                  >
+                    ⌘ Enter / Ctrl+Enter
+                  </kbd>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 10px', backgroundColor: 'var(--surface-subtle)', borderRadius: '6px' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    padding: '8px 10px',
+                    backgroundColor: 'var(--surface-subtle)',
+                    borderRadius: '6px',
+                  }}
+                >
                   <span style={{ fontSize: '12px' }}>Trả lời (Reply)</span>
-                  <kbd style={{ padding: '2px 6px', backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '3px', fontSize: '11px', fontWeight: 600 }}>⌘ R / Ctrl+R</kbd>
+                  <kbd
+                    style={{
+                      padding: '2px 6px',
+                      backgroundColor: 'var(--surface)',
+                      border: '1px solid var(--border)',
+                      borderRadius: '3px',
+                      fontSize: '11px',
+                      fontWeight: 600,
+                    }}
+                  >
+                    ⌘ R / Ctrl+R
+                  </kbd>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 10px', backgroundColor: 'var(--surface-subtle)', borderRadius: '6px' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    padding: '8px 10px',
+                    backgroundColor: 'var(--surface-subtle)',
+                    borderRadius: '6px',
+                  }}
+                >
                   <span style={{ fontSize: '12px' }}>Chuyển tiếp (Forward)</span>
-                  <kbd style={{ padding: '2px 6px', backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '3px', fontSize: '11px', fontWeight: 600 }}>⌘ F / Ctrl+F</kbd>
+                  <kbd
+                    style={{
+                      padding: '2px 6px',
+                      backgroundColor: 'var(--surface)',
+                      border: '1px solid var(--border)',
+                      borderRadius: '3px',
+                      fontSize: '11px',
+                      fontWeight: 600,
+                    }}
+                  >
+                    ⌘ F / Ctrl+F
+                  </kbd>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 10px', backgroundColor: 'var(--surface-subtle)', borderRadius: '6px' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    padding: '8px 10px',
+                    backgroundColor: 'var(--surface-subtle)',
+                    borderRadius: '6px',
+                  }}
+                >
                   <span style={{ fontSize: '12px' }}>Xóa thư (Delete)</span>
-                  <kbd style={{ padding: '2px 6px', backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '3px', fontSize: '11px', fontWeight: 600 }}>Delete / Backspace</kbd>
+                  <kbd
+                    style={{
+                      padding: '2px 6px',
+                      backgroundColor: 'var(--surface)',
+                      border: '1px solid var(--border)',
+                      borderRadius: '3px',
+                      fontSize: '11px',
+                      fontWeight: 600,
+                    }}
+                  >
+                    Delete / Backspace
+                  </kbd>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 10px', backgroundColor: 'var(--surface-subtle)', borderRadius: '6px' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    padding: '8px 10px',
+                    backgroundColor: 'var(--surface-subtle)',
+                    borderRadius: '6px',
+                  }}
+                >
                   <span style={{ fontSize: '12px' }}>Đồng bộ thư (Send/Receive)</span>
-                  <kbd style={{ padding: '2px 6px', backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '3px', fontSize: '11px', fontWeight: 600 }}>F9 / ⌘ Shift R</kbd>
+                  <kbd
+                    style={{
+                      padding: '2px 6px',
+                      backgroundColor: 'var(--surface)',
+                      border: '1px solid var(--border)',
+                      borderRadius: '3px',
+                      fontSize: '11px',
+                      fontWeight: 600,
+                    }}
+                  >
+                    F9 / ⌘ Shift R
+                  </kbd>
                 </div>
               </div>
             </div>

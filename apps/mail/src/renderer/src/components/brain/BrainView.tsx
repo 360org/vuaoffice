@@ -30,7 +30,8 @@ const IDENTITY_FIELDS = [
   },
   {
     label: 'Tổ chức / Organization',
-    value: '360 CORP — Agentic AI, Cloud ERP/CRM (Odoo-based), Growth Ops for Vietnamese businesses',
+    value:
+      '360 CORP — Agentic AI, Cloud ERP/CRM (Odoo-based), Growth Ops for Vietnamese businesses',
   },
   {
     label: 'Trụ sở / HQ',
@@ -42,15 +43,18 @@ const IDENTITY_FIELDS = [
   },
   {
     label: 'Ngôn ngữ / Languages',
-    value: 'Vietnamese (primary), English (fluent-utilitarian; grammar loosens on mobile / low-stakes threads)',
+    value:
+      'Vietnamese (primary), English (fluent-utilitarian; grammar loosens on mobile / low-stakes threads)',
   },
   {
     label: 'Giai đoạn phát triển / Life stage',
-    value: 'Active operator/CEO of a growing SME; hiring cycle in progress; VCloud Mobile in intensive iteration',
+    value:
+      'Active operator/CEO of a growing SME; hiring cycle in progress; VCloud Mobile in intensive iteration',
   },
   {
     label: 'Nhịp làm việc / Working rhythm',
-    value: 'Office 8:00–17:00 Mon–Sat; weekend-active — mailbox shows Saturday activity 11:00–17:00 ICT',
+    value:
+      'Office 8:00–17:00 Mon–Sat; weekend-active — mailbox shows Saturday activity 11:00–17:00 ICT',
   },
 ]
 
@@ -66,7 +70,7 @@ export const BrainView: React.FC = () => {
           <div className="brain-header-main">
             <h1 className="brain-title">Email Brain</h1>
             <div className="brain-subtitle">
-              Trí tuệ nhân tạo GenOffice phân tích & học hỏi từ hộp thư của Sếp Chau Le
+              Trí tuệ nhân tạo VuaOffice phân tích & học hỏi từ hộp thư của Sếp Chau Le
             </div>
           </div>
           <div className="brain-badge-group">

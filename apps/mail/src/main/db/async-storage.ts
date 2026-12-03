@@ -1,4 +1,10 @@
-import type { EmailAccount, EmailBody, EmailMessage, MailFolder } from '../../shared/types'
+import type {
+  EmailAccount,
+  EmailBody,
+  EmailMessage,
+  MailFolder,
+  UpdateAccountInput,
+} from '../../shared/types'
 import { SQLiteMailStorage } from './sqlite-storage'
 
 // ponytail: shared storage singleton avoids file overwrite races across IPC and Orchestrator
@@ -16,14 +22,20 @@ export class AsyncMailStorage {
   async addAccount(account: {
     email: string
     name: string
+    username?: string
     provider: 'google' | 'microsoft' | 'custom_imap'
     imapHost?: string
     imapPort?: number
     smtpHost?: string
     smtpPort?: number
+    incomingProtocol?: 'imap' | 'pop3'
     password?: string
   }): Promise<EmailAccount> {
     return this.storage.addAccount(account)
+  }
+
+  async updateAccount(accountId: string, patch: UpdateAccountInput): Promise<EmailAccount | null> {
+    return this.storage.updateAccount(accountId, patch)
   }
 
   async removeAccount(accountId: string): Promise<boolean> {
@@ -62,7 +74,11 @@ export class AsyncMailStorage {
     this.storage.archiveEmail(emailId)
   }
 
-  async moveEmail(emailId: string, targetFolderId: string, targetAccountId?: string): Promise<boolean> {
+  async moveEmail(
+    emailId: string,
+    targetFolderId: string,
+    targetAccountId?: string,
+  ): Promise<boolean> {
     return this.storage.moveEmail(emailId, targetFolderId, targetAccountId)
   }
 

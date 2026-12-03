@@ -23,7 +23,7 @@ export interface MailTask {
 const INITIAL_TASKS: MailTask[] = [
   {
     id: 'task_1',
-    title: 'Kiểm tra & duyệt bản phát hành GenOffice Suite v0.6.6',
+    title: 'Kiểm tra & duyệt bản phát hành VuaOffice Suite v0.6.6',
     dueDate: '2026-08-16',
     priority: 'high',
     isCompleted: false,
@@ -37,7 +37,8 @@ const INITIAL_TASKS: MailTask[] = [
     priority: 'normal',
     isCompleted: false,
     category: 'work',
-    notes: 'Tài liệu hướng dẫn PO & Khách hàng chuyển đổi dữ liệu từ Microsoft Outlook sang GenOffice Mail.',
+    notes:
+      'Tài liệu hướng dẫn PO & Khách hàng chuyển đổi dữ liệu từ Microsoft Outlook sang VuaOffice Mail.',
   },
   {
     id: 'task_3',
@@ -46,7 +47,7 @@ const INITIAL_TASKS: MailTask[] = [
     priority: 'normal',
     isCompleted: true,
     category: 'work',
-    notes: 'Đã hoàn thành cấu trúc dữ liệu và tích hợp vào AppRail của GenOffice Mail.',
+    notes: 'Đã hoàn thành cấu trúc dữ liệu và tích hợp vào AppRail của VuaOffice Mail.',
   },
   {
     id: 'task_4',
@@ -81,9 +82,7 @@ export const TodoView: React.FC = () => {
 
   const handleToggleComplete = (id: string, e: React.MouseEvent) => {
     e.stopPropagation()
-    setTasks((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, isCompleted: !t.isCompleted } : t))
-    )
+    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, isCompleted: !t.isCompleted } : t)))
   }
 
   const handleAddTask = (e: React.FormEvent) => {
@@ -112,24 +111,28 @@ export const TodoView: React.FC = () => {
 
   const handleUpdateNotes = (notes: string) => {
     if (!selectedTaskId) return
-    setTasks((prev) =>
-      prev.map((t) => (t.id === selectedTaskId ? { ...t, notes } : t))
-    )
+    setTasks((prev) => prev.map((t) => (t.id === selectedTaskId ? { ...t, notes } : t)))
   }
 
   const handleTogglePriority = () => {
     if (!selectedTaskId) return
     setTasks((prev) =>
       prev.map((t) =>
-        t.id === selectedTaskId
-          ? { ...t, priority: t.priority === 'high' ? 'normal' : 'high' }
-          : t
-      )
+        t.id === selectedTaskId ? { ...t, priority: t.priority === 'high' ? 'normal' : 'high' } : t,
+      ),
     )
   }
 
   return (
-    <div style={{ display: 'flex', flex: 1, height: '100%', overflow: 'hidden', backgroundColor: 'var(--surface, #ffffff)' }}>
+    <div
+      style={{
+        display: 'flex',
+        flex: 1,
+        height: '100%',
+        overflow: 'hidden',
+        backgroundColor: 'var(--surface, #ffffff)',
+      }}
+    >
       {/* Category Sidebar */}
       <div
         style={{
@@ -166,8 +169,12 @@ export const TodoView: React.FC = () => {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            backgroundColor: filter === 'all' ? 'var(--mail-primary-blue-soft, #e5f3fc)' : 'transparent',
-            color: filter === 'all' ? 'var(--mail-primary-blue, #0077cd)' : 'var(--text-primary, #232425)',
+            backgroundColor:
+              filter === 'all' ? 'var(--mail-primary-blue-soft, #e5f3fc)' : 'transparent',
+            color:
+              filter === 'all'
+                ? 'var(--mail-primary-blue, #0077cd)'
+                : 'var(--text-primary, #232425)',
             fontWeight: filter === 'all' ? 600 : 400,
           }}
         >
@@ -188,8 +195,12 @@ export const TodoView: React.FC = () => {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            backgroundColor: filter === 'important' ? 'var(--mail-primary-blue-soft, #e5f3fc)' : 'transparent',
-            color: filter === 'important' ? 'var(--mail-primary-blue, #0077cd)' : 'var(--text-primary, #232425)',
+            backgroundColor:
+              filter === 'important' ? 'var(--mail-primary-blue-soft, #e5f3fc)' : 'transparent',
+            color:
+              filter === 'important'
+                ? 'var(--mail-primary-blue, #0077cd)'
+                : 'var(--text-primary, #232425)',
             fontWeight: filter === 'important' ? 600 : 400,
           }}
         >
@@ -212,8 +223,12 @@ export const TodoView: React.FC = () => {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            backgroundColor: filter === 'pending' ? 'var(--mail-primary-blue-soft, #e5f3fc)' : 'transparent',
-            color: filter === 'pending' ? 'var(--mail-primary-blue, #0077cd)' : 'var(--text-primary, #232425)',
+            backgroundColor:
+              filter === 'pending' ? 'var(--mail-primary-blue-soft, #e5f3fc)' : 'transparent',
+            color:
+              filter === 'pending'
+                ? 'var(--mail-primary-blue, #0077cd)'
+                : 'var(--text-primary, #232425)',
             fontWeight: filter === 'pending' ? 600 : 400,
           }}
         >
@@ -236,8 +251,12 @@ export const TodoView: React.FC = () => {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            backgroundColor: filter === 'completed' ? 'var(--mail-primary-blue-soft, #e5f3fc)' : 'transparent',
-            color: filter === 'completed' ? 'var(--mail-primary-blue, #0077cd)' : 'var(--text-primary, #232425)',
+            backgroundColor:
+              filter === 'completed' ? 'var(--mail-primary-blue-soft, #e5f3fc)' : 'transparent',
+            color:
+              filter === 'completed'
+                ? 'var(--mail-primary-blue, #0077cd)'
+                : 'var(--text-primary, #232425)',
             fontWeight: filter === 'completed' ? 600 : 400,
           }}
         >
@@ -265,7 +284,13 @@ export const TodoView: React.FC = () => {
         }}
       >
         {/* Add Task Input Form */}
-        <div style={{ padding: '12px', borderBottom: '1px solid var(--border, #e3e6ea)', backgroundColor: 'var(--surface, #ffffff)' }}>
+        <div
+          style={{
+            padding: '12px',
+            borderBottom: '1px solid var(--border, #e3e6ea)',
+            backgroundColor: 'var(--surface, #ffffff)',
+          }}
+        >
           <form onSubmit={handleAddTask} style={{ display: 'flex', gap: '8px' }}>
             <input
               type="text"
@@ -287,7 +312,9 @@ export const TodoView: React.FC = () => {
               type="submit"
               disabled={!newTitle.trim()}
               style={{
-                backgroundColor: newTitle.trim() ? 'var(--mail-primary-blue, #0077cd)' : 'var(--surface-subtle, #f6f7f9)',
+                backgroundColor: newTitle.trim()
+                  ? 'var(--mail-primary-blue, #0077cd)'
+                  : 'var(--surface-subtle, #f6f7f9)',
                 color: newTitle.trim() ? '#fff' : 'var(--text-muted, #878e96)',
                 border: 'none',
                 borderRadius: '4px',
@@ -307,7 +334,9 @@ export const TodoView: React.FC = () => {
         </div>
 
         {/* Search inside tasks */}
-        <div style={{ padding: '6px 12px', borderBottom: '1px solid var(--border-subtle, #efefef)' }}>
+        <div
+          style={{ padding: '6px 12px', borderBottom: '1px solid var(--border-subtle, #efefef)' }}
+        >
           <input
             type="text"
             placeholder="Lọc danh sách công việc..."
@@ -330,7 +359,14 @@ export const TodoView: React.FC = () => {
         {/* Task Items List */}
         <div style={{ flex: 1, overflowY: 'auto' }}>
           {filteredTasks.length === 0 ? (
-            <div style={{ padding: '36px 16px', textAlign: 'center', color: 'var(--text-muted, #878e96)', fontSize: '13px' }}>
+            <div
+              style={{
+                padding: '36px 16px',
+                textAlign: 'center',
+                color: 'var(--text-muted, #878e96)',
+                fontSize: '13px',
+              }}
+            >
               Không có công việc nào trong mục này
             </div>
           ) : (
@@ -345,8 +381,14 @@ export const TodoView: React.FC = () => {
                   padding: '12px 14px',
                   cursor: 'pointer',
                   borderBottom: '1px solid var(--border-subtle, #efefef)',
-                  backgroundColor: selectedTaskId === t.id ? 'var(--mail-primary-blue-soft, #e5f3fc)' : 'transparent',
-                  borderLeft: selectedTaskId === t.id ? '3px solid var(--mail-primary-blue, #0077cd)' : '3px solid transparent',
+                  backgroundColor:
+                    selectedTaskId === t.id
+                      ? 'var(--mail-primary-blue-soft, #e5f3fc)'
+                      : 'transparent',
+                  borderLeft:
+                    selectedTaskId === t.id
+                      ? '3px solid var(--mail-primary-blue, #0077cd)'
+                      : '3px solid transparent',
                   transition: 'background 0.12s ease',
                 }}
               >
@@ -363,7 +405,9 @@ export const TodoView: React.FC = () => {
                     style={{
                       fontSize: '13px',
                       fontWeight: t.isCompleted ? 400 : 600,
-                      color: t.isCompleted ? 'var(--text-muted, #878e96)' : 'var(--text-primary, #232425)',
+                      color: t.isCompleted
+                        ? 'var(--text-muted, #878e96)'
+                        : 'var(--text-primary, #232425)',
                       textDecoration: t.isCompleted ? 'line-through' : 'none',
                       lineHeight: '1.4',
                       wordBreak: 'break-word',
@@ -372,14 +416,31 @@ export const TodoView: React.FC = () => {
                     {t.title}
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px', fontSize: '11px', color: 'var(--text-muted, #878e96)' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      marginTop: '4px',
+                      fontSize: '11px',
+                      color: 'var(--text-muted, #878e96)',
+                    }}
+                  >
                     {t.dueDate && (
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
                         <IconCalendar size={11} /> {t.dueDate}
                       </span>
                     )}
                     {t.priority === 'high' && (
-                      <span style={{ color: 'var(--danger, #d13438)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
+                      <span
+                        style={{
+                          color: 'var(--danger, #d13438)',
+                          fontWeight: 600,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '2px',
+                        }}
+                      >
                         <IconStar size={11} active /> Khẩn cấp
                       </span>
                     )}
@@ -397,10 +458,28 @@ export const TodoView: React.FC = () => {
       </div>
 
       {/* Task Details Pane (Responsive 100% Fluid Width) */}
-      <div style={{ flex: 1, backgroundColor: 'var(--surface, #ffffff)', padding: '24px 32px', overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
+      <div
+        style={{
+          flex: 1,
+          backgroundColor: 'var(--surface, #ffffff)',
+          padding: '24px 32px',
+          overflowY: 'auto',
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
         {selectedTask ? (
           <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '16px', borderBottom: '1px solid var(--border, #e3e6ea)', paddingBottom: '16px' }}>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                justifyContent: 'space-between',
+                gap: '16px',
+                borderBottom: '1px solid var(--border, #e3e6ea)',
+                paddingBottom: '16px',
+              }}
+            >
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '14px', flex: 1 }}>
                 <input
                   type="checkbox"
@@ -423,8 +502,19 @@ export const TodoView: React.FC = () => {
                     {selectedTask.title}
                   </h2>
                   <div style={{ fontSize: '13px', color: 'var(--text-muted, #878e96)' }}>
-                    Hạn chót: <span style={{ fontWeight: 500, color: 'var(--text-primary, #232425)' }}>{selectedTask.dueDate || 'Chưa đặt ngày'}</span> • Trạng thái:{' '}
-                    <span style={{ fontWeight: 600, color: selectedTask.isCompleted ? 'var(--mail-brand-green, #00ce2c)' : 'var(--mail-primary-blue, #0077cd)' }}>
+                    Hạn chót:{' '}
+                    <span style={{ fontWeight: 500, color: 'var(--text-primary, #232425)' }}>
+                      {selectedTask.dueDate || 'Chưa đặt ngày'}
+                    </span>{' '}
+                    • Trạng thái:{' '}
+                    <span
+                      style={{
+                        fontWeight: 600,
+                        color: selectedTask.isCompleted
+                          ? 'var(--mail-brand-green, #00ce2c)'
+                          : 'var(--mail-primary-blue, #0077cd)',
+                      }}
+                    >
                       {selectedTask.isCompleted ? 'Đã hoàn tất' : 'Đang xử lý'}
                     </span>
                   </div>
@@ -436,13 +526,17 @@ export const TodoView: React.FC = () => {
                   type="button"
                   onClick={handleTogglePriority}
                   style={{
-                    background: selectedTask.priority === 'high' ? 'rgba(209,52,56,0.1)' : 'transparent',
+                    background:
+                      selectedTask.priority === 'high' ? 'rgba(209,52,56,0.1)' : 'transparent',
                     border: '1px solid var(--border, #e3e6ea)',
                     borderRadius: '4px',
                     padding: '6px 12px',
                     fontSize: '12px',
                     cursor: 'pointer',
-                    color: selectedTask.priority === 'high' ? 'var(--danger, #d13438)' : 'var(--text-primary, #232425)',
+                    color:
+                      selectedTask.priority === 'high'
+                        ? 'var(--danger, #d13438)'
+                        : 'var(--text-primary, #232425)',
                     fontWeight: 600,
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -489,7 +583,16 @@ export const TodoView: React.FC = () => {
                 boxSizing: 'border-box',
               }}
             >
-              <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary, #232425)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div
+                style={{
+                  fontSize: '13px',
+                  fontWeight: 600,
+                  color: 'var(--text-primary, #232425)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                }}
+              >
                 <IconFileText size={14} color="var(--mail-primary-blue, #0077cd)" />
                 <span>Chi tiết & Ghi chú công việc:</span>
               </div>
@@ -515,13 +618,23 @@ export const TodoView: React.FC = () => {
             </div>
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'var(--text-muted, #878e96)' }}>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              height: '100%',
+              color: 'var(--text-muted, #878e96)',
+            }}
+          >
             <IconCheckSquare size={48} color="var(--border-strong, #d0d4d9)" />
-            <div style={{ marginTop: '12px', fontSize: '14px' }}>Chọn một công việc từ danh sách để xem chi tiết</div>
+            <div style={{ marginTop: '12px', fontSize: '14px' }}>
+              Chọn một công việc từ danh sách để xem chi tiết
+            </div>
           </div>
         )}
       </div>
     </div>
   )
 }
-

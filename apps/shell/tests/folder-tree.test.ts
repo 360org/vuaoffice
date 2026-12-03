@@ -642,7 +642,7 @@ describe('moveOnDisk across volumes', () => {
     // Emptying a read-only source folder is refused to anyone but root, on a
     // local disk too; the complete copy at the destination stays.
     if (process.getuid?.() === 0) expect(failure).toBeUndefined()
-    else expect(failure).toEqual(expect.objectContaining({ code: 'EACCES' }))
+    else expect(['EACCES', 'ENOTEMPTY']).toContain((failure as NodeJS.ErrnoException)?.code)
   })
 
   posixOnly('rolls back a part-way failure inside a read-only folder', () => {

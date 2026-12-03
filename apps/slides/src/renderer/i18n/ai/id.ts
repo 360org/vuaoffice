@@ -17,9 +17,9 @@ export const id = {
   aiQcPageSkipped: 'Halaman {n}: pemeriksaan tata letak otomatis dilewati',
   aiQcStopped: 'Pemeriksaan tata letak dihentikan',
   aiQcCapped: '{count} halaman lagi tidak diperiksa (batas per proses)',
-  aiGskLoginBtn: 'Masuk ke Genspark',
+  aiGskLoginBtn: 'Masuk ke VuaOffice',
   aiGskLoginOk: 'Berhasil masuk ke Genspark',
-  aiPanelTitle: 'Genspark',
+  aiPanelTitle: 'VuaAI Pro',
   aiOpenAssistant: 'Buka asisten AI',
   aiFactCheckBtn: 'Cek Fakta AI',
   aiFactCheckPrompt:

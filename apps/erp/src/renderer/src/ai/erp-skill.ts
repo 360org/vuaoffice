@@ -17,7 +17,7 @@ export interface ErpAiDeps {
   callSystemRpc: <T = unknown>(req: SystemRpcRequest) => Promise<SystemRpcResponse<T>>
 }
 
-const SYSTEM_PROMPT = `Bạn là Trợ lý Genspark AI tích hợp trực tiếp trong phân hệ VuaHeThong Pro (VuaHeThong Enterprise) của GenOffice (360 CORP).
+const SYSTEM_PROMPT = `Bạn là Trợ lý VuaAI Pro tích hợp trực tiếp trong phân hệ VuaHeThong Pro (VuaHeThong Enterprise) của VuaOffice (360 CORP).
 Bạn có quyền THỰC THI TRỰC TIẾP trên dữ liệu VuaHeThong Enterprise thông qua các công cụ RPC — tương tự cách VuaAI thao tác trực tiếp trên Word/Excel.
 
 # NGUYÊN TẮC THỰC THI TRỰC TIẾP (BẮT BUỘC):
@@ -108,7 +108,8 @@ export const ERP_TOOLS: AgentToolDef[] = [
         },
         values: {
           type: 'object',
-          description: 'Object các cặp field: value cần tạo (VD: {"name": "...", "type": "opportunity", "partner_id": 472})',
+          description:
+            'Object các cặp field: value cần tạo (VD: {"name": "...", "type": "opportunity", "partner_id": 472})',
         },
         openAfterCreate: {
           type: 'boolean',
@@ -167,7 +168,8 @@ export const ERP_TOOLS: AgentToolDef[] = [
         },
         isNote: {
           type: 'boolean',
-          description: 'true = Ghi chú nội bộ (mail.mt_note, mặc định), false = Gửi tin nhắn khách hàng (mail.mt_comment)',
+          description:
+            'true = Ghi chú nội bộ (mail.mt_note, mặc định), false = Gửi tin nhắn khách hàng (mail.mt_comment)',
         },
       },
       required: ['model', 'resId', 'body'],
@@ -264,10 +266,12 @@ export function createErpSkill(deps: ErpAiDeps): AgentSkill {
             const domain = Array.isArray(call.input?.domain) ? call.input.domain : []
             const fields = Array.isArray(call.input?.fields) ? call.input.fields : undefined
             const rawLimit = Number(call.input?.limit)
-            const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(Math.floor(rawLimit), 50) : 10
-            const order = typeof call.input?.order === 'string' && call.input.order.trim()
-              ? call.input.order.trim()
-              : undefined
+            const limit =
+              Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(Math.floor(rawLimit), 50) : 10
+            const order =
+              typeof call.input?.order === 'string' && call.input.order.trim()
+                ? call.input.order.trim()
+                : undefined
 
             const res = await deps.callSystemRpc<any[]>({
               model,
@@ -280,7 +284,11 @@ export function createErpSkill(deps: ErpAiDeps): AgentSkill {
               },
             })
             if (!res.ok) {
-              return { summary: `Lỗi tra cứu ${model}`, isError: true, output: res.error || 'RPC error' }
+              return {
+                summary: `Lỗi tra cứu ${model}`,
+                isError: true,
+                output: res.error || 'RPC error',
+              }
             }
             const rows = Array.isArray(res.result) ? res.result : []
             return {
@@ -304,16 +312,45 @@ export function createErpSkill(deps: ErpAiDeps): AgentSkill {
               kwargs: { attributes: ['string', 'type', 'required', 'relation', 'selection'] },
             })
             if (!res.ok) {
-              return { summary: `Lỗi đọc schema ${model}`, isError: true, output: res.error || 'RPC error' }
+              return {
+                summary: `Lỗi đọc schema ${model}`,
+                isError: true,
+                output: res.error || 'RPC error',
+              }
             }
             const schema = res.result && typeof res.result === 'object' ? res.result : {}
             const entries = Object.entries(schema)
-            const trimmed = fields.length > 0
-              ? schema
-              : Object.fromEntries(entries.filter(([fieldName, meta]: [string, any]) => meta?.required || ['name', 'partner_id', 'user_id', 'stage_id', 'team_id', 'type', 'description', 'date_order', 'order_line'].includes(fieldName)).slice(0, 40))
+            const trimmed =
+              fields.length > 0
+                ? schema
+                : Object.fromEntries(
+                    entries
+                      .filter(
+                        ([fieldName, meta]: [string, any]) =>
+                          meta?.required ||
+                          [
+                            'name',
+                            'partner_id',
+                            'user_id',
+                            'stage_id',
+                            'team_id',
+                            'type',
+                            'description',
+                            'date_order',
+                            'order_line',
+                          ].includes(fieldName),
+                      )
+                      .slice(0, 40),
+                  )
             return {
               summary: `Đã đọc cấu trúc trường ${model}`,
-              output: JSON.stringify(Object.keys(trimmed).length > 0 ? trimmed : Object.fromEntries(entries.slice(0, 35)), null, 2),
+              output: JSON.stringify(
+                Object.keys(trimmed).length > 0
+                  ? trimmed
+                  : Object.fromEntries(entries.slice(0, 35)),
+                null,
+                2,
+              ),
             }
           }
 
@@ -333,7 +370,11 @@ export function createErpSkill(deps: ErpAiDeps): AgentSkill {
               args: [values],
             })
             if (!res.ok) {
-              return { summary: `Không thể tạo ${model}`, isError: true, output: res.error || 'Create failed' }
+              return {
+                summary: `Không thể tạo ${model}`,
+                isError: true,
+                output: res.error || 'Create failed',
+              }
             }
             if (res.queuedOffline) {
               return {
@@ -348,7 +389,11 @@ export function createErpSkill(deps: ErpAiDeps): AgentSkill {
             }
             const createdId = Array.isArray(res.result) ? Number(res.result[0]) : Number(res.result)
             let openedUrl: string | undefined
-            if (call.input?.openAfterCreate !== false && Number.isFinite(createdId) && createdId > 0) {
+            if (
+              call.input?.openAfterCreate !== false &&
+              Number.isFinite(createdId) &&
+              createdId > 0
+            ) {
               openedUrl = await deps.navigateBackend(recordFormHash(model, createdId))
             }
             return {
@@ -363,7 +408,13 @@ export function createErpSkill(deps: ErpAiDeps): AgentSkill {
               ? call.input.ids.map((n) => Number(n)).filter((n) => Number.isFinite(n) && n > 0)
               : []
             const values = call.input?.values
-            if (!model || ids.length === 0 || !values || typeof values !== 'object' || Array.isArray(values)) {
+            if (
+              !model ||
+              ids.length === 0 ||
+              !values ||
+              typeof values !== 'object' ||
+              Array.isArray(values)
+            ) {
               return {
                 summary: 'Thiếu model, ids hoặc values hợp lệ',
                 isError: true,
@@ -376,12 +427,21 @@ export function createErpSkill(deps: ErpAiDeps): AgentSkill {
               args: [ids, values],
             })
             if (!res.ok) {
-              return { summary: `Không thể cập nhật ${model}`, isError: true, output: res.error || 'Write failed' }
+              return {
+                summary: `Không thể cập nhật ${model}`,
+                isError: true,
+                output: res.error || 'Write failed',
+              }
             }
             if (res.queuedOffline) {
               return {
                 summary: `Đã lưu tạm cập nhật ${model} (${ids.join(', ')}) chờ đồng bộ`,
-                output: JSON.stringify({ queuedOffline: true, clientUuid: res.clientUuid, model, ids }),
+                output: JSON.stringify({
+                  queuedOffline: true,
+                  clientUuid: res.clientUuid,
+                  model,
+                  ids,
+                }),
               }
             }
             let openedUrl: string | undefined
@@ -417,12 +477,21 @@ export function createErpSkill(deps: ErpAiDeps): AgentSkill {
               },
             })
             if (!res.ok) {
-              return { summary: `Không thể đăng ghi chú lên ${model} #${resId}`, isError: true, output: res.error || 'Chatter failed' }
+              return {
+                summary: `Không thể đăng ghi chú lên ${model} #${resId}`,
+                isError: true,
+                output: res.error || 'Chatter failed',
+              }
             }
             if (res.queuedOffline) {
               return {
                 summary: `Đã lưu tạm ghi chú lên ${model} #${resId} chờ đồng bộ`,
-                output: JSON.stringify({ queuedOffline: true, clientUuid: res.clientUuid, model, resId }),
+                output: JSON.stringify({
+                  queuedOffline: true,
+                  clientUuid: res.clientUuid,
+                  model,
+                  resId,
+                }),
               }
             }
             deps.reloadWebview()
@@ -452,7 +521,10 @@ export function createErpSkill(deps: ErpAiDeps): AgentSkill {
                 output: 'Blocked method: unlink',
               }
             }
-            const kwargs = call.input?.kwargs && typeof call.input.kwargs === 'object' ? call.input.kwargs as Record<string, unknown> : {}
+            const kwargs =
+              call.input?.kwargs && typeof call.input.kwargs === 'object'
+                ? (call.input.kwargs as Record<string, unknown>)
+                : {}
             const res = await deps.callSystemRpc({
               model,
               method,
@@ -460,12 +532,22 @@ export function createErpSkill(deps: ErpAiDeps): AgentSkill {
               kwargs,
             })
             if (!res.ok) {
-              return { summary: `Lỗi thực thi ${method} trên ${model}`, isError: true, output: res.error || 'Action failed' }
+              return {
+                summary: `Lỗi thực thi ${method} trên ${model}`,
+                isError: true,
+                output: res.error || 'Action failed',
+              }
             }
             if (res.queuedOffline) {
               return {
                 summary: `Đã xếp hàng ngoại tuyến ${method} trên ${model} (${ids.join(', ')})`,
-                output: JSON.stringify({ queuedOffline: true, clientUuid: res.clientUuid, model, method, ids }),
+                output: JSON.stringify({
+                  queuedOffline: true,
+                  clientUuid: res.clientUuid,
+                  model,
+                  method,
+                  ids,
+                }),
               }
             }
             deps.reloadWebview()

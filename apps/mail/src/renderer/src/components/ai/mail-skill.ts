@@ -6,10 +6,15 @@ export interface MailSkillCallbacks {
   getEmailBody: (emailId: string) => Promise<EmailBody | null>
   onDraftReply: (replyText: string) => void
   onCreateTodo: (taskTitle: string) => void
-  onCreateCalendarEvent: (event: { title: string; dateIso: string; time?: string; location?: string }) => void
+  onCreateCalendarEvent: (event: {
+    title: string
+    dateIso: string
+    time?: string
+    location?: string
+  }) => void
 }
 
-const MAIL_SYSTEM_PROMPT = `Bạn là trợ lý AI chuyên nghiệp cho GenOffice Mail (thuộc GenOffice Suite - 360 CORP).
+const MAIL_SYSTEM_PROMPT = `Bạn là trợ lý AI chuyên nghiệp cho VuaOffice Mail (thuộc VuaOffice Suite - 360 CORP).
 Bạn hỗ trợ Sếp/người dùng xử lý email, soạn thư trả lời thông minh, trích xuất việc cần làm (To-Do), lên lịch họp Calendar và tóm tắt thông tin thư.
 
 ## Hướng dẫn sử dụng Công cụ (Tool Usage):
@@ -31,7 +36,8 @@ export function createMailSkill(callbacks: MailSkillCallbacks): AgentSkill {
     tools: [
       {
         name: 'get_current_email',
-        description: 'Lấy thông tin chi tiết (người gửi, người nhận, tiêu đề, ngày, nội dung đầy đủ) của email đang được chọn.',
+        description:
+          'Lấy thông tin chi tiết (người gửi, người nhận, tiêu đề, ngày, nội dung đầy đủ) của email đang được chọn.',
         inputSchema: {
           type: 'object',
           properties: {},
@@ -40,7 +46,8 @@ export function createMailSkill(callbacks: MailSkillCallbacks): AgentSkill {
       },
       {
         name: 'draft_reply',
-        description: 'Soạn thảo nội dung thư trả lời và đưa vào khung soạn thảo của GenOffice Mail.',
+        description:
+          'Soạn thảo nội dung thư trả lời và đưa vào khung soạn thảo của VuaOffice Mail.',
         inputSchema: {
           type: 'object',
           properties: {
@@ -54,7 +61,8 @@ export function createMailSkill(callbacks: MailSkillCallbacks): AgentSkill {
       },
       {
         name: 'create_todo_task',
-        description: 'Trích xuất hoặc tạo mới một nhiệm vụ công việc vào danh mục To-Do của GenOffice.',
+        description:
+          'Trích xuất hoặc tạo mới một nhiệm vụ công việc vào danh mục To-Do của VuaOffice.',
         inputSchema: {
           type: 'object',
           properties: {
@@ -68,7 +76,7 @@ export function createMailSkill(callbacks: MailSkillCallbacks): AgentSkill {
       },
       {
         name: 'schedule_calendar_event',
-        description: 'Tạo một sự kiện hoặc lịch họp mới trong Calendar của GenOffice.',
+        description: 'Tạo một sự kiện hoặc lịch họp mới trong Calendar của VuaOffice.',
         inputSchema: {
           type: 'object',
           properties: {
@@ -135,7 +143,11 @@ export function createMailSkill(callbacks: MailSkillCallbacks): AgentSkill {
       if (call.name === 'draft_reply') {
         const replyText = String(call.input?.replyText || '')
         if (!replyText) {
-          return { output: 'Thiếu nội dung thư trả lời.', isError: true, summary: 'Soạn thư trả lời' }
+          return {
+            output: 'Thiếu nội dung thư trả lời.',
+            isError: true,
+            summary: 'Soạn thư trả lời',
+          }
         }
         callbacks.onDraftReply(replyText)
         return {

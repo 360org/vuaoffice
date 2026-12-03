@@ -155,7 +155,9 @@
 }
 
 .ss-swatch.active {
-  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ss-accent);
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--ss-accent);
 }
 
 .ss-stroke {
@@ -194,7 +196,8 @@
   /* safe: a zoomed image larger than the stage scrolls instead of clipping its top-left */
   place-items: safe center;
   padding: 24px;
-  background: repeating-conic-gradient(var(--ss-checker-a) 0% 25%, var(--ss-checker-b) 0% 50%) 50% / 20px 20px;
+  background: repeating-conic-gradient(var(--ss-checker-a) 0% 25%, var(--ss-checker-b) 0% 50%) 50% /
+    20px 20px;
 }
 
 .ss-canvas-wrap {
@@ -204,7 +207,7 @@
 }
 
 .ss-stage.fit .ss-canvas {
-  max-width: calc(100vw - 48px);
+  max-width: 100%;
   max-height: calc(100vh - 140px);
 }
 
@@ -270,21 +273,53 @@
 }
 
 .ss-crop-handle.h-nw,
-.ss-crop-handle.h-se { cursor: nwse-resize; }
+.ss-crop-handle.h-se {
+  cursor: nwse-resize;
+}
 .ss-crop-handle.h-ne,
-.ss-crop-handle.h-sw { cursor: nesw-resize; }
+.ss-crop-handle.h-sw {
+  cursor: nesw-resize;
+}
 .ss-crop-handle.h-n,
-.ss-crop-handle.h-s { cursor: ns-resize; }
+.ss-crop-handle.h-s {
+  cursor: ns-resize;
+}
 .ss-crop-handle.h-e,
-.ss-crop-handle.h-w { cursor: ew-resize; }
-.ss-crop-handle.h-nw { left: 0; top: 0; }
-.ss-crop-handle.h-n { left: 50%; top: 0; }
-.ss-crop-handle.h-ne { left: 100%; top: 0; }
-.ss-crop-handle.h-e { left: 100%; top: 50%; }
-.ss-crop-handle.h-se { left: 100%; top: 100%; }
-.ss-crop-handle.h-s { left: 50%; top: 100%; }
-.ss-crop-handle.h-sw { left: 0; top: 100%; }
-.ss-crop-handle.h-w { left: 0; top: 50%; }
+.ss-crop-handle.h-w {
+  cursor: ew-resize;
+}
+.ss-crop-handle.h-nw {
+  left: 0;
+  top: 0;
+}
+.ss-crop-handle.h-n {
+  left: 50%;
+  top: 0;
+}
+.ss-crop-handle.h-ne {
+  left: 100%;
+  top: 0;
+}
+.ss-crop-handle.h-e {
+  left: 100%;
+  top: 50%;
+}
+.ss-crop-handle.h-se {
+  left: 100%;
+  top: 100%;
+}
+.ss-crop-handle.h-s {
+  left: 50%;
+  top: 100%;
+}
+.ss-crop-handle.h-sw {
+  left: 0;
+  top: 100%;
+}
+.ss-crop-handle.h-w {
+  left: 0;
+  top: 50%;
+}
 
 .ss-text-input {
   position: absolute;
@@ -654,9 +689,18 @@ html[data-ai-panel-side='left'] .ai-panel-resizer {
 }
 
 @keyframes ai-hourglass-flip {
-  0%, 12% { transform: rotate(0); }
-  44%, 56% { transform: rotate(180deg); }
-  88%, 100% { transform: rotate(360deg); }
+  0%,
+  12% {
+    transform: rotate(0);
+  }
+  44%,
+  56% {
+    transform: rotate(180deg);
+  }
+  88%,
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 .ai-step-content {
@@ -751,7 +795,9 @@ html[data-ai-panel-side='left'] .ai-panel-resizer {
   border-radius: var(--radius-16, 16px);
   background: var(--color-bg-page);
   box-shadow: 0 4px 20px var(--shadow-menu);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .ai-input-box:focus-within {
@@ -1195,4 +1241,3 @@ html[data-ai-panel-side='left'] .ai-panel-resizer {
   font-size: 11px;
   color: var(--color-text-secondary);
 }
-

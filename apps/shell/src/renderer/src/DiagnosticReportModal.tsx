@@ -26,9 +26,9 @@ const LOCAL_STRINGS: Record<string, Record<string, string>> = {
     online: 'Hoạt động',
     offline: 'Mất kết nối',
     exportFile: 'Xuất ra tệp (Export to file)',
-    sendToGenOffice: 'Gửi tới GenOffice',
+    sendToVuaOffice: 'Gửi tới VuaOffice',
     sending: 'Đang gửi báo cáo...',
-    sendSuccess: 'Đã gửi báo cáo thành công tới GenOffice Issues!',
+    sendSuccess: 'Đã gửi báo cáo thành công tới VuaOffice Issues!',
     viewIssue: 'Xem Issue',
     sendError: 'Không thể gửi trực tiếp, bạn có thể xuất file báo cáo.',
     close: 'Đóng',
@@ -54,9 +54,9 @@ const LOCAL_STRINGS: Record<string, Record<string, string>> = {
     online: 'Online',
     offline: 'Offline',
     exportFile: 'Export to file',
-    sendToGenOffice: 'Send to GenOffice',
+    sendToVuaOffice: 'Send to VuaOffice',
     sending: 'Submitting report...',
-    sendSuccess: 'Diagnostic report successfully submitted to GenOffice Issues!',
+    sendSuccess: 'Diagnostic report successfully submitted to VuaOffice Issues!',
     viewIssue: 'View Issue',
     sendError: 'Could not submit directly. You can export to a file.',
     close: 'Close',
@@ -80,9 +80,9 @@ const LOCAL_STRINGS: Record<string, Record<string, string>> = {
     online: '正常',
     offline: '异常',
     exportFile: '导出为文件',
-    sendToGenOffice: '发送到 GenOffice',
+    sendToVuaOffice: '发送到 VuaOffice',
     sending: '正在提交报告...',
-    sendSuccess: '报告已成功提交至 GenOffice Issues！',
+    sendSuccess: '报告已成功提交至 VuaOffice Issues！',
     viewIssue: '查看 Issue',
     sendError: '提交失败，您可以导出为本地文件。',
     close: '关闭',
@@ -147,7 +147,7 @@ export function DiagnosticReportModal({ onClose }: DiagnosticReportModalProps) {
     }
   }
 
-  const handleSendToGenOffice = async () => {
+  const handleSendToVuaOffice = async () => {
     if (!report || sending || !window.aiOffice.sendDiagnosticReport) return
     setSending(true)
     setSubmitResult(null)
@@ -326,7 +326,15 @@ export function DiagnosticReportModal({ onClose }: DiagnosticReportModalProps) {
                   }}
                 >
                   <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    <rect x="4" y="4" width="9" height="9" rx="1.5" stroke="currentColor" strokeWidth="1.3" />
+                    <rect
+                      x="4"
+                      y="4"
+                      width="9"
+                      height="9"
+                      rx="1.5"
+                      stroke="currentColor"
+                      strokeWidth="1.3"
+                    />
                     <path
                       d="M3 10.5H2.5A1.5 1.5 0 0 1 1 9V2.5A1.5 1.5 0 0 1 2.5 1H9a1.5 1.5 0 0 1 1.5 1.5V3"
                       stroke="currentColor"
@@ -358,8 +366,21 @@ export function DiagnosticReportModal({ onClose }: DiagnosticReportModalProps) {
                   }}
                 >
                   <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    <rect x="2" y="3" width="12" height="9" rx="1.5" stroke="currentColor" strokeWidth="1.3" />
-                    <path d="M5 14h6M8 12v2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+                    <rect
+                      x="2"
+                      y="3"
+                      width="12"
+                      height="9"
+                      rx="1.5"
+                      stroke="currentColor"
+                      strokeWidth="1.3"
+                    />
+                    <path
+                      d="M5 14h6M8 12v2"
+                      stroke="currentColor"
+                      strokeWidth="1.3"
+                      strokeLinecap="round"
+                    />
                   </svg>
                   {loc.systemInfo}
                 </div>
@@ -462,7 +483,9 @@ export function DiagnosticReportModal({ onClose }: DiagnosticReportModalProps) {
                             borderRadius: '12px',
                             fontSize: '11px',
                             fontWeight: 600,
-                            backgroundColor: ep.reachable ? 'rgba(46, 160, 67, 0.15)' : 'rgba(235, 87, 87, 0.15)',
+                            backgroundColor: ep.reachable
+                              ? 'rgba(46, 160, 67, 0.15)'
+                              : 'rgba(235, 87, 87, 0.15)',
                             color: ep.reachable ? '#2ea043' : '#eb5757',
                           }}
                         >
@@ -553,13 +576,20 @@ export function DiagnosticReportModal({ onClose }: DiagnosticReportModalProps) {
                         transition: 'transform 0.15s ease',
                       }}
                     >
-                      <path d="M3 2l4 3-4 3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+                      <path
+                        d="M3 2l4 3-4 3"
+                        stroke="currentColor"
+                        strokeWidth="1.4"
+                        strokeLinecap="round"
+                      />
                     </svg>
                     {loc.sanitizedLogs}
                     <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 400 }}>
-                      ({loc.logSizeInfo
+                      (
+                      {loc.logSizeInfo
                         .replace('{kb}', String(Math.round(report.rawText.length / 1024) || 1))
-                        .replace('{chars}', String(report.rawText.length))})
+                        .replace('{chars}', String(report.rawText.length))}
+                      )
                     </span>
                   </button>
                   <button
@@ -620,7 +650,9 @@ export function DiagnosticReportModal({ onClose }: DiagnosticReportModalProps) {
                     padding: '10px 14px',
                     borderRadius: '6px',
                     fontSize: '12.5px',
-                    backgroundColor: submitResult.success ? 'rgba(46, 160, 67, 0.12)' : 'rgba(235, 87, 87, 0.12)',
+                    backgroundColor: submitResult.success
+                      ? 'rgba(46, 160, 67, 0.12)'
+                      : 'rgba(235, 87, 87, 0.12)',
                     border: `1px solid ${submitResult.success ? '#2ea043' : '#eb5757'}`,
                     display: 'flex',
                     alignItems: 'center',
@@ -636,7 +668,9 @@ export function DiagnosticReportModal({ onClose }: DiagnosticReportModalProps) {
                       type="button"
                       className="btn btn-secondary"
                       style={{ fontSize: '11.5px', padding: '3px 8px', flexShrink: 0 }}
-                      onClick={() => void window.aiOffice.openCloudProject?.(submitResult.issueUrl!)}
+                      onClick={() =>
+                        void window.aiOffice.openCloudProject?.(submitResult.issueUrl!)
+                      }
                     >
                       {loc.viewIssue}
                     </button>
@@ -680,7 +714,7 @@ export function DiagnosticReportModal({ onClose }: DiagnosticReportModalProps) {
             <button
               type="button"
               className="btn btn-primary"
-              onClick={handleSendToGenOffice}
+              onClick={handleSendToVuaOffice}
               disabled={loading || !report || sending}
               style={{
                 fontSize: '12.5px',
@@ -698,7 +732,7 @@ export function DiagnosticReportModal({ onClose }: DiagnosticReportModalProps) {
                   {loc.sending}
                 </>
               ) : (
-                loc.sendToGenOffice
+                loc.sendToVuaOffice
               )}
             </button>
           </div>

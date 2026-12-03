@@ -27,8 +27,19 @@ export const CAPTURE_ACCELERATORS: Record<CaptureMode, string> = {
 const EDITOR_MENU_KEYS = new Set(['z', 'y', 'c', 's', 'o', '0', '=', '+', '-'])
 
 /** True when a keystroke belongs to the editor rather than the shell menu (⌥ combos stay with the menu's UI scale). */
-export function isEditorShortcut(input: { type: string; key: string; meta: boolean; control: boolean; alt: boolean }): boolean {
-  return input.type === 'keyDown' && (input.meta || input.control) && !input.alt && EDITOR_MENU_KEYS.has(input.key.toLowerCase())
+export function isEditorShortcut(input: {
+  type: string
+  key: string
+  meta: boolean
+  control: boolean
+  alt: boolean
+}): boolean {
+  return (
+    input.type === 'keyDown' &&
+    (input.meta || input.control) &&
+    !input.alt &&
+    EDITOR_MENU_KEYS.has(input.key.toLowerCase())
+  )
 }
 
 export interface ScreenshotHotkeysSettings {
@@ -53,11 +64,25 @@ const MODIFIER_KEYS = new Set(['Control', 'Shift', 'Alt', 'Meta', 'OS', 'AltGrap
 
 export function isValidAccelerator(accel: string): boolean {
   if (!accel || typeof accel !== 'string') return false
-  const parts = accel.split('+').map((p) => p.trim()).filter(Boolean)
+  const parts = accel
+    .split('+')
+    .map((p) => p.trim())
+    .filter(Boolean)
   if (parts.length === 0) return false
   const key = parts[parts.length - 1]
   const hasMod = parts.some((p) =>
-    ['CommandOrControl', 'CmdOrCtrl', 'Command', 'Cmd', 'Control', 'Ctrl', 'Alt', 'Option', 'Shift', 'Super'].includes(p),
+    [
+      'CommandOrControl',
+      'CmdOrCtrl',
+      'Command',
+      'Cmd',
+      'Control',
+      'Ctrl',
+      'Alt',
+      'Option',
+      'Shift',
+      'Super',
+    ].includes(p),
   )
   const isFKey = /^F(1[0-2]|[1-9])$/i.test(key)
   return hasMod || isFKey
@@ -83,7 +108,7 @@ export function keyEventToAccelerator(e: {
   if (e.altKey) parts.push('Alt')
   if (e.shiftKey) parts.push('Shift')
 
-  let mainKey = ''
+  let mainKey: string
   if (e.code && /^Digit[0-9]$/.test(e.code)) {
     mainKey = e.code.slice(5)
   } else if (e.code && /^Key[A-Z]$/.test(e.code)) {
@@ -120,11 +145,15 @@ export function keyEventToAccelerator(e: {
 /** Format an Electron accelerator string into platform-appropriate display key badges. */
 export function formatAcceleratorBadges(accel: string, isMac: boolean): string[] {
   if (!accel) return []
-  const parts = accel.split('+').map((p) => p.trim()).filter(Boolean)
+  const parts = accel
+    .split('+')
+    .map((p) => p.trim())
+    .filter(Boolean)
   return parts.map((p) => {
     const low = p.toLowerCase()
     if (low === 'commandorcontrol' || low === 'cmdorctrl') return isMac ? '⌘' : 'Ctrl'
-    if (low === 'command' || low === 'cmd' || low === 'meta' || low === 'super') return isMac ? '⌘' : 'Win'
+    if (low === 'command' || low === 'cmd' || low === 'meta' || low === 'super')
+      return isMac ? '⌘' : 'Win'
     if (low === 'control' || low === 'ctrl') return isMac ? '⌃' : 'Ctrl'
     if (low === 'alt' || low === 'option') return isMac ? '⌥' : 'Alt'
     if (low === 'shift') return isMac ? '⇧' : 'Shift'

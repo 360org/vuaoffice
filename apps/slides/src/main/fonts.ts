@@ -858,7 +858,12 @@ class FontRegistry {
     if (this.families) return this.families
     const families = new Map<string, string[]>()
     for (const path of new Set(this.index.values())) {
-      if (!this.isPrivate(path) || path.startsWith(EMBEDDED_FONT_DIR)) continue
+      if (
+        !this.isPrivate(path) ||
+        path.startsWith(EMBEDDED_FONT_DIR) ||
+        path.startsWith(APPLE_FONT_SUBSETS)
+      )
+        continue
       for (const family of readFileFamilies(path)) {
         const key = norm(family)
         const paths = families.get(key)

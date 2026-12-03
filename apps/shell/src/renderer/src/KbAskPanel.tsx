@@ -32,8 +32,7 @@ import {
   Markdown,
   type AiTokenUsageView,
 } from '@genoffice/ui'
-import type { AiSettings } from '@genoffice/ai-provider'
-import { activeProvider } from '@genoffice/ai-provider/browser'
+import { activeProvider, type AiSettings } from '@genoffice/ai-provider/browser'
 import type { ChatMessage, ChatMeta, ProjectApi } from '@genoffice/project-store'
 import { useI18n } from './locale'
 import type { AttachmentAddResult } from '../../shared/home-api'

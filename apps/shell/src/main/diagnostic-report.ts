@@ -43,19 +43,28 @@ export function scrubSensitiveText(text: string): string {
   }
 
   // 2. Scrub Bearer tokens and standard API keys
-  scrubbed = scrubbed.replace(/(?:bearer\s+|key=|\bapi[_-]?key[:=]\s*["']?)([\w-]{12,})/gi, '$1=<redacted>')
+  scrubbed = scrubbed.replace(
+    /(?:bearer\s+|key=|\bapi[_-]?key[:=]\s*["']?)([\w-]{12,})/gi,
+    '$1=<redacted>',
+  )
   scrubbed = scrubbed.replace(/sk-[a-zA-Z0-9_-]{20,}/g, 'sk-<redacted>')
   scrubbed = scrubbed.replace(/glpat-[a-zA-Z0-9_-]{20,}/g, 'glpat-<redacted>')
   scrubbed = scrubbed.replace(/ghp_[a-zA-Z0-9]{20,}/g, 'ghp_<redacted>')
 
   // 3. Scrub emails (preserve @360.org.vn or replace user part)
-  scrubbed = scrubbed.replace(/([a-zA-Z0-9._%+-]+)@([a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g, (match, user, domain) => {
-    if (domain === '360.org.vn' || domain === 'vuahethong.com') return match
-    return `${user.substring(0, 2)}***@${domain}`
-  })
+  scrubbed = scrubbed.replace(
+    /([a-zA-Z0-9._%+-]+)@([a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g,
+    (match, user, domain) => {
+      if (domain === '360.org.vn' || domain === 'vuahethong.com') return match
+      return `${user.substring(0, 2)}***@${domain}`
+    },
+  )
 
   // 4. Scrub potential IPv4 addresses (except standard local loopbacks/gateways)
-  scrubbed = scrubbed.replace(/\b(?!127\.0\.0\.1|0\.0\.0\.0)(?:[0-9]{1,3}\.){3}[0-9]{1,3}\b/g, 'xxx.xxx.xxx.xxx')
+  scrubbed = scrubbed.replace(
+    /\b(?!127\.0\.0\.1|0\.0\.0\.0)(?:[0-9]{1,3}\.){3}[0-9]{1,3}\b/g,
+    'xxx.xxx.xxx.xxx',
+  )
 
   return scrubbed
 }
@@ -88,7 +97,10 @@ function sanitizeConfig(config: Record<string, unknown>): Record<string, unknown
 /**
  * Ping an endpoint with timeout to determine reachability
  */
-async function checkEndpointReachability(name: string, url: string): Promise<DiagnosticEndpointStatus> {
+async function checkEndpointReachability(
+  name: string,
+  url: string,
+): Promise<DiagnosticEndpointStatus> {
   const start = Date.now()
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 4000)
@@ -97,7 +109,7 @@ async function checkEndpointReachability(name: string, url: string): Promise<Dia
     const res = await fetch(url, {
       method: 'GET',
       signal: controller.signal,
-      headers: { 'User-Agent': `GenOffice-Diagnostic/${app.getVersion()}` },
+      headers: { 'User-Agent': `VuaOffice-Diagnostic/${app.getVersion()}` },
     })
     clearTimeout(timer)
     return {
@@ -123,7 +135,9 @@ async function checkEndpointReachability(name: string, url: string): Promise<Dia
 /**
  * Collect complete diagnostic report data
  */
-export async function generateDiagnosticReportData(settingsPath: string): Promise<DiagnosticReportData> {
+export async function generateDiagnosticReportData(
+  settingsPath: string,
+): Promise<DiagnosticReportData> {
   const rawSettings = readAppSettings(settingsPath)
   const sanitizedConfig = sanitizeConfig(rawSettings)
 
@@ -144,7 +158,10 @@ export async function generateDiagnosticReportData(settingsPath: string): Promis
   }
 
   // Generate unique report ID
-  const dateStr = new Date().toISOString().replace(/[-:T.]/g, '').slice(0, 14)
+  const dateStr = new Date()
+    .toISOString()
+    .replace(/[-:T.]/g, '')
+    .slice(0, 14)
   const randomSuffix = Math.random().toString(36).substring(2, 7).toUpperCase()
   const reportId = `VUA-DIAG-${dateStr}-${randomSuffix}`
 
@@ -152,11 +169,11 @@ export async function generateDiagnosticReportData(settingsPath: string): Promis
   const endpointsToCheck = [
     { name: 'GitLab API (360org)', url: 'https://gitlab.com/api/v4/version' },
     { name: 'vuaofficerouter Gateway', url: 'https://ai-router.vuahethong.com/v1/models' },
-        { name: 'Hermes Agent Endpoint', url: 'https://hermes.vuahethong.com/v1/models' },
+    { name: 'Hermes Agent Endpoint', url: 'https://hermes.vuahethong.com/v1/models' },
   ]
 
   const networkReachability = await Promise.all(
-    endpointsToCheck.map((ep) => checkEndpointReachability(ep.name, ep.url))
+    endpointsToCheck.map((ep) => checkEndpointReachability(ep.name, ep.url)),
   )
 
   const scrubbedLogs = recentLogsBuffer.map((line) => scrubSensitiveText(line))
@@ -170,7 +187,7 @@ export async function generateDiagnosticReportData(settingsPath: string): Promis
     `================================================================================`,
     ``,
     `[SYSTEM & RUNTIME INFORMATION]`,
-    `- App Version:        GenOffice Suite v${system.appVersion}`,
+    `- App Version:        VuaOffice Suite v${system.appVersion}`,
     `- Platform / OS:      ${system.osPlatform} (${system.osRelease}) [${system.osArch}]`,
     `- Electron Version:   v${system.electronVersion}`,
     `- Chromium Version:   v${system.chromeVersion}`,
@@ -184,14 +201,16 @@ export async function generateDiagnosticReportData(settingsPath: string): Promis
     `[NETWORK ENDPOINTS REACHABILITY]`,
     ...networkReachability.map(
       (ep) =>
-        `- ${ep.name.padEnd(26)} : ${ep.reachable ? 'ONLINE (Status ' + ep.status + ')' : 'OFFLINE/FAILED (' + (ep.error || 'Timeout') + ')'} [${ep.latencyMs}ms]`
+        `- ${ep.name.padEnd(26)} : ${ep.reachable ? 'ONLINE (Status ' + ep.status + ')' : 'OFFLINE/FAILED (' + (ep.error || 'Timeout') + ')'} [${ep.latencyMs}ms]`,
     ),
     ``,
     `[SANITIZED APPLICATION CONFIGURATION]`,
     JSON.stringify(sanitizedConfig, null, 2),
     ``,
     `[RECENT DIAGNOSTIC & ERROR LOGS]`,
-    ...(scrubbedLogs.length > 0 ? scrubbedLogs : ['(No warnings or errors logged in current session)']),
+    ...(scrubbedLogs.length > 0
+      ? scrubbedLogs
+      : ['(No warnings or errors logged in current session)']),
     ``,
     `================================================================================`,
     `END OF REPORT — AUTHORED BY VUAOFFICE SUITE`,
@@ -214,7 +233,9 @@ export async function generateDiagnosticReportData(settingsPath: string): Promis
 /**
  * Export diagnostic report to local disk via save dialog
  */
-export async function exportDiagnosticReportToFile(report: DiagnosticReportData): Promise<DiagnosticExportResult> {
+export async function exportDiagnosticReportToFile(
+  report: DiagnosticReportData,
+): Promise<DiagnosticExportResult> {
   const defaultFilename = `vuaoffice-diagnostic-${report.reportId}.txt`
   const { canceled, filePath } = await dialog.showSaveDialog({
     title: 'Export Diagnostic & Log Report',
@@ -250,7 +271,7 @@ const GITLAB_REPORT_TOKEN = process.env.VUAOFFICE_GITLAB_REPORT_TOKEN || ''
 
 export async function submitDiagnosticReportToGitLab(
   report: DiagnosticReportData,
-  userNote?: string
+  userNote?: string,
 ): Promise<DiagnosticSubmitResult> {
   if (!GITLAB_REPORT_TOKEN) {
     return {
@@ -262,7 +283,7 @@ export async function submitDiagnosticReportToGitLab(
   const issueTitle = `[Bug Report] Diagnostic Log - ${report.reportId}`
 
   const markdownDescription = [
-    `## 📋 GenOffice Diagnostic Report (${report.reportId})`,
+    `## 📋 VuaOffice Diagnostic Report (${report.reportId})`,
     ``,
     `### 👤 User Note / Issue Description:`,
     userNote?.trim() ? userNote.trim() : `*(No additional user note provided)*`,
@@ -283,7 +304,7 @@ export async function submitDiagnosticReportToGitLab(
     `### 🌐 Network Reachability`,
     ...report.networkReachability.map(
       (ep) =>
-        `- **${ep.name}**: ${ep.reachable ? '🟢 ONLINE (`' + ep.status + '`)' : '🔴 OFFLINE (`' + (ep.error || 'Failed') + '`)'} — *${ep.latencyMs}ms*`
+        `- **${ep.name}**: ${ep.reachable ? '🟢 ONLINE (`' + ep.status + '`)' : '🔴 OFFLINE (`' + (ep.error || 'Failed') + '`)'} — *${ep.latencyMs}ms*`,
     ),
     ``,
     `### 📜 Full Sanitized Diagnostic Log`,
@@ -296,7 +317,7 @@ export async function submitDiagnosticReportToGitLab(
     `</details>`,
     ``,
     `---`,
-    `*Report submitted automatically via GenOffice Suite Help > Troubleshooting*`,
+    `*Report submitted automatically via VuaOffice Suite Help > Troubleshooting*`,
   ].join('\n')
 
   try {
@@ -306,7 +327,7 @@ export async function submitDiagnosticReportToGitLab(
       headers: {
         'Content-Type': 'application/json',
         'PRIVATE-TOKEN': GITLAB_REPORT_TOKEN,
-        'User-Agent': `GenOffice-Suite/${report.system.appVersion}`,
+        'User-Agent': `VuaOffice-Suite/${report.system.appVersion}`,
       },
       body: JSON.stringify({
         title: issueTitle,
@@ -319,7 +340,7 @@ export async function submitDiagnosticReportToGitLab(
       const data = (await response.json()) as { web_url?: string; iid?: number }
       return {
         success: true,
-        issueUrl: data.web_url || `https://gitlab.com/genspark-ai/genoffice/-/work_items/${data.iid}`,
+        issueUrl: data.web_url || `https://gitlab.com/360org/vuaoffice/-/work_items/${data.iid}`,
         issueIid: data.iid,
       }
     } else {

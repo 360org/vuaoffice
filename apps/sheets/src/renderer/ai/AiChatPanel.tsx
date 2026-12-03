@@ -443,12 +443,11 @@ export function AiChatPanel({
         role="separator"
         aria-orientation="vertical"
         aria-label={t('aiGensparkAccount')}
-
       />
       <header className="ai-panel-header">
         <span className="ai-panel-title">
           <GensparkMark size={22} />
-          Genspark
+          VuaAI Pro
         </span>
         <div className="ai-panel-header-actions">
           <AiPanelSideButton

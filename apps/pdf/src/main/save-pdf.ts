@@ -51,7 +51,7 @@ const num = (v: number) => Math.round(v * 100) / 100
 const STATIC_FORM_FILLS_KEY = PDFName.of('GenOfficeStaticFormFills')
 const FORENSICS_RECORD_KEY = PDFName.of('GenOfficeForensics')
 /** /T of a new annotation when the request names no author */
-const DEFAULT_ANNOT_AUTHOR = 'GenOffice'
+const DEFAULT_ANNOT_AUTHOR = 'VuaOffice'
 
 const rectsIntersect = (a: readonly number[], b: readonly number[]): boolean =>
   Math.min(a[0]!, a[2]!) < Math.max(b[0]!, b[2]!) &&
@@ -1797,7 +1797,7 @@ export async function applySaveRequest(
   }
 
   // Content text inserts
-  (request.textInserts ?? []).forEach((ti, idx) => {
+  ;(request.textInserts ?? []).forEach((ti, idx) => {
     if (!skippedTextInserts.some((s) => s.editIndex === idx)) {
       forensicsLog.push({
         type: 'page_content',
@@ -1846,10 +1846,7 @@ export async function applySaveRequest(
 
   if (forensicsLog.length > 0) {
     pdfDoc.setModificationDate(new Date())
-    pdfDoc.catalog.set(
-      FORENSICS_RECORD_KEY,
-      PDFHexString.fromText(JSON.stringify(forensicsLog)),
-    )
+    pdfDoc.catalog.set(FORENSICS_RECORD_KEY, PDFHexString.fromText(JSON.stringify(forensicsLog)))
   }
 
   if (request.attachments) applyAttachments(pdfDoc, request.attachments)

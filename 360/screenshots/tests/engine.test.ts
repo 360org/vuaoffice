@@ -16,27 +16,14 @@ import {
   resizeShapeHandle,
 } from '../src/shared/geometry'
 import type { Shape, Rect } from '../src/shared/types'
-import {
-  createHistory,
-  commit,
-  undo,
-  redo,
-} from '../src/shared/history'
+import { createHistory, commit, undo, redo } from '../src/shared/history'
 import {
   screencaptureArgs,
   CAPTURE_ACCELERATORS,
   isEditorShortcut,
 } from '../src/shared/capture-args'
-import {
-  screenshotsStrings,
-  fill,
-} from '../src/shared/i18n'
-import {
-  PALETTE,
-  STROKES,
-  DEFAULT_COLOR,
-  DEFAULT_STROKE,
-} from '../src/shared/types'
+import { screenshotsStrings, fill } from '../src/shared/i18n'
+import { PALETTE, STROKES, DEFAULT_COLOR, DEFAULT_STROKE } from '../src/shared/types'
 
 describe('VuaOffice Screenshots (360/screenshots)', () => {
   describe('Geometry & Vector math', () => {
@@ -125,7 +112,12 @@ describe('VuaOffice Screenshots (360/screenshots)', () => {
   describe('Capture arguments & shortcuts', () => {
     it('generates correct screencapture arguments on macOS', () => {
       expect(screencaptureArgs('area', '/tmp/out.png')).toEqual(['-i', '-s', '-x', '/tmp/out.png'])
-      expect(screencaptureArgs('window', '/tmp/out.png')).toEqual(['-i', '-w', '-x', '/tmp/out.png'])
+      expect(screencaptureArgs('window', '/tmp/out.png')).toEqual([
+        '-i',
+        '-w',
+        '-x',
+        '/tmp/out.png',
+      ])
       expect(screencaptureArgs('fullscreen', '/tmp/out.png')).toEqual(['-m', '-x', '/tmp/out.png'])
     })
 
@@ -168,32 +160,62 @@ describe('Crop frame handles', () => {
   })
 
   it('dragCrop resizes from a corner and an edge', () => {
-    expect(dragCrop(r, 'se', 50, 20, 1000, 1000)).toEqual({ x: 100, y: 100, width: 250, height: 120 })
-    expect(dragCrop(r, 'w', 30, 999, 1000, 1000)).toEqual({ x: 130, y: 100, width: 170, height: 100 })
+    expect(dragCrop(r, 'se', 50, 20, 1000, 1000)).toEqual({
+      x: 100,
+      y: 100,
+      width: 250,
+      height: 120,
+    })
+    expect(dragCrop(r, 'w', 30, 999, 1000, 1000)).toEqual({
+      x: 130,
+      y: 100,
+      width: 170,
+      height: 100,
+    })
   })
 
   it('dragCrop moves the frame but keeps it inside the image', () => {
-    expect(dragCrop(r, 'move', -500, 10, 400, 400)).toEqual({ x: 0, y: 110, width: 200, height: 100 })
-    expect(dragCrop(r, 'move', 500, 500, 400, 400)).toEqual({ x: 200, y: 300, width: 200, height: 100 })
+    expect(dragCrop(r, 'move', -500, 10, 400, 400)).toEqual({
+      x: 0,
+      y: 110,
+      width: 200,
+      height: 100,
+    })
+    expect(dragCrop(r, 'move', 500, 500, 400, 400)).toEqual({
+      x: 200,
+      y: 300,
+      width: 200,
+      height: 100,
+    })
   })
 
   it('dragCrop clamps to the image and flips cleanly past the opposite edge', () => {
-    expect(dragCrop(r, 'nw', -500, -500, 1000, 1000)).toEqual({ x: 0, y: 0, width: 300, height: 200 })
+    expect(dragCrop(r, 'nw', -500, -500, 1000, 1000)).toEqual({
+      x: 0,
+      y: 0,
+      width: 300,
+      height: 200,
+    })
     expect(dragCrop(r, 'e', -300, 0, 1000, 1000)).toEqual({ x: 0, y: 100, width: 100, height: 100 })
   })
 })
 
 describe('Keyboard shortcuts', () => {
-  const key = (k: string, mods: Partial<{ meta: boolean; control: boolean; alt: boolean }> = {}, type = 'keyDown') =>
-    ({ type, key: k, meta: false, control: false, alt: false, ...mods })
+  const key = (
+    k: string,
+    mods: Partial<{ meta: boolean; control: boolean; alt: boolean }> = {},
+    type = 'keyDown',
+  ) => ({ type, key: k, meta: false, control: false, alt: false, ...mods })
 
   it('isEditorShortcut keeps editor ⌘ keys from the shell menu', () => {
-    for (const k of ['z', 'Z', 'y', 'c', 's', 'o', '0', '=', '+', '-']) expect(isEditorShortcut(key(k, { meta: true }))).toBe(true)
+    for (const k of ['z', 'Z', 'y', 'c', 's', 'o', '0', '=', '+', '-'])
+      expect(isEditorShortcut(key(k, { meta: true }))).toBe(true)
     expect(isEditorShortcut(key('s', { control: true }))).toBe(true)
   })
 
   it('isEditorShortcut leaves app keys, ⌥ combos, plain keys and keyUp to the menu', () => {
-    for (const k of ['w', 'n', 'q', 'v', ',']) expect(isEditorShortcut(key(k, { meta: true }))).toBe(false)
+    for (const k of ['w', 'n', 'q', 'v', ','])
+      expect(isEditorShortcut(key(k, { meta: true }))).toBe(false)
     expect(isEditorShortcut(key('=', { meta: true, alt: true }))).toBe(false)
     expect(isEditorShortcut(key('a'))).toBe(false)
     expect(isEditorShortcut(key('z', { meta: true }, 'keyUp'))).toBe(false)
@@ -285,8 +307,9 @@ describe('Vector Object Model & Re-arrangement', () => {
       expect(hitTestShape(rect, { x: 250, y: 230 }, 5, false)).toBe(true)
     })
 
-    it('detects hits inside image and blur shapes completely', () => {
-      expect(hitTestShape(imageShape, { x: 440, y: 440 }, 5)).toBe(true)
+    it('detects hits inside image and blur shapes without stealing clicks outside their border', () => {
+      expect(hitTestShape(imageShape, { x: 440, y: 440 }, 12)).toBe(true)
+      expect(hitTestShape(imageShape, { x: 390, y: 440 }, 12)).toBe(false)
       expect(hitTestShape(imageShape, { x: 300, y: 300 }, 5)).toBe(false)
     })
   })
@@ -347,6 +370,70 @@ describe('Vector Object Model & Re-arrangement', () => {
         expect(flipped.rect.height).toBeGreaterThan(0)
         expect(flipped.rect).toEqual({ x: 300, y: 260, width: 50, height: 40 })
       }
+    })
+
+    it('scales pen and marker freehand points proportionally from box handles', () => {
+      const pen: Shape = {
+        id: 'p1',
+        tool: 'pen',
+        color: '#e03131',
+        width: 4,
+        points: [
+          { x: 100, y: 100 },
+          { x: 150, y: 120 },
+          { x: 200, y: 150 },
+        ],
+      }
+      const scaled = resizeShapeHandle(pen, 'se', { x: 300, y: 200 })
+      expect(scaled.tool).toBe('pen')
+      if (scaled.tool === 'pen') {
+        expect(scaled.points[0]).toEqual({ x: 100, y: 100 })
+        expect(scaled.points[2]).toEqual({ x: 300, y: 200 })
+        expect(scaled.points[1]).toEqual({ x: 200, y: 140 })
+      }
+    })
+
+    it('resizes text via both vertical and horizontal handles without collapsing', () => {
+      const txt: Shape = {
+        id: 't1',
+        tool: 'text',
+        color: '#e03131',
+        width: 4,
+        at: { x: 100, y: 100 },
+        text: 'Hello',
+        size: 20,
+      }
+      const taller = resizeShapeHandle(txt, 's', { x: 120, y: 152 })
+      if (taller.tool === 'text') {
+        expect(taller.size).toBeGreaterThan(20)
+        expect(taller.at).toEqual({ x: 100, y: 100 })
+      }
+      const wider = resizeShapeHandle(txt, 'e', { x: 224, y: 110 })
+      if (wider.tool === 'text') {
+        expect(wider.size).toBeGreaterThan(20)
+      }
+      const clampedTop = resizeShapeHandle(txt, 'n', { x: 120, y: 500 })
+      if (clampedTop.tool === 'text') {
+        expect(clampedTop.size).toBeGreaterThanOrEqual(10)
+        expect(clampedTop.at.y).toBeLessThan(100 + 20 * 1.3)
+      }
+    })
+
+    it('hitTestShape handles hollow ellipse borders and step/text targets accurately', () => {
+      expect(hitTestShape(ellipse, { x: 340, y: 100 }, 5, true)).toBe(true)
+      expect(hitTestShape(ellipse, { x: 340, y: 120 }, 5, true)).toBe(false)
+      expect(hitTestShape(ellipse, { x: 340, y: 120 }, 5, false)).toBe(true)
+
+      const step: Shape = {
+        id: 's1',
+        tool: 'step',
+        color: '#e03131',
+        width: 4,
+        at: { x: 50, y: 50 },
+        n: 1,
+      }
+      expect(hitTestShape(step, { x: 58, y: 50 }, 5)).toBe(true)
+      expect(hitTestShape(step, { x: 120, y: 120 }, 5)).toBe(false)
     })
   })
 
@@ -453,4 +540,3 @@ describe('Vector Object Model & Re-arrangement', () => {
     })
   })
 })
-

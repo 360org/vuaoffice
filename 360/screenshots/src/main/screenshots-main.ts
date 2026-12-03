@@ -19,13 +19,16 @@ import {
 } from 'electron'
 import { RENDERER_SCHEME } from '@genoffice/electron-utils'
 import {
-  CAPTURE_ACCELERATORS,
   DEFAULT_SCREENSHOT_HOTKEYS,
   isEditorShortcut,
   screencaptureArgs,
   type ScreenshotHotkeysSettings,
 } from '../shared/capture-args'
-import { SCREENSHOTS_CHANNELS as CH, type CaptureOutcome, type CapturePermission } from '../shared/channels'
+import {
+  SCREENSHOTS_CHANNELS as CH,
+  type CaptureOutcome,
+  type CapturePermission,
+} from '../shared/channels'
 import { screenshotsStrings } from '../shared/i18n'
 import type { CaptureMode } from '../shared/types'
 
@@ -92,7 +95,10 @@ export function screenshotsIsDirty(wcId: number): boolean {
 }
 
 /** Save / Don't Save / Cancel for a dirty Screenshots tab; true when it may close. */
-export async function requestScreenshotsClose(wc: WebContents, parent: BrowserWindow): Promise<boolean> {
+export async function requestScreenshotsClose(
+  wc: WebContents,
+  parent: BrowserWindow,
+): Promise<boolean> {
   if (!dirtyViews.has(wc.id)) return true
   const s = screenshotsStrings(runtime?.lang() ?? 'en')
   const { response } = await dialog.showMessageBox(parent, {
@@ -214,9 +220,9 @@ export function getScreenshotsHotkeysSettings(): ScreenshotHotkeysSettings {
 }
 
 /** Register the global capture hotkeys; returns the accelerator strings another app already holds. */
-export function registerScreenshotsHotkeys(
-  customSettings?: Partial<ScreenshotHotkeysSettings>,
-): { taken: string[] } {
+export function registerScreenshotsHotkeys(customSettings?: Partial<ScreenshotHotkeysSettings>): {
+  taken: string[]
+} {
   unregisterScreenshotsHotkeys()
   if (customSettings) {
     currentHotkeysSettings = { ...currentHotkeysSettings, ...customSettings }
@@ -264,10 +270,13 @@ function senderWindow(wc: WebContents): BrowserWindow | undefined {
 }
 
 function asPng(data: unknown): Buffer | null {
-  if (!(data instanceof Uint8Array) || data.byteLength === 0 || data.byteLength > MAX_OPEN_BYTES) return null
+  if (!(data instanceof Uint8Array) || data.byteLength === 0 || data.byteLength > MAX_OPEN_BYTES)
+    return null
   const buf = Buffer.from(data)
   // PNG signature: the renderer only ever sends canvas.toBlob('image/png') output
-  return buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) ? buf : null
+  return buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+    ? buf
+    : null
 }
 
 export function registerScreenshotsIpc(): void {
@@ -315,7 +324,8 @@ export function registerScreenshotsIpc(): void {
       : await dialog.showSaveDialog(opts)
     if (canceled || !filePath) return null
     const ext = extname(filePath).toLowerCase()
-    const out = ext === '.jpg' || ext === '.jpeg' ? nativeImage.createFromBuffer(png).toJPEG(92) : png
+    const out =
+      ext === '.jpg' || ext === '.jpeg' ? nativeImage.createFromBuffer(png).toJPEG(92) : png
     await writeFile(filePath, out)
     return filePath
   })
@@ -342,7 +352,9 @@ export function registerScreenshotsIpc(): void {
   })
   ipcMain.handle(CH.openPermissionSettings, () =>
     process.platform === 'darwin'
-      ? shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture')
+      ? shell.openExternal(
+          'x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture',
+        )
       : undefined,
   )
   ipcMain.handle(CH.relaunchApp, () => {

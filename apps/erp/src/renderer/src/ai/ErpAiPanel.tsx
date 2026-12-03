@@ -43,7 +43,7 @@ export function VuaAiMark({ size = 22 }: { size?: number }): React.ReactElement 
       src={iconUrl}
       width={size}
       height={size}
-      alt="Genspark AI"
+      alt="VuaAI Pro"
       style={{
         width: size,
         height: size,
@@ -264,7 +264,9 @@ const STARTER_PROMPTS = [
 
 const MODEL_BRIDGE: AiModelPickerBridge = {
   getSettings: () =>
-    window.vuaErpApi?.getAiSettings ? window.vuaErpApi.getAiSettings() : Promise.resolve(null as any),
+    window.vuaErpApi?.getAiSettings
+      ? window.vuaErpApi.getAiSettings()
+      : Promise.resolve(null as any),
   setSettings: (s) =>
     window.vuaErpApi?.setAiSettings ? window.vuaErpApi.setAiSettings(s) : Promise.resolve(),
   onSettingsChanged: (h) =>
@@ -286,12 +288,7 @@ export interface ErpAiPanelProps {
   lang?: string
 }
 
-export const ErpAiPanel: React.FC<ErpAiPanelProps> = ({
-  isOpen,
-  onClose,
-  deps,
-  lang = 'vi',
-}) => {
+export const ErpAiPanel: React.FC<ErpAiPanelProps> = ({ isOpen, onClose, deps, lang = 'vi' }) => {
   const [chat, setChat] = useState<ChatEntry[]>([])
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
@@ -643,7 +640,7 @@ export const ErpAiPanel: React.FC<ErpAiPanelProps> = ({
       <header className="ai-panel-header">
         <span className="ai-panel-title">
           <VuaAiMark size={22} />
-          Genspark
+          VuaAI Pro
         </span>
         <div className="ai-panel-header-actions">
           <AiPanelSideButton
@@ -680,7 +677,7 @@ export const ErpAiPanel: React.FC<ErpAiPanelProps> = ({
       <div className="ai-chat" ref={logRef}>
         {chat.length === 0 ? (
           <div className="ai-chat-empty">
-            <div className="ai-chat-empty-title">Trợ lý Genspark AI · Enterprise</div>
+            <div className="ai-chat-empty-title">Trợ lý VuaAI Pro · Enterprise</div>
             <div className="ai-chat-empty-body">
               Hỏi dữ liệu đang mở trên hệ thống hoặc yêu cầu AI điều hướng và đồng bộ hệ thống.
             </div>
@@ -762,9 +759,7 @@ export const ErpAiPanel: React.FC<ErpAiPanelProps> = ({
                     <AiUsageChip usage={msg.usage} lang={lang as Lang} />
                   </div>
                 )}
-                {msg.error && (
-                  <div className="ai-msg-undelivered">⚠️ {msg.error}</div>
-                )}
+                {msg.error && <div className="ai-msg-undelivered">⚠️ {msg.error}</div>}
                 {showToolbar && (
                   <div className="ai-msg-toolbar">
                     <button

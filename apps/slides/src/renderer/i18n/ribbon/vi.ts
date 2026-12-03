@@ -1420,7 +1420,7 @@ export const vi = {
   ribbonPasteFormatHtml: 'Định dạng HTML',
   ribbonPasteFormatText: 'Văn bản Unicode không định dạng',
   ribbonPasteFormatPicture: 'Hình ảnh (PNG)',
-  ribbonPasteFormatObject: 'Đối tượng GenOffice Slides',
+  ribbonPasteFormatObject: 'Đối tượng VuaOffice Slides',
   ribbonAnimPainter: 'Bút vẽ Hoạt hình',
   ribbonAnimTrigger: 'Trình kích hoạt',
   ribbonAnimTriggerOnClickOf: 'Khi bấm vào',

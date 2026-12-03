@@ -18,35 +18,12 @@
   },
   "scan": {
     "_doc": "Phạm vi quét. Phải bao phủ CẢ renderer, main và shared — không chỉ renderer.",
-    "roots": [
-      "apps"
-    ],
-    "includeDirs": [
-      "src/renderer",
-      "src/main",
-      "src/shared",
-      "src/preload"
-    ],
-    "extensions": [
-      ".ts",
-      ".tsx",
-      ".html",
-      ".css"
-    ],
-    "excludeDirs": [
-      "node_modules",
-      "dist",
-      "out",
-      "build",
-      ".build",
-      "release",
-      "target"
-    ],
+    "roots": ["apps"],
+    "includeDirs": ["src/renderer", "src/main", "src/shared", "src/preload"],
+    "extensions": [".ts", ".tsx", ".html", ".css"],
+    "excludeDirs": ["node_modules", "dist", "out", "build", ".build", "release", "target"],
     "_extraFilesDoc": "Tệp nằm ngoài cây includeDirs nhưng vẫn sinh ra chuỗi NGƯỜI DÙNG THẤY. Thiếu mục này, cấu hình đóng gói là ĐIỂM MÙ của cổng kiểm tra: tên tệp cài đặt rpm đã mang thương hiệu upstream (genoffice-<v>.rpm) suốt nhiều bản phát hành mà không cổng nào phát hiện. Menu ứng dụng (Giới thiệu …, hộp thoại About) nằm trong packages/electron-utils — ngoài cây apps/ — nên cũng phải liệt kê ở đây (lỗi \"Giới thiệu GenOffice\" v1.0.62).",
-    "extraFiles": [
-      "apps/shell/electron-builder.cjs",
-      "packages/electron-utils/src/app-menu.ts"
-    ]
+    "extraFiles": ["apps/shell/electron-builder.cjs", "packages/electron-utils/src/app-menu.ts"]
   },
   "replacements": [
     {
@@ -238,8 +215,12 @@
       "reason": "Tên package workspace — 299 tệp import. Đổi = xung đột mọi dòng import mỗi lần merge upstream. Người dùng không thấy."
     },
     {
-      "pattern": "GenOffice (Sans|Serif|Songti|Fullwidth|Box|Hiragino|MS|Heiti|Ethiopic|Mincho|Batang|Myungjo|MingLiU|Fixture|Gothic|Tamil|PUA Blank|Poppins|Grid Strut|Che Latin KR)",
-      "reason": "Khóa định danh font và metrics strut alias dùng so khớp local() và @font-face trong fonts.css, line-metrics.ts, doc-style-css.ts (CJK, Gothic KR, Tamil, PUA Blank, Poppins, Grid Strut, Che Latin KR). Đổi = vỡ font và lệch test metrics. Danh sách cập nhật đồng bộ với upstream v0.8.1039."
+      "pattern": "GenOffice (Sans|Serif|Songti|Fullwidth|Box|Hiragino|MS|Heiti|Ethiopic|Mincho|Batang|Myungjo|MingLiU|Fixture|Gothic|Tamil|PUA Blank|Poppins|Grid Strut|Che Latin KR|SimSun Latin|Balanced Space|DM Sans|Barlow|Bengali|Cordia|Sarabun|YaHei Latin|UI Kana JP|PMincho Kana JP)",
+      "reason": "Khóa định danh font và metrics strut alias dùng so khớp local() và @font-face trong fonts.css, fonts.generated.css, line-metrics.ts, face-chains.ts, font-rules/. Đổi = vỡ font và lệch test metrics."
+    },
+    {
+      "pattern": "GenOffice \\(\\?:|/\\^GenOffice ",
+      "reason": "Biểu thức regex so khớp font alias kỹ thuật trong apps/docs/src/renderer/text-layout/font-rules/ (css-chains.ts, index.ts, web-faces.ts)."
     },
     {
       "pattern": "\\.genoffice",
@@ -312,11 +293,7 @@
     "icons": {
       "from": "360/assets",
       "to": "apps/shell/build",
-      "files": [
-        "icon.png",
-        "icon.icns",
-        "icon.ico"
-      ],
+      "files": ["icon.png", "icon.icns", "icon.ico"],
       "aliases": {
         "icon.icns": "app.icns",
         "icon.ico": "app.ico"
@@ -325,10 +302,7 @@
     "logos": {
       "from": "360/Logo",
       "to": "apps/shell/src/renderer/src/assets",
-      "files": [
-        "vuaoffice-logo.svg",
-        "vuaoffice-icon.svg"
-      ]
+      "files": ["vuaoffice-logo.svg", "vuaoffice-icon.svg"]
     }
   }
 }

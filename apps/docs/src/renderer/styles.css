@@ -18675,22 +18675,22 @@ tr > .page-gap-cut {
   gap: 8px;
   padding: 10px 12px;
   border-radius: 8px;
-  background: rgba(239, 68, 68, 0.08);
-  border: 1px solid rgba(239, 68, 68, 0.25);
-  color: var(--text-primary, #0f172a);
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--text-primary);
   font-size: 13px;
   line-height: 1.45;
 }
 
 .ai-pack-permission-msg {
-  color: var(--text-primary, #0f172a);
+  color: var(--text-primary);
   font-weight: 500;
 }
 
 .ai-open-vuahethong-btn {
   align-self: flex-start;
-  background: #0077cd;
-  color: #ffffff;
+  background: var(--accent);
+  color: var(--color-btn-primary-text);
   border: none;
   border-radius: 6px;
   padding: 6px 14px;
@@ -18701,7 +18701,7 @@ tr > .page-gap-cut {
 }
 
 .ai-open-vuahethong-btn:hover {
-  background: #005fa3;
+  background: var(--accent-dark);
 }
 
 /* ---- withheld spans: text kept in the document, hidden from the model ----

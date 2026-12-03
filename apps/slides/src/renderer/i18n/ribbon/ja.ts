@@ -1438,7 +1438,7 @@ export const ja = {
   ribbonPasteFormatHtml: 'HTML 形式',
   ribbonPasteFormatText: 'テキスト (Unicode)',
   ribbonPasteFormatPicture: '図 (PNG)',
-  ribbonPasteFormatObject: 'GenOffice Slides オブジェクト',
+  ribbonPasteFormatObject: 'VuaOffice Slides オブジェクト',
   ribbonAnimPainter: 'アニメーションのコピー/貼り付け',
   ribbonAnimTrigger: '開始のタイミング',
   ribbonAnimTriggerOnClickOf: 'クリック時',

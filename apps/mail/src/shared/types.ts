@@ -2,6 +2,8 @@ export interface EmailAccount {
   id: string
   email: string
   name: string
+  /** Tên đăng nhập máy chủ (tuỳ chọn; mặc định dùng email). */
+  username?: string
   provider: 'google' | 'microsoft' | 'custom_imap'
   avatarUrl?: string
   isDefault?: boolean
@@ -11,6 +13,38 @@ export interface EmailAccount {
   smtpPort?: number
   /** Giao thức nhận thư. Mặc định 'imap' khi không khai báo (tài khoản cũ). */
   incomingProtocol?: 'imap' | 'pop3'
+}
+
+export interface UpdateAccountInput {
+  email?: string
+  name?: string
+  username?: string
+  provider?: 'google' | 'microsoft' | 'custom_imap'
+  imapHost?: string
+  imapPort?: number
+  smtpHost?: string
+  smtpPort?: number
+  incomingProtocol?: 'imap' | 'pop3'
+  password?: string
+}
+
+export interface TestAccountConnectionInput {
+  accountId?: string
+  email: string
+  username?: string
+  provider?: 'google' | 'microsoft' | 'custom_imap'
+  incomingProtocol: 'imap' | 'pop3'
+  imapHost: string
+  imapPort: number
+  smtpHost?: string
+  smtpPort?: number
+  password?: string
+}
+
+export interface TestAccountConnectionResult {
+  ok: boolean
+  incoming: { ok: boolean; message: string }
+  outgoing?: { ok: boolean; message: string }
 }
 
 export type FolderKind = 'inbox' | 'sent' | 'drafts' | 'archive' | 'trash' | 'junk' | 'custom'
@@ -141,6 +175,7 @@ export interface VuaMailApi {
   addAccount: (account: {
     email: string
     name: string
+    username?: string
     provider: 'google' | 'microsoft' | 'custom_imap'
     imapHost?: string
     imapPort?: number
@@ -149,6 +184,8 @@ export interface VuaMailApi {
     incomingProtocol?: 'imap' | 'pop3'
     password?: string
   }) => Promise<EmailAccount>
+  updateAccount: (accountId: string, patch: UpdateAccountInput) => Promise<EmailAccount | null>
+  testAccountConnection: (input: TestAccountConnectionInput) => Promise<TestAccountConnectionResult>
   removeAccount: (accountId: string) => Promise<boolean>
   setPrimaryAccount: (accountId: string) => Promise<boolean>
   getFolders: (accountId: string) => Promise<MailFolder[]>
@@ -168,13 +205,21 @@ export interface VuaMailApi {
     subject: string
     bodyHtml: string
     attachments?: EmailAttachment[]
-  }) => Promise<{ success: boolean; emailId?: string }>
+  }) => Promise<{ success: boolean; emailId?: string; smtpSent?: boolean; error?: string }>
   openAttachment: (attachment: EmailAttachment) => Promise<boolean>
   syncNow: () => Promise<SyncStatus>
   getSyncStatus: () => Promise<SyncStatus>
   startOAuthFlow: (
-    provider: 'google' | 'microsoft' | 'microsoft_personal' | '360' | 'icloud' | 'yahoo' | 'exchange' | 'auto',
-    emailHint?: string
+    provider:
+      | 'google'
+      | 'microsoft'
+      | 'microsoft_personal'
+      | '360'
+      | 'icloud'
+      | 'yahoo'
+      | 'exchange'
+      | 'auto',
+    emailHint?: string,
   ) => Promise<{
     success: boolean
     account?: EmailAccount

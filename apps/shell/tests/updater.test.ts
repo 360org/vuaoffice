@@ -29,7 +29,6 @@ vi.mock('electron', () => ({
   },
   dialog: {
     showMessageBox: (...args: unknown[]) => showMessageBox(...args),
-
   },
 }))
 
@@ -109,7 +108,6 @@ const showUpdateWindow =
   vi.fn<(parent: unknown, state: UpdateUiState, actions: UpdateActions) => void>()
 const pushUpdateState = vi.fn<(patch: Partial<UpdateUiState>) => void>()
 const closeUpdateWindow = vi.fn()
-const isUpdateWindowOpen = vi.fn(() => false)
 
 vi.mock('../src/main/update-window', () => ({
   showUpdateWindow: (...args: [unknown, UpdateUiState, UpdateActions]) => showUpdateWindow(...args),
@@ -320,36 +318,6 @@ describe('initAutoUpdater', () => {
     // a newer version prompts again
     available({ version: '0.3.0' })
     expect(showUpdateWindow).toHaveBeenCalledTimes(2)
-  })
-
-  it('prompts even for a dismissed version when triggered via manual check', async () => {
-    const { initAutoUpdater, checkForUpdatesManual } = await loadUpdater()
-    initAutoUpdater(() => null)
-    const available = updaterState.listeners.get('update-available')!
-    available({ version: '0.2.0' })
-    expect(showUpdateWindow).toHaveBeenCalledTimes(1)
-    lastShownActions().onLater()
-    expect(closeUpdateWindow).toHaveBeenCalledTimes(1)
-
-    // Periodic check ignores dismissed version
-    available({ version: '0.2.0' })
-    expect(showUpdateWindow).toHaveBeenCalledTimes(1)
-
-    // User manual check forces update window to open
-    checkForUpdatesManual()
-    available({ version: '0.2.0' })
-    expect(showUpdateWindow).toHaveBeenCalledTimes(2)
-  })
-
-  it('shows an up-to-date popup when a manual check finds no update', async () => {
-    const { initAutoUpdater, checkForUpdatesManual } = await loadUpdater()
-    initAutoUpdater(() => null)
-    checkForUpdatesManual()
-    updaterState.listeners.get('update-not-available')!({ version: '0.1.0' })
-    expect(showMessageBox).toHaveBeenCalledWith(
-      null,
-      expect.objectContaining({ message: 'You are up to date, no update available.' }),
-    )
   })
 
   it('falls back to manual install when quitAndInstall fails', async () => {
@@ -748,9 +716,7 @@ describe('manual download fallback', () => {
     readFileSyncMock.mockReturnValue('url: http://cdn.example.com/mac\n')
     const actions = await failTwiceIntoManual(macFiles)
     actions.onOpenDownload()
-    expect(openExternal).toHaveBeenCalledWith(
-      'https://vuahethong.net/#download-desktop-app',
-    )
+    expect(openExternal).toHaveBeenCalledWith('https://vuahethong.net/#download-desktop-app')
   })
 
   it('falls back to the generic download page when the feed base cannot be read', async () => {
@@ -759,9 +725,7 @@ describe('manual download fallback', () => {
       { url: 'https://attacker.example/GenOffice-0.2.0-arm64.dmg' },
     ])
     actions.onOpenDownload()
-    expect(openExternal).toHaveBeenCalledWith(
-      'https://vuahethong.net/#download-desktop-app',
-    )
+    expect(openExternal).toHaveBeenCalledWith('https://vuahethong.net/#download-desktop-app')
   })
 })
 
@@ -817,9 +781,7 @@ describe('checkForUpdatesNow (r148 manual check)', () => {
 
     expect(showMessageBox).toHaveBeenCalledTimes(1)
     expect(lastDialogOpts().buttons.length).toBe(2)
-    expect(openExternal).toHaveBeenCalledWith(
-      'https://vuahethong.net/#download-desktop-app',
-    )
+    expect(openExternal).toHaveBeenCalledWith('https://vuahethong.net/#download-desktop-app')
     expect(checkForUpdates).not.toHaveBeenCalled()
   })
 

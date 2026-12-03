@@ -74,13 +74,6 @@ const macTargetArchs = cliHasX64
       : ['arm64']
 
 const canSignMac = Boolean(process.env.CSC_LINK || process.env.CSC_NAME)
-const canNotarizeMac = Boolean(
-  process.env.APPLE_KEYCHAIN_PROFILE ||
-    (process.env.APPLE_ID &&
-      process.env.APPLE_APP_SPECIFIC_PASSWORD &&
-      process.env.APPLE_TEAM_ID &&
-      canSignMac),
-)
 
 // GENOFFICE_WIN_ARM64=1 — package the Windows ARM64 installer instead of x64.
 // CI runs it as a second electron-builder pass (own BUILD_DIR) after the
@@ -95,7 +88,6 @@ const winArm64 = process.env.GENOFFICE_WIN_ARM64 === '1'
 if (winArm64 && !process.env.ELECTRON_BUILDER_7Z_FILTER) {
   process.env.ELECTRON_BUILDER_7Z_FILTER = 'BCJ'
 }
-const winArch = winArm64 ? 'arm64' : 'x64'
 const winSidecarTarget = winArm64 ? 'aarch64-pc-windows-msvc' : 'x86_64-pc-windows-gnu'
 // Where the release pipeline puts the sidecar: an explicit cross-compilation
 // triple (CI builds it that way). A Windows contributor's plain
@@ -601,11 +593,11 @@ const FILE_ASSOCIATIONS = [
 ]
 
 const config = {
-  appId: 'com.genspark.genoffice',
-  productName: 'GenOffice',
+  appId: 'com.vuahethong.vuaoffice',
+  productName: 'VuaOffice',
   protocols: [
     {
-      name: 'GenOffice Deep Link',
+      name: 'VuaOffice Deep Link',
       schemes: ['vuaoffice'],
       role: 'Viewer',
     },
@@ -748,7 +740,7 @@ const config = {
   fileAssociations: FILE_ASSOCIATIONS,
   npmRebuild: false,
   mac: {
-    artifactName: 'GenOffice-${version}-macOS-${arch}.${ext}',
+    artifactName: 'VuaOffice-${version}-macOS-${arch}.${ext}',
     // Two separate arch packages (NOT universal): arm64 keeps the exact
     // artifact names and update-feed entries it always had, x64 (opt-in via
     // GENOFFICE_MAC_X64=1, see includeMacX64 above) adds Intel support with
@@ -769,7 +761,7 @@ const config = {
     // audio-input entitlement, and macOS asks for it with this text
     extendInfo: {
       NSMicrophoneUsageDescription:
-        'GenOffice records your narration when you record a slide show.',
+        'VuaOffice records your narration when you record a slide show.',
     },
     // Notarization is safely handled by afterAllArtifactBuild (build/notarize-dmg.js)
     // with try/catch fallback so network timeouts do not break packaging.
@@ -782,7 +774,7 @@ const config = {
     ],
   },
   win: {
-    artifactName: 'GenOffice-${version}-Windows-${arch}-Setup.${ext}',
+    artifactName: 'VuaOffice-${version}-Windows-${arch}-Setup.${ext}',
     // No `arch` here on purpose: computeArchToTargetNamesMap() ignores the CLI
     // arch flag whenever a target declares its own `arch`, so `--win --x64`
     // would still queue an ia32 pass too. Each release job passes --x64 / --ia32.

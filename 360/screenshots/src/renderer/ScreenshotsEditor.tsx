@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import {
-  CAPTURE_ACCELERATORS,
   DEFAULT_SCREENSHOT_HOTKEYS,
   keyEventToAccelerator,
   type ScreenshotHotkeysSettings,
@@ -35,7 +34,16 @@ import {
   type Tool,
 } from '../shared/types'
 import { ICONS } from './icons'
-import { canvasToPng, compose, drawShape, ensureImagesLoaded, loadImage, pngUrl } from './render'
+import {
+  cacheImage,
+  canvasToPng,
+  compose,
+  drawShape,
+  ensureImagesLoaded,
+  getCachedImage,
+  loadImage,
+  pngUrl,
+} from './render'
 import { ScreenshotsAiPanel, GensparkMark } from './ai/ScreenshotsAiPanel'
 import type { ScreenshotsAiDeps, ScreenshotsSnapshot } from './ai/screenshots-skill'
 import './screenshots.css'
@@ -63,7 +71,11 @@ const CROP_CURSORS: Record<CropHandle, string> = {
   move: 'move',
 }
 
-const TOOLS: Array<{ id: EditorTool; key: string; label: keyof ReturnType<typeof screenshotsStrings> }> = [
+const TOOLS: Array<{
+  id: EditorTool
+  key: string
+  label: keyof ReturnType<typeof screenshotsStrings>
+}> = [
   { id: 'select', key: 'v', label: 'toolSelect' },
   { id: 'arrow', key: 'a', label: 'toolArrow' },
   { id: 'rect', key: 'r', label: 'toolRect' },
@@ -81,9 +93,8 @@ const TOOLS: Array<{ id: EditorTool; key: string; label: keyof ReturnType<typeof
 const IS_MAC = navigator.platform.toLowerCase().includes('mac')
 
 /** Tooltip spelling of a ⌘/Ctrl shortcut on this platform. */
-const kbd = (key: string, shift = false) => (IS_MAC ? `${shift ? '⇧' : ''}⌘${key}` : `Ctrl+${shift ? 'Shift+' : ''}${key}`)
-const hotkeyLabel = (accel: string) =>
-  IS_MAC ? accel.replace('CommandOrControl+Alt+Shift+', '⌥⇧⌘') : accel.replace('CommandOrControl', 'Ctrl')
+const kbd = (key: string, shift = false) =>
+  IS_MAC ? `${shift ? '⇧' : ''}⌘${key}` : `Ctrl+${shift ? 'Shift+' : ''}${key}`
 const MAX_IMAGE_BYTES = 100 * 1024 * 1024
 
 function shortcutLabel(accel: string): string {
@@ -97,7 +108,7 @@ function shortcutLabel(accel: string): string {
 }
 
 let shapeUid = 0
-const genId = () => 's_' + Date.now().toString(36) + '_' + (++shapeUid)
+const genId = () => 's_' + Date.now().toString(36) + '_' + ++shapeUid
 
 export function isEditableTarget(target: EventTarget | null): boolean {
   let curr = target as (Partial<HTMLElement> & { parentNode?: unknown }) | null
@@ -120,7 +131,9 @@ export function isEditableTarget(target: EventTarget | null): boolean {
 
 export function ScreenshotsEditor({ api, lang }: { api: ScreenshotsApi; lang: string }) {
   const s = useMemo(() => screenshotsStrings(lang), [lang])
-  const [history, setHistory] = useState<History<Doc>>(() => createHistory({ src: null, shapes: [] }))
+  const [history, setHistory] = useState<History<Doc>>(() =>
+    createHistory({ src: null, shapes: [] }),
+  )
   const doc = history.present
   const [base, setBase] = useState<HTMLImageElement | null>(null)
   const [tool, setTool] = useState<EditorTool>('arrow')
@@ -130,7 +143,12 @@ export function ScreenshotsEditor({ api, lang }: { api: ScreenshotsApi; lang: st
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [liveEdit, setLiveEdit] = useState<{ id: string; shape: Shape } | null>(null)
   const liveEditRef = useRef<{ id: string; shape: Shape } | null>(null)
-  const shapeDrag = useRef<{ shapeId: string; handle: ShapeHandleId; from: Point; startShape: Shape } | null>(null)
+  const shapeDrag = useRef<{
+    shapeId: string
+    handle: ShapeHandleId
+    from: Point
+    startShape: Shape
+  } | null>(null)
   const [hoverCursor, setHoverCursor] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const editingTextId = useRef<string | null>(null)
@@ -151,6 +169,8 @@ export function ScreenshotsEditor({ api, lang }: { api: ScreenshotsApi; lang: st
   const [textValue, setTextValue] = useState('')
   /** null = fit the window; otherwise CSS pixels per image pixel */
   const [zoom, setZoom] = useState<number | null>(null)
+  const [canvasClientWidth, setCanvasClientWidth] = useState<number>(0)
+  const [imageLoadTick, setImageLoadTick] = useState<number>(0)
   const [toast, setToast] = useState<string | null>(null)
   const [permissionDenied, setPermissionDenied] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -196,7 +216,24 @@ export function ScreenshotsEditor({ api, lang }: { api: ScreenshotsApi; lang: st
     }
   }, [doc.src, flash, s.imageUnreadable])
 
-  // ── repaint whenever the doc, the image, live shape edit or draft changes ──
+  // ── keep rendered canvas width synced for accurate selection handles & hit tolerances ──
+  useEffect(() => {
+    const el = canvasRef.current
+    if (!el || !base) {
+      setCanvasClientWidth(0)
+      return
+    }
+    const sync = () => {
+      const w = el.getBoundingClientRect().width
+      if (w > 0) setCanvasClientWidth(w)
+    }
+    sync()
+    const ro = new ResizeObserver(sync)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [base, zoom, aiOpen])
+
+  // ── repaint whenever the doc, the image, live shape edit, async overlay or draft changes ──
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas || !base) return
@@ -207,18 +244,34 @@ export function ScreenshotsEditor({ api, lang }: { api: ScreenshotsApi; lang: st
     const shapesToDraw = liveEdit
       ? doc.shapes.map((shape) => (shape.id === liveEdit.id ? liveEdit.shape : shape))
       : doc.shapes
+    let hasUnloadedImage = false
     for (const shape of shapesToDraw) {
       if (editingTextId.current && shape.id === editingTextId.current) continue
+      if (shape.tool === 'image' && !getCachedImage(shape.src).complete) hasUnloadedImage = true
       drawShape(ctx, shape)
     }
     if (draft) drawShape(ctx, draft)
-  }, [base, doc.shapes, draft, liveEdit])
+    if (hasUnloadedImage) {
+      let alive = true
+      void ensureImagesLoaded(shapesToDraw).then(() => {
+        if (alive) setImageLoadTick((n) => n + 1)
+      })
+      return () => {
+        alive = false
+      }
+    }
+  }, [base, doc.shapes, draft, liveEdit, imageLoadTick])
 
   // ── dirty flag mirrors to main, which guards tab close and quit ──
   const dirty = doc.shapes.length > 0 && history.present !== savedDoc.current
   useEffect(() => api.setDirty(dirty), [api, dirty])
 
   const apply = useCallback((next: Doc) => setHistory((h) => commit(h, next)), [])
+
+  const selectTool = useCallback((next: Tool | 'crop') => {
+    setTool(next)
+    if (next !== 'select') setSelectedId(null)
+  }, [])
 
   const loadPng = useCallback(
     (png: Uint8Array, needsCrop = false) => {
@@ -259,6 +312,7 @@ export function ScreenshotsEditor({ api, lang }: { api: ScreenshotsApi; lang: st
         flash(s.imageUnreadable)
         return
       }
+      cacheImage(url, img)
       const maxW = Math.round(base.naturalWidth * 0.6)
       const maxH = Math.round(base.naturalHeight * 0.6)
       const scale = Math.min(1, maxW / img.naturalWidth, maxH / img.naturalHeight)
@@ -351,7 +405,8 @@ export function ScreenshotsEditor({ api, lang }: { api: ScreenshotsApi; lang: st
     }
   }
 
-  const nextStep = () => doc.shapes.filter((x) => x.tool === 'step').length + 1
+  const nextStep = () =>
+    doc.shapes.reduce((max, x) => (x.tool === 'step' ? Math.max(max, x.n) : max), 0) + 1
 
   // ── Selection management & re-arrangement ──
   const activeShape = useMemo(() => {
@@ -360,7 +415,10 @@ export function ScreenshotsEditor({ api, lang }: { api: ScreenshotsApi; lang: st
     return doc.shapes.find((shape) => shape.id === selectedId) ?? null
   }, [selectedId, liveEdit, doc.shapes])
 
-  const activeBbox = useMemo(() => (activeShape ? shapeBoundingBox(activeShape) : null), [activeShape])
+  const activeBbox = useMemo(
+    () => (activeShape ? shapeBoundingBox(activeShape) : null),
+    [activeShape],
+  )
   const activeHandles = useMemo(() => (activeShape ? shapeHandles(activeShape) : []), [activeShape])
 
   const deleteSelected = useCallback(() => {
@@ -393,10 +451,34 @@ export function ScreenshotsEditor({ api, lang }: { api: ScreenshotsApi; lang: st
     }
   }, [apply, doc, selectedId])
 
+  const bringToFront = useCallback(() => {
+    if (!selectedId) return
+    const idx = doc.shapes.findIndex((shape) => shape.id === selectedId)
+    if (idx >= 0 && idx < doc.shapes.length - 1) {
+      const next = [...doc.shapes]
+      const [item] = next.splice(idx, 1)
+      next.push(item)
+      apply({ ...doc, shapes: next })
+    }
+  }, [apply, doc, selectedId])
+
+  const sendToBack = useCallback(() => {
+    if (!selectedId) return
+    const idx = doc.shapes.findIndex((shape) => shape.id === selectedId)
+    if (idx > 0) {
+      const next = [...doc.shapes]
+      const [item] = next.splice(idx, 1)
+      next.unshift(item)
+      apply({ ...doc, shapes: next })
+    }
+  }, [apply, doc, selectedId])
+
   const nudgeSelected = useCallback(
     (dx: number, dy: number) => {
       if (!selectedId) return
-      const updated = doc.shapes.map((shape) => (shape.id === selectedId ? moveShape(shape, dx, dy) : shape))
+      const updated = doc.shapes.map((shape) =>
+        shape.id === selectedId ? moveShape(shape, dx, dy) : shape,
+      )
       apply({ ...doc, shapes: updated })
     },
     [apply, doc, selectedId],
@@ -415,7 +497,9 @@ export function ScreenshotsEditor({ api, lang }: { api: ScreenshotsApi; lang: st
   const onStrokeChange = (w: number) => {
     setStroke(w)
     if (selectedId) {
-      const updated = doc.shapes.map((shape) => (shape.id === selectedId ? { ...shape, width: w } : shape))
+      const updated = doc.shapes.map((shape) =>
+        shape.id === selectedId ? { ...shape, width: w } : shape,
+      )
       apply({ ...doc, shapes: updated })
     }
   }
@@ -430,28 +514,34 @@ export function ScreenshotsEditor({ api, lang }: { api: ScreenshotsApi; lang: st
   // ── pointer interactions ──
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (!base || e.button !== 0) return
-    const p = toImage(e)
-    if (tool === 'text') {
+    if (textAt) {
       commitText()
-      setTextAt(p)
-      setTextValue('')
       return
     }
+    const p = toImage(e)
     if (tool === 'crop') {
       e.currentTarget.setPointerCapture(e.pointerId)
       dragFrom.current = p
       const grabbed = (e.target as HTMLElement).dataset.handle as CropHandle | undefined
-      const hit = grabbed ?? (cropRect ? cropHitTest(cropRect, p, CROP_GRAB_PX / canvasScale) : null)
-      const isFull = !!cropRect && !!base && cropRect.width >= base.naturalWidth && cropRect.height >= base.naturalHeight
-      cropDrag.current = hit && cropRect && !(hit === 'move' && isFull)
-        ? { handle: hit, start: cropRect, from: p }
-        : { handle: 'se', start: { x: p.x, y: p.y, width: 0, height: 0 }, from: p }
+      const hit =
+        grabbed ?? (cropRect ? cropHitTest(cropRect, p, CROP_GRAB_PX / canvasScale) : null)
+      const isFull =
+        !!cropRect &&
+        !!base &&
+        cropRect.width >= base.naturalWidth &&
+        cropRect.height >= base.naturalHeight
+      cropDrag.current =
+        hit && cropRect && !(hit === 'move' && isFull)
+          ? { handle: hit, start: cropRect, from: p }
+          : { handle: 'se', start: { x: p.x, y: p.y, width: 0, height: 0 }, from: p }
       return
     }
 
-    // 1. Check if grabbed a handle on the currently selected shape
+    const canSelectExisting = tool !== 'pen' && tool !== 'marker'
     const currentSel = selectedId ? doc.shapes.find((shape) => shape.id === selectedId) : null
-    if (currentSel) {
+
+    // 1. Check if grabbed a handle on the currently selected shape
+    if (canSelectExisting && currentSel) {
       const grabbedHandle = (e.target as HTMLElement).dataset.handle as ShapeHandleId | undefined
       const handleHit = grabbedHandle ?? hitTestShapeHandle(currentSel, p, 12 / canvasScale)
       if (handleHit) {
@@ -467,25 +557,17 @@ export function ScreenshotsEditor({ api, lang }: { api: ScreenshotsApi; lang: st
       }
     }
 
-    // 2. Clicking any existing shape selects and moves it immediately
-    // Works across all interactive tools (except freehand pen/marker where clicking draws strokes)
-    if (tool !== 'pen' && tool !== 'marker' && tool !== 'step') {
-      // First check if clicking on currentSel body
-      if (currentSel && currentSel.tool !== 'image' && hitTestShape(currentSel, p, 12 / canvasScale, true)) {
-        e.currentTarget.setPointerCapture(e.pointerId)
-        shapeDrag.current = {
-          shapeId: currentSel.id!,
-          handle: 'body',
-          from: p,
-          startShape: { ...currentSel },
-        }
-        return
-      }
-
-      // Then check if clicking on any other shape (top-to-bottom in z-order)
-      let hitShape = [...doc.shapes].reverse().find((shape) => hitTestShape(shape, p, 12 / canvasScale, true))
-      if (!hitShape) {
-        hitShape = [...doc.shapes].reverse().find((shape) => hitTestShape(shape, p, 12 / canvasScale, false))
+    // 2. Clicking any existing shape selects and moves it immediately (Yandex.Disk parity).
+    // Check topmost shape first so a selected shape behind another never hijacks clicks meant for
+    // the object on top; hollow frames only hit on their border while drawing tools are active.
+    if (canSelectExisting) {
+      let hitShape = [...doc.shapes]
+        .reverse()
+        .find((shape) => hitTestShape(shape, p, 12 / canvasScale, true))
+      if (!hitShape && tool === 'select') {
+        hitShape = [...doc.shapes]
+          .reverse()
+          .find((shape) => hitTestShape(shape, p, 12 / canvasScale, false))
       }
       if (hitShape) {
         e.currentTarget.setPointerCapture(e.pointerId)
@@ -498,6 +580,13 @@ export function ScreenshotsEditor({ api, lang }: { api: ScreenshotsApi; lang: st
         }
         return
       }
+    }
+
+    if (tool === 'text') {
+      setSelectedId(null)
+      setTextAt(p)
+      setTextValue('')
+      return
     }
 
     if (tool === 'step') {
@@ -515,6 +604,7 @@ export function ScreenshotsEditor({ api, lang }: { api: ScreenshotsApi; lang: st
     }
 
     setSelectedId(null)
+    if (tool === 'select') return
     e.currentTarget.setPointerCapture(e.pointerId)
     dragFrom.current = p
     if (tool === 'pen' || tool === 'marker') {
@@ -527,10 +617,20 @@ export function ScreenshotsEditor({ api, lang }: { api: ScreenshotsApi; lang: st
     if (tool === 'crop' && base) {
       const d = cropDrag.current
       if (d) {
-        setCropRect(dragCrop(d.start, d.handle, p.x - d.from.x, p.y - d.from.y, base.naturalWidth, base.naturalHeight))
+        setCropRect(
+          dragCrop(
+            d.start,
+            d.handle,
+            p.x - d.from.x,
+            p.y - d.from.y,
+            base.naturalWidth,
+            base.naturalHeight,
+          ),
+        )
       } else {
         const hit = cropRect ? cropHitTest(cropRect, p, CROP_GRAB_PX / canvasScale) : null
-        const isFull = !!cropRect && cropRect.width >= base.naturalWidth && cropRect.height >= base.naturalHeight
+        const isFull =
+          !!cropRect && cropRect.width >= base.naturalWidth && cropRect.height >= base.naturalHeight
         setCropCursor(hit && !(hit === 'move' && isFull) ? CROP_CURSORS[hit] : 'crosshair')
       }
       return
@@ -563,7 +663,13 @@ export function ScreenshotsEditor({ api, lang }: { api: ScreenshotsApi; lang: st
           case 'rect':
           case 'ellipse':
           case 'blur':
-            return { id: d?.id ?? genId(), tool, color, width: stroke, rect: normalizeRect(from, p) }
+            return {
+              id: d?.id ?? genId(),
+              tool,
+              color,
+              width: stroke,
+              rect: normalizeRect(from, p),
+            }
           case 'pen':
           case 'marker':
             return d && 'points' in d ? { ...d, points: [...d.points, p] } : d
@@ -575,7 +681,7 @@ export function ScreenshotsEditor({ api, lang }: { api: ScreenshotsApi; lang: st
     }
 
     // Hover cursor calculation when idle
-    if (base && !dragFrom.current && !shapeDrag.current) {
+    if (base && !dragFrom.current && !shapeDrag.current && tool !== 'pen' && tool !== 'marker') {
       const currentSel = selectedId ? doc.shapes.find((shape) => shape.id === selectedId) : null
       if (currentSel) {
         const h = hitTestShapeHandle(currentSel, p, 12 / canvasScale)
@@ -585,20 +691,20 @@ export function ScreenshotsEditor({ api, lang }: { api: ScreenshotsApi; lang: st
           setHoverCursor(found ? found.cursor : 'pointer')
           return
         }
-        if (currentSel.tool !== 'image' && hitTestShape(currentSel, p, 12 / canvasScale, true)) {
-          setHoverCursor('move')
-          return
-        }
       }
-      if (tool !== 'crop' && tool !== 'pen' && tool !== 'marker') {
-        const hit = [...doc.shapes].reverse().find((shape) => hitTestShape(shape, p, 12 / canvasScale, false))
-        if (hit) {
-          setHoverCursor('move')
-          return
-        }
+      const hit =
+        [...doc.shapes].reverse().find((shape) => hitTestShape(shape, p, 12 / canvasScale, true)) ??
+        (tool === 'select'
+          ? [...doc.shapes]
+              .reverse()
+              .find((shape) => hitTestShape(shape, p, 12 / canvasScale, false))
+          : undefined)
+      if (hit) {
+        setHoverCursor('move')
+        return
       }
-      setHoverCursor(null)
     }
+    if (!dragFrom.current && !shapeDrag.current) setHoverCursor(null)
   }
 
   const onPointerUp = () => {
@@ -673,7 +779,9 @@ export function ScreenshotsEditor({ api, lang }: { api: ScreenshotsApi; lang: st
   const onDoubleClick = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (!base) return
     const p = toImage(e)
-    const hit = [...doc.shapes].reverse().find((shape) => shape.tool === 'text' && hitTestShape(shape, p, 8 / canvasScale))
+    const hit = [...doc.shapes]
+      .reverse()
+      .find((shape) => shape.tool === 'text' && hitTestShape(shape, p, 8 / canvasScale))
     if (hit && hit.tool === 'text') {
       commitText()
       editingTextId.current = hit.id!
@@ -698,10 +806,12 @@ export function ScreenshotsEditor({ api, lang }: { api: ScreenshotsApi; lang: st
     setTool('arrow')
   }
 
-  const fullFrame = (): Rect | null => (base ? { x: 0, y: 0, width: base.naturalWidth, height: base.naturalHeight } : null)
+  const fullFrame = (): Rect | null =>
+    base ? { x: 0, y: 0, width: base.naturalWidth, height: base.naturalHeight } : null
 
   useEffect(() => {
-    if (tool === 'crop' && base && !cropRect) setCropRect({ x: 0, y: 0, width: base.naturalWidth, height: base.naturalHeight })
+    if (tool === 'crop' && base && !cropRect)
+      setCropRect({ x: 0, y: 0, width: base.naturalWidth, height: base.naturalHeight })
   }, [tool, base, cropRect])
 
   const cancelCrop = () => {
@@ -746,14 +856,16 @@ export function ScreenshotsEditor({ api, lang }: { api: ScreenshotsApi; lang: st
           deleteSelected()
           return
         }
-        if (k === ']' || (mod && k === ']')) {
+        if (k === ']') {
           e.preventDefault()
-          bringForward()
+          if (mod) bringToFront()
+          else bringForward()
           return
         }
-        if (k === '[' || (mod && k === '[')) {
+        if (k === '[') {
           e.preventDefault()
-          sendBackward()
+          if (mod) sendToBack()
+          else sendBackward()
           return
         }
         if (e.key.startsWith('Arrow')) {
@@ -806,7 +918,7 @@ export function ScreenshotsEditor({ api, lang }: { api: ScreenshotsApi; lang: st
           const hit = TOOLS.find((t) => t.key === k)
           if (hit) {
             if (hit.id === 'image') pickImageFile()
-            else setTool(hit.id)
+            else selectTool(hit.id)
           }
           const digit = Number(k)
           if (digit >= 1 && digit <= PALETTE.length) onColorChange(PALETTE[digit - 1])
@@ -890,7 +1002,7 @@ export function ScreenshotsEditor({ api, lang }: { api: ScreenshotsApi; lang: st
   }, [base])
 
   const canvasScale =
-    zoom ?? (base && canvasRef.current ? canvasRef.current.getBoundingClientRect().width / base.naturalWidth : 1)
+    zoom ?? (base && canvasClientWidth > 0 ? canvasClientWidth / base.naturalWidth : 1)
 
   let activeCursor = 'crosshair'
   if (tool === 'crop') activeCursor = cropCursor
@@ -902,10 +1014,34 @@ export function ScreenshotsEditor({ api, lang }: { api: ScreenshotsApi; lang: st
     <div className="ss-root">
       <div className="ss-toolbar" role="toolbar">
         <div className="ss-group">
-          <Btn icon="area" label={s.captureArea} shortcut={shortcutLabel(hotkeys.area)} onClick={() => void capture('area')} disabled={busy} primary />
-          <Btn icon="window" label={s.captureWindow} shortcut={shortcutLabel(hotkeys.window)} onClick={() => void capture('window')} disabled={busy} />
-          <Btn icon="fullscreen" label={s.captureFullscreen} shortcut={shortcutLabel(hotkeys.fullscreen)} onClick={() => void capture('fullscreen')} disabled={busy} />
-          <Btn icon="open" label={s.openImage} shortcut={kbd('O')} onClick={() => void openImage()} />
+          <Btn
+            icon="area"
+            label={s.captureArea}
+            shortcut={shortcutLabel(hotkeys.area)}
+            onClick={() => void capture('area')}
+            disabled={busy}
+            primary
+          />
+          <Btn
+            icon="window"
+            label={s.captureWindow}
+            shortcut={shortcutLabel(hotkeys.window)}
+            onClick={() => void capture('window')}
+            disabled={busy}
+          />
+          <Btn
+            icon="fullscreen"
+            label={s.captureFullscreen}
+            shortcut={shortcutLabel(hotkeys.fullscreen)}
+            onClick={() => void capture('fullscreen')}
+            disabled={busy}
+          />
+          <Btn
+            icon="open"
+            label={s.openImage}
+            shortcut={kbd('O')}
+            onClick={() => void openImage()}
+          />
         </div>
         <div className="ss-group" aria-label="tools">
           {TOOLS.map((t) => (
@@ -919,7 +1055,7 @@ export function ScreenshotsEditor({ api, lang }: { api: ScreenshotsApi; lang: st
               onClick={() => {
                 commitText()
                 if (t.id === 'image') pickImageFile()
-                else setTool(t.id)
+                else selectTool(t.id)
               }}
             >
               {ICONS[t.id]}
@@ -953,39 +1089,54 @@ export function ScreenshotsEditor({ api, lang }: { api: ScreenshotsApi; lang: st
           ))}
         </div>
 
-        {selectedId && (
-          <div className="ss-group" aria-label="arrange">
-            <span className="ss-sep" />
-            <button
-              className="ss-icon-btn"
-              title={`${s.bringForward} (])`}
-              aria-label={s.bringForward}
-              onClick={bringForward}
-            >
-              {ICONS.bringForward}
-            </button>
-            <button
-              className="ss-icon-btn"
-              title={`${s.sendBackward} ([)`}
-              aria-label={s.sendBackward}
-              onClick={sendBackward}
-            >
-              {ICONS.sendBackward}
-            </button>
-            <button
-              className="ss-icon-btn"
-              title={`${s.deleteShape} (⌫)`}
-              aria-label={s.deleteShape}
-              onClick={deleteSelected}
-            >
-              {ICONS.delete}
-            </button>
-          </div>
-        )}
+        <div className="ss-group" aria-label="arrange">
+          <span className="ss-sep" />
+          <button
+            className="ss-icon-btn"
+            title={`${s.bringForward} (])`}
+            aria-label={s.bringForward}
+            disabled={!selectedId}
+            onClick={bringForward}
+          >
+            {ICONS.bringForward}
+          </button>
+          <button
+            className="ss-icon-btn"
+            title={`${s.sendBackward} ([)`}
+            aria-label={s.sendBackward}
+            disabled={!selectedId}
+            onClick={sendBackward}
+          >
+            {ICONS.sendBackward}
+          </button>
+          <button
+            className="ss-icon-btn"
+            title={`${s.deleteShape} (⌫)`}
+            aria-label={s.deleteShape}
+            disabled={!selectedId}
+            onClick={deleteSelected}
+          >
+            {ICONS.delete}
+          </button>
+        </div>
 
         <div className="ss-group ss-end">
-          <Btn icon="undo" label={s.undo} shortcut={kbd('Z')} onClick={() => setHistory(undo)} disabled={history.past.length === 0} iconOnly />
-          <Btn icon="redo" label={s.redo} shortcut={kbd('Z', true)} onClick={() => setHistory(redo)} disabled={history.future.length === 0} iconOnly />
+          <Btn
+            icon="undo"
+            label={s.undo}
+            shortcut={kbd('Z')}
+            onClick={() => setHistory(undo)}
+            disabled={history.past.length === 0}
+            iconOnly
+          />
+          <Btn
+            icon="redo"
+            label={s.redo}
+            shortcut={kbd('Z', true)}
+            onClick={() => setHistory(redo)}
+            disabled={history.future.length === 0}
+            iconOnly
+          />
           <button
             className="ss-text-btn"
             onClick={() => setZoom((z) => (z === null ? 1 : null))}
@@ -994,8 +1145,21 @@ export function ScreenshotsEditor({ api, lang }: { api: ScreenshotsApi; lang: st
           >
             {zoom === null ? s.zoomActual : s.zoomFit}
           </button>
-          <Btn icon="copy" label={s.copy} shortcut={kbd('C')} onClick={() => void copy()} disabled={!base} />
-          <Btn icon="save" label={s.save} shortcut={kbd('S')} onClick={() => void save()} disabled={!base} primary />
+          <Btn
+            icon="copy"
+            label={s.copy}
+            shortcut={kbd('C')}
+            onClick={() => void copy()}
+            disabled={!base}
+          />
+          <Btn
+            icon="save"
+            label={s.save}
+            shortcut={kbd('S')}
+            onClick={() => void save()}
+            disabled={!base}
+            primary
+          />
           <span className="ss-sep" />
           <button
             type="button"
@@ -1027,7 +1191,11 @@ export function ScreenshotsEditor({ api, lang }: { api: ScreenshotsApi; lang: st
       {tool === 'crop' && base && (
         <div className="ss-cropbar">
           <span>{s.cropHint}</span>
-          <button className="ss-text-btn primary" onClick={() => void applyCrop()} disabled={!cropRect || cropRect.width < 2}>
+          <button
+            className="ss-text-btn primary"
+            onClick={() => void applyCrop()}
+            disabled={!cropRect || cropRect.width < 2}
+          >
             {s.applyCrop}
           </button>
           <button className="ss-text-btn" onClick={cancelCrop}>
@@ -1050,115 +1218,120 @@ export function ScreenshotsEditor({ api, lang }: { api: ScreenshotsApi; lang: st
 
       <div className="ss-workspace">
         <div className={`ss-stage${zoom === null ? ' fit' : ''}`}>
-        {base ? (
-          <div
-            className="ss-canvas-wrap"
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            onPointerCancel={onPointerUp}
-            onDoubleClick={onDoubleClick}
-          >
-            <canvas
-              ref={canvasRef}
-              className={`ss-canvas tool-${tool}`}
-              style={{
-                ...(zoom !== null && base ? { width: base.naturalWidth * zoom } : {}),
-                cursor: activeCursor,
-              }}
-              onMouseDown={(e) => e.preventDefault()}
-            />
-
-            {/* Selection bounding box & handles */}
-            {activeShape && activeBbox && tool !== 'crop' && (
-              <div
-                className="ss-selection-layer"
+          {base ? (
+            <div
+              className="ss-canvas-wrap"
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerUp}
+              onPointerCancel={onPointerUp}
+              onDoubleClick={onDoubleClick}
+            >
+              <canvas
+                ref={canvasRef}
+                className={`ss-canvas tool-${tool}`}
                 style={{
-                  position: 'absolute',
-                  inset: 0,
-                  pointerEvents: 'none',
+                  ...(zoom !== null && base ? { width: base.naturalWidth * zoom } : {}),
+                  cursor: activeCursor,
                 }}
-              >
-                {/* Bounding box is only drawn for 2D container shapes, strictly excluded for arrow/line/pen/marker/step */}
-                {['rect', 'ellipse', 'blur', 'image', 'text'].includes(activeShape.tool) && (
-                  <div
-                    className="ss-selection-box"
-                    style={{
-                      left: activeBbox.x * canvasScale,
-                      top: activeBbox.y * canvasScale,
-                      width: activeBbox.width * canvasScale,
-                      height: activeBbox.height * canvasScale,
-                    }}
-                  />
-                )}
-                {activeHandles.map((h) => (
-                  <span
-                    key={h.id}
-                    data-handle={h.id}
-                    className="ss-selection-handle"
-                    style={{
-                      left: h.point.x * canvasScale,
-                      top: h.point.y * canvasScale,
-                      cursor: h.cursor,
-                    }}
-                    onMouseDown={(e) => e.preventDefault()}
-                  />
-                ))}
-              </div>
-            )}
-
-            {tool === 'crop' && cropRect && cropRect.width > 0 && (
-              <div
-                className="ss-crop"
-                style={{
-                  left: cropRect.x * canvasScale,
-                  top: cropRect.y * canvasScale,
-                  width: cropRect.width * canvasScale,
-                  height: cropRect.height * canvasScale,
-                }}
-              >
-                {CROP_HANDLES.map((h) => (
-                  <span key={h} data-handle={h} className={`ss-crop-handle h-${h}`} onMouseDown={(e) => e.preventDefault()} />
-                ))}
-              </div>
-            )}
-            {textAt && (
-              <input
-                className="ss-text-input"
-                autoFocus
-                value={textValue}
-                placeholder={s.textPlaceholder}
-                style={{
-                  left: textAt.x * canvasScale,
-                  top: textAt.y * canvasScale,
-                  color,
-                  fontSize: Math.max(12, (14 + stroke * 4) * canvasScale),
-                }}
-                onChange={(e) => setTextValue(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') commitText()
-                  else if (e.key === 'Escape') {
-                    setTextAt(null)
-                    setTextValue('')
-                    editingTextId.current = null
-                  }
-                }}
-                onBlur={commitText}
+                onMouseDown={(e) => e.preventDefault()}
               />
-            )}
-          </div>
-        ) : (
-          <div className="ss-empty">
-            <div className="ss-empty-icon">{ICONS.area}</div>
-            <h2>{s.emptyTitle}</h2>
-            <p>
-              {fill(s.emptyHint, {
-                paste: IS_MAC ? '⌘V' : 'Ctrl+V',
-                area: shortcutLabel(hotkeys.area),
-              })}
-            </p>
-          </div>
-        )}
+
+              {/* Selection bounding box & handles */}
+              {activeShape && activeBbox && tool !== 'crop' && !textAt && (
+                <div
+                  className="ss-selection-layer"
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    pointerEvents: 'none',
+                  }}
+                >
+                  {/* Bounding box is only drawn for 2D container shapes, strictly excluded for arrow/line/pen/marker/step */}
+                  {['rect', 'ellipse', 'blur', 'image', 'text'].includes(activeShape.tool) && (
+                    <div
+                      className="ss-selection-box"
+                      style={{
+                        left: activeBbox.x * canvasScale,
+                        top: activeBbox.y * canvasScale,
+                        width: activeBbox.width * canvasScale,
+                        height: activeBbox.height * canvasScale,
+                      }}
+                    />
+                  )}
+                  {activeHandles.map((h) => (
+                    <span
+                      key={h.id}
+                      data-handle={h.id}
+                      className="ss-selection-handle"
+                      style={{
+                        left: h.point.x * canvasScale,
+                        top: h.point.y * canvasScale,
+                        cursor: h.cursor,
+                      }}
+                      onMouseDown={(e) => e.preventDefault()}
+                    />
+                  ))}
+                </div>
+              )}
+
+              {tool === 'crop' && cropRect && cropRect.width > 0 && (
+                <div
+                  className="ss-crop"
+                  style={{
+                    left: cropRect.x * canvasScale,
+                    top: cropRect.y * canvasScale,
+                    width: cropRect.width * canvasScale,
+                    height: cropRect.height * canvasScale,
+                  }}
+                >
+                  {CROP_HANDLES.map((h) => (
+                    <span
+                      key={h}
+                      data-handle={h}
+                      className={`ss-crop-handle h-${h}`}
+                      onMouseDown={(e) => e.preventDefault()}
+                    />
+                  ))}
+                </div>
+              )}
+              {textAt && (
+                <input
+                  className="ss-text-input"
+                  autoFocus
+                  value={textValue}
+                  placeholder={s.textPlaceholder}
+                  style={{
+                    left: textAt.x * canvasScale,
+                    top: textAt.y * canvasScale,
+                    color,
+                    fontSize: Math.max(12, (14 + stroke * 4) * canvasScale),
+                  }}
+                  onChange={(e) => setTextValue(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') commitText()
+                    else if (e.key === 'Escape') {
+                      setTextAt(null)
+                      setTextValue('')
+                      editingTextId.current = null
+                    }
+                  }}
+                  onBlur={commitText}
+                />
+              )}
+            </div>
+          ) : (
+            <div className="ss-empty">
+              <div className="ss-empty-icon">{ICONS.area}</div>
+              <h2>{s.emptyTitle}</h2>
+              <p>
+                {fill(s.emptyHint, {
+                  paste: IS_MAC ? '⌘V' : 'Ctrl+V',
+                  area: shortcutLabel(hotkeys.area),
+                })}
+              </p>
+            </div>
+          )}
         </div>
         <ScreenshotsAiPanel
           isOpen={aiOpen && !!base}

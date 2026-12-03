@@ -1293,15 +1293,20 @@ function RibbonInner({
     setFontDraft(null)
     setFontHighlight(null)
   }
-  const foldStr = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim()
+  const foldStr = (s: string) =>
+    s
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim()
   const onFontTyped = (e: ChangeEvent<HTMLInputElement>) => {
     const input = e.currentTarget
     const typed = input.value
     const native = e.nativeEvent as InputEvent
     const q = foldStr(typed)
     const match = q
-      ? fontMenuItems.find((it) => foldStr(it.name).startsWith(q)) ??
-        fontMenuItems.find((it) => foldStr(it.name).includes(q))
+      ? (fontMenuItems.find((it) => foldStr(it.name).startsWith(q)) ??
+        fontMenuItems.find((it) => foldStr(it.name).includes(q)))
       : undefined
     // inline completion only on plain insertions, so Backspace shortens instead of re-completing
     if (
@@ -3083,7 +3088,7 @@ function RibbonInner({
                   <span className="rb-big-icon">
                     <GensparkMark size={26} />
                   </span>
-                  <span>Genspark AI</span>
+                  <span>VuaAI Pro</span>
                 </button>
                 <button
                   className="rb-big ai-entry"
@@ -3209,7 +3214,7 @@ function RibbonInner({
                   <span>{t('aiMindMapBtn')}</span>
                 </button>
               </div>
-              <div className="ribbon-group-label">Genspark AI</div>
+              <div className="ribbon-group-label">VuaAI Pro</div>
             </div>
 
             <div className="ribbon-sep" />
@@ -3384,7 +3389,8 @@ function RibbonInner({
                     >
                       <IconCaret />
                     </button>
-                    {dropdown === 'fontFamily' && (() => {
+                    {dropdown === 'fontFamily' &&
+                      (() => {
                         // 360: diacritic-folding filter ("tieng viet" finds "Tiếng Việt")
                         const q = fontDraft ? foldStr(fontDraft) : ''
                         const filtered = q
@@ -3393,7 +3399,13 @@ function RibbonInner({
                         if (filtered.length === 0) {
                           return (
                             <div data-rb-panel="" className="spacing-menu rb-font-family-menu">
-                              <div style={{ padding: '10px 14px', fontSize: '12px', color: 'var(--text-muted)' }}>
+                              <div
+                                style={{
+                                  padding: '10px 14px',
+                                  fontSize: '12px',
+                                  color: 'var(--text-muted)',
+                                }}
+                              >
                                 {t('appScNone') || 'Không tìm thấy phông chữ phù hợp'}
                               </div>
                             </div>
@@ -3412,34 +3424,34 @@ function RibbonInner({
                               if (items.length === 0) return null
                               // upstream scroll window: only fonts near the viewport load their face
                               const offset = section === 'b' ? 0 : bCount
-                          return (
-                            <div key={section}>
-                              <div className="rb-menu-group-label">
-                                {t(section === 'b' ? 'ribbonFontsCommon' : 'ribbonFontsSystem')}
-                              </div>
-                              {items.map((it, i) => (
-                                <button
-                                  key={it.key}
-                                  data-font-key={it.key}
-                                  className={`${it.name === currentFont ? 'active' : ''}${
-                                    it.key === fontHighlight ? ' kbd-focus' : ''
-                                  }`}
-                                  // symbol fonts would render their own name as pictographs
-                                  style={{
-                                    fontFamily:
-                                      isSymbolFontFamily(it.name) ||
-                                      !fontMenuWindow.inWindow(offset + i)
-                                        ? undefined
-                                        : cssFontFamily(it.name),
-                                  }}
-                                  onClick={() => setFont(it.name)}
-                                >
-                                  {it.name}
-                                </button>
-                              ))}
-                            </div>
-                          )
-                        })}
+                              return (
+                                <div key={section}>
+                                  <div className="rb-menu-group-label">
+                                    {t(section === 'b' ? 'ribbonFontsCommon' : 'ribbonFontsSystem')}
+                                  </div>
+                                  {items.map((it, i) => (
+                                    <button
+                                      key={it.key}
+                                      data-font-key={it.key}
+                                      className={`${it.name === currentFont ? 'active' : ''}${
+                                        it.key === fontHighlight ? ' kbd-focus' : ''
+                                      }`}
+                                      // symbol fonts would render their own name as pictographs
+                                      style={{
+                                        fontFamily:
+                                          isSymbolFontFamily(it.name) ||
+                                          !fontMenuWindow.inWindow(offset + i)
+                                            ? undefined
+                                            : cssFontFamily(it.name),
+                                      }}
+                                      onClick={() => setFont(it.name)}
+                                    >
+                                      {it.name}
+                                    </button>
+                                  ))}
+                                </div>
+                              )
+                            })}
                           </div>
                         )
                       })()}

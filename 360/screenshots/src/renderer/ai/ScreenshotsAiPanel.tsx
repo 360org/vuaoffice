@@ -295,8 +295,7 @@ const STARTER_PROMPTS = [
   },
   {
     label: 'Trích xuất văn bản (OCR)',
-    prompt:
-      'Hãy trích xuất toàn bộ văn bản (OCR) nhìn thấy được trong ảnh chụp này ra dạng text.',
+    prompt: 'Hãy trích xuất toàn bộ văn bản (OCR) nhìn thấy được trong ảnh chụp này ra dạng text.',
   },
   {
     label: 'Giải thích nội dung ảnh',
@@ -305,11 +304,26 @@ const STARTER_PROMPTS = [
 ]
 
 const MODEL_BRIDGE: AiModelPickerBridge = {
-  getSettings: () => (window.screenshotsApi?.getAiSettings ? window.screenshotsApi.getAiSettings() : Promise.resolve(null as any)),
-  setSettings: (s) => (window.screenshotsApi?.setAiSettings ? window.screenshotsApi.setAiSettings(s) : Promise.resolve()),
-  onSettingsChanged: (h) => (window.screenshotsApi?.onAiSettingsChanged ? window.screenshotsApi.onAiSettingsChanged(h) : () => {}),
-  gskLoggedIn: () => (window.screenshotsApi?.gskStatus ? window.screenshotsApi.gskStatus().then((s) => !!s?.loggedIn) : Promise.resolve(false)),
-  openModelSettings: () => (window.screenshotsApi?.openAiModelSettings ? window.screenshotsApi.openAiModelSettings().catch(() => {}) : Promise.resolve()),
+  getSettings: () =>
+    window.screenshotsApi?.getAiSettings
+      ? window.screenshotsApi.getAiSettings()
+      : Promise.resolve(null as any),
+  setSettings: (s) =>
+    window.screenshotsApi?.setAiSettings
+      ? window.screenshotsApi.setAiSettings(s)
+      : Promise.resolve(),
+  onSettingsChanged: (h) =>
+    window.screenshotsApi?.onAiSettingsChanged
+      ? window.screenshotsApi.onAiSettingsChanged(h)
+      : () => {},
+  gskLoggedIn: () =>
+    window.screenshotsApi?.gskStatus
+      ? window.screenshotsApi.gskStatus().then((s) => !!s?.loggedIn)
+      : Promise.resolve(false),
+  openModelSettings: () =>
+    window.screenshotsApi?.openAiModelSettings
+      ? window.screenshotsApi.openAiModelSettings().catch(() => {})
+      : Promise.resolve(),
 }
 
 export interface ScreenshotsAiPanelProps {
@@ -574,7 +588,10 @@ export const ScreenshotsAiPanel: React.FC<ScreenshotsAiPanelProps> = ({
                     summary: event.execution.summary || event.call.name,
                     running: false,
                     isError: event.execution.isError,
-                    output: typeof event.execution.output === 'string' ? event.execution.output : undefined,
+                    output:
+                      typeof event.execution.output === 'string'
+                        ? event.execution.output
+                        : undefined,
                   }
                 : tl,
             )
@@ -593,7 +610,13 @@ export const ScreenshotsAiPanel: React.FC<ScreenshotsAiPanelProps> = ({
         onDone: ({ text, cancelled }) => {
           patchLastAssistant((last) => ({
             streaming: false,
-            text: text || (last.tools?.length ? last.text : (cancelled ? 'Đã dừng xử lý.' : 'Đã hoàn tất tác vụ.')),
+            text:
+              text ||
+              (last.tools?.length
+                ? last.text
+                : cancelled
+                  ? 'Đã dừng xử lý.'
+                  : 'Đã hoàn tất tác vụ.'),
             tools: last.tools?.filter((tl) => !tl.running),
             snapshot: runSnapshotRef.current ?? undefined,
           }))
@@ -786,8 +809,12 @@ export const ScreenshotsAiPanel: React.FC<ScreenshotsAiPanelProps> = ({
                             <AttachmentCardIcon ext={a.ext} />
                           </span>
                           <span className="ai-attachment-card-meta">
-                            <span className="ai-attachment-card-name">{truncateCardName(a.name)}</span>
-                            <span className="ai-attachment-card-size">{formatAttachmentSize(a.sizeBytes)}</span>
+                            <span className="ai-attachment-card-name">
+                              {truncateCardName(a.name)}
+                            </span>
+                            <span className="ai-attachment-card-size">
+                              {formatAttachmentSize(a.sizeBytes)}
+                            </span>
                           </span>
                         </span>
                       ))}
@@ -814,7 +841,9 @@ export const ScreenshotsAiPanel: React.FC<ScreenshotsAiPanelProps> = ({
                 {hasTools && <ToolChipList tools={msg.tools!} />}
                 {!msg.text && msg.streaming ? (
                   <span className="ai-typing-row">
-                    <AiTypingIndicator label={hasTools ? 'VuaAI đang thực thi công cụ' : 'VuaAI đang suy nghĩ'} />
+                    <AiTypingIndicator
+                      label={hasTools ? 'VuaAI đang thực thi công cụ' : 'VuaAI đang suy nghĩ'}
+                    />
                   </span>
                 ) : (
                   msg.text && (
@@ -829,7 +858,10 @@ export const ScreenshotsAiPanel: React.FC<ScreenshotsAiPanelProps> = ({
                   </div>
                 )}
                 {msg.error && (
-                  <div className="ai-msg-undelivered" style={{ marginTop: 8, color: 'var(--color-text-danger, #e02424)' }}>
+                  <div
+                    className="ai-msg-undelivered"
+                    style={{ marginTop: 8, color: 'var(--color-text-danger, #e02424)' }}
+                  >
                     ⚠️ {msg.error}
                   </div>
                 )}
@@ -892,7 +924,10 @@ export const ScreenshotsAiPanel: React.FC<ScreenshotsAiPanelProps> = ({
                     {msg.snapshot && (
                       <>
                         <span className="ai-rollback-sep" aria-hidden />
-                        <RollbackButton disabled={busy} onClick={() => rollback(i, msg.snapshot!)} />
+                        <RollbackButton
+                          disabled={busy}
+                          onClick={() => rollback(i, msg.snapshot!)}
+                        />
                       </>
                     )}
                   </div>
@@ -904,6 +939,11 @@ export const ScreenshotsAiPanel: React.FC<ScreenshotsAiPanelProps> = ({
       </div>
 
       <div className="ai-composer">
+        {attachNotice && (
+          <p role="status" style={{ margin: '0 0 6px', fontSize: 12, color: 'var(--text-muted)' }}>
+            {attachNotice}
+          </p>
+        )}
         <AiComposer
           header={
             (attachments.length > 0 || attachedSkills.length > 0) && (

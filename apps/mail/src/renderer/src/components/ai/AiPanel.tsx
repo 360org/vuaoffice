@@ -11,12 +11,7 @@ import { createMailSkill } from './mail-skill'
 import { createMailTransport } from './mail-transport'
 import { createFilesSkill, isImageAttachment } from './files-skill'
 import { GensparkMark } from '../ribbon/GensparkMark'
-import {
-  IconMail,
-  IconSparkles,
-  IconChevronRight,
-  IconRefresh,
-} from '../common/MailIcons'
+import { IconMail, IconSparkles, IconChevronRight, IconRefresh } from '../common/MailIcons'
 import sendEnterOn from '../../assets/send-enter-on.png'
 import sendEnterOff from '../../assets/send-enter-off.png'
 import sendStop from '../../assets/send-stop.png'
@@ -65,7 +60,7 @@ export const AiPanel: React.FC<AiPanelProps> = ({
   const [chat, setChat] = useState<ChatEntry[]>([
     {
       role: 'assistant',
-      text: 'Xin chào Sếp! Em là Genspark AI Mail Agent. Em có thể hỗ trợ Sếp tóm tắt email, soạn thư trả lời chuyên nghiệp, tạo công việc To-Do hoặc lên lịch họp Calendar.',
+      text: 'Xin chào Sếp! Em là VuaAI Pro Mail Agent. Em có thể hỗ trợ Sếp tóm tắt email, soạn thư trả lời chuyên nghiệp, tạo công việc To-Do hoặc lên lịch họp Calendar.',
     },
   ])
   const [input, setInput] = useState('')
@@ -195,7 +190,10 @@ export const AiPanel: React.FC<AiPanelProps> = ({
               const currentTools = last.tools || []
               next[next.length - 1] = {
                 ...last,
-                tools: [...currentTools, { name: call.name, summary: `Đang thực hiện ${call.name}...`, running: true }],
+                tools: [
+                  ...currentTools,
+                  { name: call.name, summary: `Đang thực hiện ${call.name}...`, running: true },
+                ],
               }
             }
             return next
@@ -208,8 +206,13 @@ export const AiPanel: React.FC<AiPanelProps> = ({
             if (last && last.role === 'assistant') {
               const currentTools = (last.tools || []).map((tl) =>
                 tl.name === event.call.name && tl.running
-                  ? { ...tl, summary: event.execution.summary || event.call.name, running: false, isError: event.execution.isError }
-                  : tl
+                  ? {
+                      ...tl,
+                      summary: event.execution.summary || event.call.name,
+                      running: false,
+                      isError: event.execution.isError,
+                    }
+                  : tl,
               )
               next[next.length - 1] = {
                 ...last,
@@ -303,7 +306,9 @@ export const AiPanel: React.FC<AiPanelProps> = ({
     setDragOver(false)
     const files = Array.from(e.dataTransfer.files)
     const paths = files
-      .map((f) => (window.vuaMail?.getPathForFile ? window.vuaMail.getPathForFile(f) : (f as any).path))
+      .map((f) =>
+        window.vuaMail?.getPathForFile ? window.vuaMail.getPathForFile(f) : (f as any).path,
+      )
       .filter(Boolean) as string[]
     if (paths.length > 0) {
       const res = await window.vuaMail?.addAttachmentPaths?.(paths)
@@ -314,7 +319,9 @@ export const AiPanel: React.FC<AiPanelProps> = ({
   const onPasteFiles = async (files: File[]): Promise<void> => {
     const paths: string[] = []
     for (const f of files) {
-      const path = window.vuaMail?.getPathForFile ? window.vuaMail.getPathForFile(f) : (f as any).path
+      const path = window.vuaMail?.getPathForFile
+        ? window.vuaMail.getPathForFile(f)
+        : (f as any).path
       if (path) {
         paths.push(path)
       } else {
@@ -391,11 +398,7 @@ export const AiPanel: React.FC<AiPanelProps> = ({
   if (!isOpen) {
     return (
       <aside className="ai-dock collapsed" style={{ width: 34 }}>
-        <button
-          className="ai-rail"
-          onClick={onClose}
-          title="Mở Genspark AI Mail"
-        >
+        <button className="ai-rail" onClick={onClose} title="Mở VuaAI Pro Mail">
           <GensparkMark size={18} />
           <span className="ai-rail-text">VUAOFFICE AI</span>
         </button>
@@ -427,7 +430,7 @@ export const AiPanel: React.FC<AiPanelProps> = ({
         <div className="ai-panel-header">
           <div className="ai-header-left">
             <GensparkMark size={18} />
-            <span>Genspark AI</span>
+            <span>VuaAI Pro</span>
           </div>
           <div className="ai-header-actions">
             <button
@@ -437,11 +440,7 @@ export const AiPanel: React.FC<AiPanelProps> = ({
             >
               <IconRefresh size={14} />
             </button>
-            <button
-              className="ai-action-btn"
-              onClick={onClose}
-              title="Thu nhỏ AI"
-            >
+            <button className="ai-action-btn" onClick={onClose} title="Thu nhỏ AI">
               <IconChevronRight size={16} />
             </button>
           </div>
@@ -462,7 +461,14 @@ export const AiPanel: React.FC<AiPanelProps> = ({
             <div key={idx} className={`ai-message-bubble-wrapper ${msg.role}`}>
               {/* Tool activity indicators */}
               {msg.tools && msg.tools.length > 0 && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginBottom: '6px' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '4px',
+                    marginBottom: '6px',
+                  }}
+                >
                   {msg.tools.map((tl, tIdx) => (
                     <div
                       key={tIdx}
@@ -507,11 +513,7 @@ export const AiPanel: React.FC<AiPanelProps> = ({
               {idx === 0 && chat.length === 1 && selectedEmail && (
                 <div className="ai-starter-list">
                   {STARTER_PROMPTS.map((prompt, pIdx) => (
-                    <button
-                      key={pIdx}
-                      className="ai-starter"
-                      onClick={() => runWith(prompt)}
-                    >
+                    <button key={pIdx} className="ai-starter" onClick={() => runWith(prompt)}>
                       <IconSparkles size={13} color="var(--mail-primary-blue, #0077cd)" />
                       <span>{prompt}</span>
                     </button>
@@ -551,15 +553,20 @@ export const AiPanel: React.FC<AiPanelProps> = ({
             <div className="ai-attachments">
               {attachments.map((a) => (
                 <span key={a.path} className="ai-attachment-chip" title={a.path}>
-                  <span style={{ maxWidth: 160, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <span
+                    style={{
+                      maxWidth: 160,
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
                     {a.name}
                   </span>
                   <button
                     type="button"
                     aria-label={`Xoá ${a.name}`}
-                    onClick={() =>
-                      setAttachments((prev) => prev.filter((x) => x.path !== a.path))
-                    }
+                    onClick={() => setAttachments((prev) => prev.filter((x) => x.path !== a.path))}
                   >
                     ×
                   </button>
@@ -575,7 +582,7 @@ export const AiPanel: React.FC<AiPanelProps> = ({
             onStop={handleStop}
             onPasteFiles={onPasteFiles}
             busy={busy}
-            placeholder="Hỏi hoặc yêu cầu Genspark AI Mail..."
+            placeholder="Hỏi hoặc yêu cầu VuaAI Pro Mail..."
             hintIdle=""
             hintBusy=""
             sendLabel="Gửi"

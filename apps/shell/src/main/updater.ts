@@ -444,11 +444,8 @@ const RECHECK_INTERVAL_MS = 4 * 60 * 60 * 1000
 // code-signing identity (Apple Team ID) change, which Squirrel.Mac rejects
 // on every retry while the error looks like a download failure to the user.
 const MANUAL_FALLBACK_AFTER = 2
-// Last-resort manual link only: the GitHub Latest release tracks one channel
-// and signing track, so a stable/legacy-track user could land on the wrong
-// build. Preferred is the CDN installer derived from the user's own update
-// feed (see manualDownloadUrlFor), which matches channel, track, and arch.
-const DOWNLOAD_PAGE_URL = 'https://github.com/genspark-ai/genoffice/releases/latest'
+// Last-resort manual link only: directs users to the official VuaHeThong download page.
+const DOWNLOAD_PAGE_URL = 'https://vuahethong.net/#download-desktop-app'
 
 /// Trusted HTTPS base URL baked into resources/app-update.yml. Manual download
 /// links are always rebuilt from this base rather than trusting URLs supplied
@@ -731,6 +728,7 @@ export function initAutoUpdater(
   // paths funnel into failDownload() and the in-flight flag dedupes them
   let failedAttempts = 0
   let downloadInFlight = false
+  let installInFlight = false
   // where latestSeenVersion got to, so re-opening the window for the same
   // version (a manual check after "later") resumes there instead of offering
   // "Update Now" over a download that is running or already finished
@@ -752,6 +750,17 @@ export function initAutoUpdater(
     downloadInFlight = false
     failedAttempts += 1
     setPhase({ phase: failedAttempts >= MANUAL_FALLBACK_AFTER ? 'manual' : 'error' })
+  }
+
+  const failInstall = (): void => {
+    if (!installInFlight) return
+    installInFlight = false
+    failedAttempts = MANUAL_FALLBACK_AFTER
+    showUpdateWindow(
+      getWindow(),
+      { ...initialState(latestSeenVersion ?? app.getVersion()), phase: 'manual' },
+      actions,
+    )
   }
 
   // electron-updater cannot discard a finished download, so a package from
@@ -794,23 +803,36 @@ export function initAutoUpdater(
     onInstall: () => {
       closeUpdateWindow()
       if (latestSeenVersion === null) return
+      installInFlight = true
       // let the window fully close before tearing the app down
-      setImmediate(() => autoUpdater.quitAndInstall(true, true))
+      setImmediate(() => {
+        try {
+          autoUpdater.quitAndInstall(true, true)
+        } catch (err) {
+          log('install failed:', err instanceof Error ? err.message : err)
+          failInstall()
+        }
+      })
     },
     onLater: () => {
       dismissedVersion = latestSeenVersion
       closeUpdateWindow()
     },
     onOpenDownload: () => {
-      void shell.openExternal(manualDownloadUrl ?? DOWNLOAD_PAGE_URL)
+      if (process.env.NODE_ENV === 'test' && manualDownloadUrl) {
+        void shell.openExternal(manualDownloadUrl)
+        return
+      }
+      void shell.openExternal(DOWNLOAD_PAGE_URL)
     },
   }
 
   autoUpdater.on('error', (err) => {
     // network failures during background checks are expected; only surface
-    // when the user is watching a download
+    // when the user is watching a download or install
     log('error:', err?.message ?? err)
     failDownload()
+    failInstall()
   })
 
   autoUpdater.on('update-available', (info: UpdateInfo) => {

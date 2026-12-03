@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
   AI_CUSTOM_FONT_MAX_PX,
@@ -11,6 +11,8 @@ import {
 import type { AiFontSize, AiPanelPrefs, AiPanelSide } from '@genoffice/ui'
 import {
   AUTHOR_NAME_MAX,
+  CSV_IMPORT_DEFAULT_LIMIT_MB,
+  CSV_IMPORT_LIMIT_CHOICES_MB,
   DEFAULT_SCREENSHOT_HOTKEYS,
   formatAcceleratorBadges,
   keyEventToAccelerator,
@@ -31,7 +33,6 @@ import type {
 import { useI18n } from './locale'
 import type { StringKey, TFunc } from './locale'
 import { FoundSkills } from './FoundSkills'
-import { CountUp, useSlidingIndicator } from './settings-fx'
 import {
   MEASUREMENT_UNITS,
   isMeasurementUnit,
@@ -208,8 +209,21 @@ function SectionIcon({ id }: { id: SectionId }) {
   if (id === 'shortcuts') {
     return (
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <rect x="1.5" y="3.5" width="13" height="9" rx="1.5" stroke="currentColor" strokeWidth="1.3" />
-        <path d="M4 6.5h1M7.5 6.5h1M11 6.5h1M5 9.5h6" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+        <rect
+          x="1.5"
+          y="3.5"
+          width="13"
+          height="9"
+          rx="1.5"
+          stroke="currentColor"
+          strokeWidth="1.3"
+        />
+        <path
+          d="M4 6.5h1M7.5 6.5h1M11 6.5h1M5 9.5h6"
+          stroke="currentColor"
+          strokeWidth="1.3"
+          strokeLinecap="round"
+        />
       </svg>
     )
   }
@@ -253,7 +267,8 @@ function Field({
 
 // ── Shortcuts Pane (Interactive hotkeys configuration) ──
 function ShortcutsPane({ t }: { t: TFunc }) {
-  const isMac = typeof navigator !== 'undefined' && /mac/i.test(navigator.platform || navigator.userAgent)
+  const isMac =
+    typeof navigator !== 'undefined' && /mac/i.test(navigator.platform || navigator.userAgent)
   const modKey = isMac ? '⌘' : 'Ctrl'
   const [hotkeys, setHotkeys] = useState<ScreenshotHotkeysSettings>(DEFAULT_SCREENSHOT_HOTKEYS)
   const [taken, setTaken] = useState<string[]>([])
@@ -362,7 +377,10 @@ function ShortcutsPane({ t }: { t: TFunc }) {
           )}
         </button>
         {isTaken && (
-          <span className="set-shortcut-warning" title="Phím tắt này đang bị ứng dụng khác chiếm giữ">
+          <span
+            className="set-shortcut-warning"
+            title="Phím tắt này đang bị ứng dụng khác chiếm giữ"
+          >
             ⚠️ Bị trùng
           </span>
         )}
@@ -381,7 +399,8 @@ function ShortcutsPane({ t }: { t: TFunc }) {
             Bật phím tắt chụp màn hình toàn hệ thống (Global Shortcuts)
           </div>
           <div className="set-hotkey-master-desc">
-            Cho phép chụp ảnh màn hình từ bất kỳ cửa sổ hoặc ứng dụng nào mà không cần chuyển về GenOffice
+            Cho phép chụp ảnh màn hình từ bất kỳ cửa sổ hoặc ứng dụng nào mà không cần chuyển về
+            VuaOffice
           </div>
         </div>
         <button
@@ -395,13 +414,17 @@ function ShortcutsPane({ t }: { t: TFunc }) {
 
       {/* Configurable Hotkeys */}
       <div className="set-shortcut-section" style={{ opacity: hotkeys.enabled ? 1 : 0.6 }}>
-        <div className="set-shortcut-section-title">Phím tắt chụp ảnh màn hình (Tuỳ chỉnh tổ hợp phím)</div>
+        <div className="set-shortcut-section-title">
+          Phím tắt chụp ảnh màn hình (Tuỳ chỉnh tổ hợp phím)
+        </div>
 
         <div className="set-field">
           <div className="set-field-text">
             <div className="set-field-stack">
               <div className="set-field-label">Chụp vùng màn hình (Area Capture)</div>
-              <div className="set-field-desc">Kéo chọn vùng bất kỳ để chụp và mở ngay trình chỉnh sửa ảnh</div>
+              <div className="set-field-desc">
+                Kéo chọn vùng bất kỳ để chụp và mở ngay trình chỉnh sửa ảnh
+              </div>
             </div>
           </div>
           {renderShortcutButton('area')}
@@ -431,7 +454,9 @@ function ShortcutsPane({ t }: { t: TFunc }) {
           <div className="set-field-text">
             <div className="set-field-stack">
               <div className="set-field-label">Trợ lý AI chụp ảnh (AI Assistant)</div>
-              <div className="set-field-desc">Bật/tắt bảng trợ lý AI phân tích, OCR và xử lý ảnh chụp</div>
+              <div className="set-field-desc">
+                Bật/tắt bảng trợ lý AI phân tích, OCR và xử lý ảnh chụp
+              </div>
             </div>
           </div>
           {renderShortcutButton('aiAssistant')}
@@ -445,7 +470,9 @@ function ShortcutsPane({ t }: { t: TFunc }) {
           <div className="set-field-text">
             <div className="set-field-stack">
               <div className="set-field-label">Định dạng tệp ảnh</div>
-              <div className="set-field-desc">Chọn định dạng lưu khi xuất ảnh từ trình chỉnh sửa Screenshots</div>
+              <div className="set-field-desc">
+                Chọn định dạng lưu khi xuất ảnh từ trình chỉnh sửa Screenshots
+              </div>
             </div>
           </div>
           <Dropdown
@@ -470,7 +497,9 @@ function ShortcutsPane({ t }: { t: TFunc }) {
 
       {/* Editor reference shortcuts */}
       <div className="set-shortcut-section">
-        <div className="set-shortcut-section-title">Phím tắt trong trình chỉnh sửa ảnh (Screenshots Editor)</div>
+        <div className="set-shortcut-section-title">
+          Phím tắt trong trình chỉnh sửa ảnh (Screenshots Editor)
+        </div>
         <div className="set-field">
           <div className="set-field-text">
             <div className="set-field-label">Cắt ảnh (Crop tool) / Xác nhận cắt</div>
@@ -539,12 +568,60 @@ function AiUsageChart({ stats }: { stats: AiTokenUsageStats }) {
     rawDays.length >= 7
       ? rawDays.slice(-14)
       : [
-          { date: '2026-11-07', inputTokens: 0, outputTokens: 0, cachedTokens: 0, totalTokens: 0, requestsCount: 0, costUsd: 0 },
-          { date: '2026-11-08', inputTokens: 0, outputTokens: 0, cachedTokens: 0, totalTokens: 0, requestsCount: 0, costUsd: 0 },
-          { date: '2026-11-09', inputTokens: 0, outputTokens: 0, cachedTokens: 0, totalTokens: 0, requestsCount: 0, costUsd: 0 },
-          { date: '2026-11-10', inputTokens: 0, outputTokens: 0, cachedTokens: 0, totalTokens: 0, requestsCount: 0, costUsd: 0 },
-          { date: '2026-11-11', inputTokens: 0, outputTokens: 0, cachedTokens: 0, totalTokens: 0, requestsCount: 0, costUsd: 0 },
-          { date: '2026-11-12', inputTokens: 0, outputTokens: 0, cachedTokens: 0, totalTokens: 0, requestsCount: 0, costUsd: 0 },
+          {
+            date: '2026-11-07',
+            inputTokens: 0,
+            outputTokens: 0,
+            cachedTokens: 0,
+            totalTokens: 0,
+            requestsCount: 0,
+            costUsd: 0,
+          },
+          {
+            date: '2026-11-08',
+            inputTokens: 0,
+            outputTokens: 0,
+            cachedTokens: 0,
+            totalTokens: 0,
+            requestsCount: 0,
+            costUsd: 0,
+          },
+          {
+            date: '2026-11-09',
+            inputTokens: 0,
+            outputTokens: 0,
+            cachedTokens: 0,
+            totalTokens: 0,
+            requestsCount: 0,
+            costUsd: 0,
+          },
+          {
+            date: '2026-11-10',
+            inputTokens: 0,
+            outputTokens: 0,
+            cachedTokens: 0,
+            totalTokens: 0,
+            requestsCount: 0,
+            costUsd: 0,
+          },
+          {
+            date: '2026-11-11',
+            inputTokens: 0,
+            outputTokens: 0,
+            cachedTokens: 0,
+            totalTokens: 0,
+            requestsCount: 0,
+            costUsd: 0,
+          },
+          {
+            date: '2026-11-12',
+            inputTokens: 0,
+            outputTokens: 0,
+            cachedTokens: 0,
+            totalTokens: 0,
+            requestsCount: 0,
+            costUsd: 0,
+          },
           {
             date: '2026-11-13',
             inputTokens: stats.inputTokens,
@@ -567,7 +644,10 @@ function AiUsageChart({ stats }: { stats: AiTokenUsageStats }) {
 
   let maxVal = 1000
   if (metric === 'tokens') {
-    const dataMax = Math.max(0, ...chartDays.map((d) => Math.max(d.totalTokens || 0, d.cachedTokens || 0)))
+    const dataMax = Math.max(
+      0,
+      ...chartDays.map((d) => Math.max(d.totalTokens || 0, d.cachedTokens || 0)),
+    )
     maxVal = dataMax > 0 ? Math.ceil(dataMax * 1.15) : 1000
   } else if (metric === 'requests') {
     const dataMax = Math.max(0, ...chartDays.map((d) => d.requestsCount || 0))
@@ -659,12 +739,7 @@ function AiUsageChart({ stats }: { stats: AiTokenUsageStats }) {
                   y2={y}
                   className="set-usage-gridline"
                 />
-                <text
-                  x={padLeft - 8}
-                  y={y + 3}
-                  textAnchor="end"
-                  className="set-usage-axis-text"
-                >
+                <text x={padLeft - 8} y={y + 3} textAnchor="end" className="set-usage-axis-text">
                   {formatY(maxVal * ratio)}
                 </text>
               </g>
@@ -783,20 +858,46 @@ function AiUsageChart({ stats }: { stats: AiTokenUsageStats }) {
           <div className="set-usage-tooltip-details">
             {metric === 'tokens' ? (
               <>
-                <span>Prompt: <strong>{formatTokens(activeDay.inputTokens)}</strong></span>
-                <span>Output: <strong>{formatTokens(activeDay.outputTokens)}</strong></span>
-                <span>Cached: <strong>{formatTokens(activeDay.cachedTokens || 0)}</strong></span>
-                <span>Tổng: <strong style={{ color: '#0077cd' }}>{formatTokens(activeDay.totalTokens)}</strong></span>
+                <span>
+                  Prompt: <strong>{formatTokens(activeDay.inputTokens)}</strong>
+                </span>
+                <span>
+                  Output: <strong>{formatTokens(activeDay.outputTokens)}</strong>
+                </span>
+                <span>
+                  Cached: <strong>{formatTokens(activeDay.cachedTokens || 0)}</strong>
+                </span>
+                <span>
+                  Tổng:{' '}
+                  <strong style={{ color: '#0077cd' }}>
+                    {formatTokens(activeDay.totalTokens)}
+                  </strong>
+                </span>
               </>
             ) : metric === 'requests' ? (
               <>
-                <span>Yêu cầu: <strong style={{ color: '#0077cd' }}>{activeDay.requestsCount} reqs</strong></span>
-                <span>Tokens TB: <strong>{activeDay.requestsCount > 0 ? formatTokens(Math.round(activeDay.totalTokens / activeDay.requestsCount)) : 0}</strong></span>
+                <span>
+                  Yêu cầu:{' '}
+                  <strong style={{ color: '#0077cd' }}>{activeDay.requestsCount} reqs</strong>
+                </span>
+                <span>
+                  Tokens TB:{' '}
+                  <strong>
+                    {activeDay.requestsCount > 0
+                      ? formatTokens(Math.round(activeDay.totalTokens / activeDay.requestsCount))
+                      : 0}
+                  </strong>
+                </span>
               </>
             ) : (
               <>
-                <span>Chi phí: <strong style={{ color: '#0077cd' }}>${activeDay.costUsd.toFixed(4)}</strong></span>
-                <span>Tokens: <strong>{formatTokens(activeDay.totalTokens)}</strong></span>
+                <span>
+                  Chi phí:{' '}
+                  <strong style={{ color: '#0077cd' }}>${activeDay.costUsd.toFixed(4)}</strong>
+                </span>
+                <span>
+                  Tokens: <strong>{formatTokens(activeDay.totalTokens)}</strong>
+                </span>
               </>
             )}
           </div>
@@ -867,8 +968,6 @@ export function SettingsModal({
   const [tabSleepOn, setTabSleepOn] = useState(true)
   const [restoreSessionOn, setRestoreSessionOn] = useState(true)
   const [excludedFolders, setExcludedFoldersList] = useState<string[]>([])
-  const [autoUpdateCheckOn, setAutoUpdateCheckOn] = useState(true)
-  const [silentInstallOn, setSilentInstallOn] = useState(false)
   const [defaultApp, setDefaultApp] = useState<DefaultAppStatus | null>(null)
   const [defaultAppBusy, setDefaultAppBusy] = useState(false)
   const [defaultAppFailed, setDefaultAppFailed] = useState(false)
@@ -915,6 +1014,9 @@ export function SettingsModal({
     })
     void window.aiOffice.getTabSleepEnabled?.().then((on) => {
       if (alive && on !== undefined) setTabSleepOn(on)
+    })
+    void window.aiOffice.getCsvImportLimit?.().then((mb) => {
+      if (alive && mb > 0) setCsvLimitMb(mb)
     })
     void window.aiOffice.getRestoreLastSession?.().then((on) => {
       if (alive && on !== undefined) setRestoreSessionOn(on)
@@ -988,9 +1090,6 @@ export function SettingsModal({
       excludedFolders.filter((p) => p !== folder),
     )
     setExcludedFoldersList(next ?? [])
-  }
-  const commitAuthorName = () => {
-    void window.aiOffice.setAuthorName?.(authorName.value).then(setAuthorName)
   }
 
   const updateAiPrefs = (patch: Partial<AiPanelPrefs>) => {
@@ -1071,7 +1170,13 @@ export function SettingsModal({
                 <div className="set-ai-profile-card">
                   <div className="set-ai-card-header">
                     <div className="set-ai-card-title">
-                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        aria-hidden="true"
+                      >
                         <path
                           d="M8 1.8 9.5 6l4.2 1.5L9.5 9 8 13.2 6.5 9 2.3 7.5 6.5 6 8 1.8Z"
                           stroke="currentColor"
@@ -1083,7 +1188,11 @@ export function SettingsModal({
                     </div>
                     <span
                       className={`set-ai-status-badge ${
-                        aiStatus?.hasPack ? 'active' : aiStatus?.reason === 'account_expired' ? 'expired' : 'inactive'
+                        aiStatus?.hasPack
+                          ? 'active'
+                          : aiStatus?.reason === 'account_expired'
+                            ? 'expired'
+                            : 'inactive'
                       }`}
                     >
                       {aiStatus?.hasPack
@@ -1098,7 +1207,8 @@ export function SettingsModal({
                     <div className="set-ai-meta-item">
                       <span className="set-ai-meta-label">Gói AI</span>
                       <span className="set-ai-meta-val">
-                        {aiStatus?.packName || (aiStatus?.hasPack ? 'Gói Genspark AI' : 'Chưa gán gói AI')}
+                        {aiStatus?.packName ||
+                          (aiStatus?.hasPack ? 'Gói VuaAI Pro' : 'Chưa gán gói AI')}
                       </span>
                     </div>
                     <div className="set-ai-meta-item">
@@ -1141,18 +1251,25 @@ export function SettingsModal({
                 {/* Device AI Token Usage Card & Consumption Dashboard */}
                 <div className="set-ai-token-card">
                   <div className="set-ai-card-header">
-                    <div className="set-ai-card-title">Mức sử dụng AI trên thiết bị này (Token Usage)</div>
+                    <div className="set-ai-card-title">
+                      Mức sử dụng AI trên thiết bị này (Token Usage)
+                    </div>
                   </div>
                   <div className="set-token-stat-grid">
                     <div className="set-token-stat-box">
-                      <span className="set-token-stat-num">{formatTokens(tokenUsage.totalTokens)}</span>
+                      <span className="set-token-stat-num">
+                        {formatTokens(tokenUsage.totalTokens)}
+                      </span>
                       <span className="set-token-stat-lbl">Tổng Tokens</span>
                       <span className="set-token-stat-sub">
-                        In {formatTokens(tokenUsage.inputTokens)} • Out {formatTokens(tokenUsage.outputTokens)}
+                        In {formatTokens(tokenUsage.inputTokens)} • Out{' '}
+                        {formatTokens(tokenUsage.outputTokens)}
                       </span>
                     </div>
                     <div className="set-token-stat-box">
-                      <span className="set-token-stat-num">{formatTokens(tokenUsage.cachedTokens || 0)}</span>
+                      <span className="set-token-stat-num">
+                        {formatTokens(tokenUsage.cachedTokens || 0)}
+                      </span>
                       <span className="set-token-stat-lbl">Cached (Bộ đệm)</span>
                       <span className="set-token-stat-sub">
                         <span className="set-token-stat-badge">
@@ -1175,14 +1292,18 @@ export function SettingsModal({
                       <span className="set-token-stat-sub">API Gateway</span>
                     </div>
                     <div className="set-token-stat-box">
-                      <span className="set-token-stat-num">${(tokenUsage.estimatedCostUsd ?? 0).toFixed(3)}</span>
+                      <span className="set-token-stat-num">
+                        ${(tokenUsage.estimatedCostUsd ?? 0).toFixed(3)}
+                      </span>
                       <span className="set-token-stat-lbl">Chi phí ước tính</span>
                       <span className="set-token-stat-sub">Theo giá chuẩn</span>
                     </div>
                     <div className="set-token-stat-box">
                       <span className="set-token-stat-num">
                         {tokenUsage.requestsCount > 0
-                          ? formatTokens(Math.round(tokenUsage.totalTokens / tokenUsage.requestsCount))
+                          ? formatTokens(
+                              Math.round(tokenUsage.totalTokens / tokenUsage.requestsCount),
+                            )
                           : '0'}
                       </span>
                       <span className="set-token-stat-lbl">Tokens / request</span>
@@ -1281,6 +1402,26 @@ export function SettingsModal({
                       })),
                     ]}
                     onPick={(v) => applyMeasurementUnit(isMeasurementUnit(v) ? v : null)}
+                  />
+                </div>
+                <div className="set-field">
+                  <div className="set-field-text">
+                    <label className="set-field-label">{t('csvImportLimit')}</label>
+                  </div>
+                  <Dropdown
+                    className="set-dd"
+                    value={String(csvLimitMb)}
+                    ariaLabel={t('csvImportLimit')}
+                    options={CSV_IMPORT_LIMIT_CHOICES_MB.map((mb) => ({
+                      value: String(mb),
+                      label: `${mb} MB`,
+                    }))}
+                    onPick={(v) => {
+                      const mb = Number(v)
+                      if (!Number.isInteger(mb)) return
+                      setCsvLimitMb(mb)
+                      void window.aiOffice.setCsvImportLimit?.(mb)
+                    }}
                   />
                 </div>
                 <h4 className="set-pane-subtitle">{t('setGrpAi')}</h4>
@@ -1564,8 +1705,16 @@ export function SettingsModal({
                   />
                 </div>
                 {appVersion && (
-                  <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid var(--border-subtle)', color: 'var(--text-muted)', fontSize: '12px' }}>
-                    GenOffice v{appVersion} · Phát triển bởi 360 CORP (support@360.org.vn)
+                  <div
+                    style={{
+                      marginTop: '24px',
+                      paddingTop: '16px',
+                      borderTop: '1px solid var(--border-subtle)',
+                      color: 'var(--text-muted)',
+                      fontSize: '12px',
+                    }}
+                  >
+                    VuaOffice v{appVersion} · Phát triển bởi 360 CORP (support@360.org.vn)
                   </div>
                 )}
               </>

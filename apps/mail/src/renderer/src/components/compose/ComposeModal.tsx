@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
+import type { EmailAccount } from '../../../../shared/types'
 import {
   IconSparkles,
   IconX,
@@ -32,17 +33,28 @@ import {
 
 interface ComposeModalProps {
   isOpen: boolean
+  accounts?: EmailAccount[]
+  initialAccountId?: string
   initialTo?: string
   initialCc?: string
   initialBcc?: string
   initialSubject?: string
   initialBody?: string
   onClose: () => void
-  onSend: (draft: { to: string[]; cc?: string[]; bcc?: string[]; subject: string; bodyHtml: string }) => void
+  onSend: (draft: {
+    accountId?: string
+    to: string[]
+    cc?: string[]
+    bcc?: string[]
+    subject: string
+    bodyHtml: string
+  }) => void
 }
 
 export const ComposeModal: React.FC<ComposeModalProps> = ({
   isOpen,
+  accounts = [],
+  initialAccountId,
   initialTo = '',
   initialCc = '',
   initialBcc = '',
@@ -51,13 +63,16 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
   onClose,
   onSend,
 }) => {
+  const [fromAccountId, setFromAccountId] = useState('')
   const [to, setTo] = useState(initialTo)
   const [cc, setCc] = useState(initialCc)
   const [bcc, setBcc] = useState(initialBcc)
   const [showCc, setShowCc] = useState(Boolean(initialCc))
   const [showBcc, setShowBcc] = useState(Boolean(initialBcc))
   const [subject, setSubject] = useState(initialSubject)
-  const [bodyHtml, setBodyHtml] = useState(initialBody ? `<p>${initialBody.replace(/\n/g, '<br/>')}</p>` : '<p></p>')
+  const [bodyHtml, setBodyHtml] = useState(
+    initialBody ? `<p>${initialBody.replace(/\n/g, '<br/>')}</p>` : '<p></p>',
+  )
   const [aiPrompt, setAiPrompt] = useState('')
   const [isGeneratingAi, setIsGeneratingAi] = useState(false)
   const [lastAutoSaved, setLastAutoSaved] = useState<string | null>(null)
@@ -72,6 +87,12 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
 
   useEffect(() => {
     if (isOpen) {
+      const preferred =
+        (initialAccountId && accounts.find((a) => a.id === initialAccountId)?.id) ||
+        accounts.find((a) => a.isDefault)?.id ||
+        accounts[0]?.id ||
+        ''
+      setFromAccountId(preferred)
       setTo(initialTo)
       setCc(initialCc)
       setBcc(initialBcc)
@@ -97,14 +118,27 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
         editorRef.current.innerHTML = initialContent
       }
     }
-  }, [isOpen, initialTo, initialCc, initialBcc, initialSubject, initialBody])
+  }, [
+    isOpen,
+    initialAccountId,
+    accounts,
+    initialTo,
+    initialCc,
+    initialBcc,
+    initialSubject,
+    initialBody,
+  ])
 
   // Periodic Auto-save timer (every 15s)
   useEffect(() => {
     if (!isOpen) return
     const timer = setInterval(() => {
       if (to.trim() || subject.trim() || (bodyHtml && bodyHtml !== '<p></p>')) {
-        const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+        const timeStr = new Date().toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        })
         setLastAutoSaved(timeStr)
       }
     }, 15000)
@@ -122,11 +156,25 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
 
   const handleSend = () => {
     const finalHtml = editorRef.current ? editorRef.current.innerHTML : bodyHtml
-    const toList = to.split(',').map((s) => s.trim()).filter(Boolean)
-    const ccList = cc ? cc.split(',').map((s) => s.trim()).filter(Boolean) : undefined
-    const bccList = bcc ? bcc.split(',').map((s) => s.trim()).filter(Boolean) : undefined
+    const toList = to
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+    const ccList = cc
+      ? cc
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : undefined
+    const bccList = bcc
+      ? bcc
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : undefined
 
     onSend({
+      accountId: fromAccountId || undefined,
       to: toList,
       cc: ccList && ccList.length > 0 ? ccList : undefined,
       bcc: bccList && bccList.length > 0 ? bccList : undefined,
@@ -141,7 +189,7 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
     setIsGeneratingAi(true)
     setTimeout(() => {
       setSubject(`Phản hồi: ${aiPrompt}`)
-      const aiGenerated = `<p>Kính gửi Quý đối tác / Anh/Chị,</p><p>Cảm ơn thông tin liên quan đến <strong>"${aiPrompt}"</strong>.</p><p>Tôi đã tiếp nhận yêu cầu và sẽ phối hợp xử lý dứt điểm trước 17h hôm nay.</p><p>Trân trọng cảm ơn,<br/><strong>Châu Lê</strong><br/><em>360 CORP / GenOffice Team</em></p>`
+      const aiGenerated = `<p>Kính gửi Quý đối tác / Anh/Chị,</p><p>Cảm ơn thông tin liên quan đến <strong>"${aiPrompt}"</strong>.</p><p>Tôi đã tiếp nhận yêu cầu và sẽ phối hợp xử lý dứt điểm trước 17h hôm nay.</p><p>Trân trọng cảm ơn,<br/><strong>Châu Lê</strong><br/><em>360 CORP / VuaOffice Team</em></p>`
       setBodyHtml(aiGenerated)
       if (editorRef.current) {
         editorRef.current.innerHTML = aiGenerated
@@ -238,8 +286,10 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontWeight: 700, fontSize: '13.5px', color: 'var(--text-primary, #232425)' }}>
-              Soạn thư mới (GenOffice Mail)
+            <span
+              style={{ fontWeight: 700, fontSize: '13.5px', color: 'var(--text-primary, #232425)' }}
+            >
+              Soạn thư mới (VuaOffice Mail)
             </span>
             {lastAutoSaved && (
               <span style={{ fontSize: '11px', color: 'var(--text-muted, #878e96)' }}>
@@ -286,7 +336,17 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
         </div>
 
         {/* Modal Form Body */}
-        <div style={{ padding: '14px 18px', display: 'flex', flexDirection: 'column', gap: '10px', flex: 1, overflow: 'hidden', backgroundColor: 'var(--surface, #ffffff)' }}>
+        <div
+          style={{
+            padding: '14px 18px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '10px',
+            flex: 1,
+            overflow: 'hidden',
+            backgroundColor: 'var(--surface, #ffffff)',
+          }}
+        >
           {/* AI Drafting Prompt */}
           <div
             style={{
@@ -303,7 +363,7 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
               <IconSparkles size={14} color="var(--mail-primary-blue, #0077cd)" />
               <input
                 type="text"
-                placeholder="Yêu cầu Genspark AI viết nháp thư..."
+                placeholder="Yêu cầu VuaAI Pro viết nháp thư..."
                 value={aiPrompt}
                 onChange={(e) => setAiPrompt(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleAiDraft()}
@@ -336,10 +396,53 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
             </button>
           </div>
 
-          {/* Recipients: To, Cc, Bcc */}
+          {/* Sender & Recipients: From, To, Cc, Bcc */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            {accounts.length > 0 && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <span
+                  style={{
+                    width: '56px',
+                    fontSize: '12.5px',
+                    color: 'var(--text-secondary, #606366)',
+                    fontWeight: 600,
+                  }}
+                >
+                  Từ:
+                </span>
+                <select
+                  value={fromAccountId}
+                  onChange={(e) => setFromAccountId(e.target.value)}
+                  style={{
+                    flex: 1,
+                    padding: '6px 10px',
+                    borderRadius: '5px',
+                    border: '1px solid var(--border, #e3e6ea)',
+                    background: 'var(--surface, #ffffff)',
+                    color: 'var(--text-primary, #232425)',
+                    outline: 'none',
+                    fontSize: '12.5px',
+                  }}
+                >
+                  {accounts.map((acc) => (
+                    <option key={acc.id} value={acc.id}>
+                      {acc.name} &lt;{acc.email}&gt;{acc.isDefault ? ' (Mặc định)' : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <span style={{ width: '56px', fontSize: '12.5px', color: 'var(--text-secondary, #606366)', fontWeight: 600 }}>Đến:</span>
+              <span
+                style={{
+                  width: '56px',
+                  fontSize: '12.5px',
+                  color: 'var(--text-secondary, #606366)',
+                  fontWeight: 600,
+                }}
+              >
+                Đến:
+              </span>
               <input
                 type="text"
                 value={to}
@@ -398,7 +501,16 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
 
             {showCc && (
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <span style={{ width: '56px', fontSize: '12.5px', color: 'var(--text-secondary, #606366)', fontWeight: 600 }}>Cc:</span>
+                <span
+                  style={{
+                    width: '56px',
+                    fontSize: '12.5px',
+                    color: 'var(--text-secondary, #606366)',
+                    fontWeight: 600,
+                  }}
+                >
+                  Cc:
+                </span>
                 <input
                   type="text"
                   value={cc}
@@ -437,7 +549,16 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
 
             {showBcc && (
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <span style={{ width: '56px', fontSize: '12.5px', color: 'var(--text-secondary, #606366)', fontWeight: 600 }}>Bcc:</span>
+                <span
+                  style={{
+                    width: '56px',
+                    fontSize: '12.5px',
+                    color: 'var(--text-secondary, #606366)',
+                    fontWeight: 600,
+                  }}
+                >
+                  Bcc:
+                </span>
                 <input
                   type="text"
                   value={bcc}
@@ -476,7 +597,16 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span style={{ width: '56px', fontSize: '12.5px', color: 'var(--text-secondary, #606366)', fontWeight: 600 }}>Tiêu đề:</span>
+            <span
+              style={{
+                width: '56px',
+                fontSize: '12.5px',
+                color: 'var(--text-secondary, #606366)',
+                fontWeight: 600,
+              }}
+            >
+              Tiêu đề:
+            </span>
             <input
               type="text"
               value={subject}
@@ -513,7 +643,16 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
               type="button"
               onClick={() => execCmd('undo')}
               title="Hoàn tác (Undo - Ctrl+Z)"
-              style={{ padding: '4px 6px', cursor: 'pointer', background: 'var(--surface, #ffffff)', border: '1px solid var(--border, #e3e6ea)', borderRadius: '4px', color: 'var(--text-primary, #232425)', display: 'flex', alignItems: 'center' }}
+              style={{
+                padding: '4px 6px',
+                cursor: 'pointer',
+                background: 'var(--surface, #ffffff)',
+                border: '1px solid var(--border, #e3e6ea)',
+                borderRadius: '4px',
+                color: 'var(--text-primary, #232425)',
+                display: 'flex',
+                alignItems: 'center',
+              }}
             >
               <IconUndo size={13} />
             </button>
@@ -521,12 +660,28 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
               type="button"
               onClick={() => execCmd('redo')}
               title="Làm lại (Redo - Ctrl+Y)"
-              style={{ padding: '4px 6px', cursor: 'pointer', background: 'var(--surface, #ffffff)', border: '1px solid var(--border, #e3e6ea)', borderRadius: '4px', color: 'var(--text-primary, #232425)', display: 'flex', alignItems: 'center' }}
+              style={{
+                padding: '4px 6px',
+                cursor: 'pointer',
+                background: 'var(--surface, #ffffff)',
+                border: '1px solid var(--border, #e3e6ea)',
+                borderRadius: '4px',
+                color: 'var(--text-primary, #232425)',
+                display: 'flex',
+                alignItems: 'center',
+              }}
             >
               <IconRedo size={13} />
             </button>
 
-            <div style={{ width: '1px', height: '18px', backgroundColor: 'var(--border, #e3e6ea)', margin: '0 2px' }} />
+            <div
+              style={{
+                width: '1px',
+                height: '18px',
+                backgroundColor: 'var(--border, #e3e6ea)',
+                margin: '0 2px',
+              }}
+            />
 
             {/* Font Family Selector */}
             <select
@@ -581,14 +736,30 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
               <option value="6">24px</option>
             </select>
 
-            <div style={{ width: '1px', height: '18px', backgroundColor: 'var(--border, #e3e6ea)', margin: '0 2px' }} />
+            <div
+              style={{
+                width: '1px',
+                height: '18px',
+                backgroundColor: 'var(--border, #e3e6ea)',
+                margin: '0 2px',
+              }}
+            />
 
             {/* Bold, Italic, Underline, Strikethrough */}
             <button
               type="button"
               onClick={() => execCmd('bold')}
               title="Đậm (Ctrl+B)"
-              style={{ padding: '3px 8px', fontWeight: 'bold', cursor: 'pointer', background: 'var(--surface, #ffffff)', border: '1px solid var(--border, #e3e6ea)', borderRadius: '4px', color: 'var(--text-primary, #232425)', fontSize: '12px' }}
+              style={{
+                padding: '3px 8px',
+                fontWeight: 'bold',
+                cursor: 'pointer',
+                background: 'var(--surface, #ffffff)',
+                border: '1px solid var(--border, #e3e6ea)',
+                borderRadius: '4px',
+                color: 'var(--text-primary, #232425)',
+                fontSize: '12px',
+              }}
             >
               B
             </button>
@@ -596,7 +767,16 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
               type="button"
               onClick={() => execCmd('italic')}
               title="Nghiêng (Ctrl+I)"
-              style={{ padding: '3px 8px', fontStyle: 'italic', cursor: 'pointer', background: 'var(--surface, #ffffff)', border: '1px solid var(--border, #e3e6ea)', borderRadius: '4px', color: 'var(--text-primary, #232425)', fontSize: '12px' }}
+              style={{
+                padding: '3px 8px',
+                fontStyle: 'italic',
+                cursor: 'pointer',
+                background: 'var(--surface, #ffffff)',
+                border: '1px solid var(--border, #e3e6ea)',
+                borderRadius: '4px',
+                color: 'var(--text-primary, #232425)',
+                fontSize: '12px',
+              }}
             >
               I
             </button>
@@ -604,7 +784,16 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
               type="button"
               onClick={() => execCmd('underline')}
               title="Gạch chân (Ctrl+U)"
-              style={{ padding: '3px 8px', textDecoration: 'underline', cursor: 'pointer', background: 'var(--surface, #ffffff)', border: '1px solid var(--border, #e3e6ea)', borderRadius: '4px', color: 'var(--text-primary, #232425)', fontSize: '12px' }}
+              style={{
+                padding: '3px 8px',
+                textDecoration: 'underline',
+                cursor: 'pointer',
+                background: 'var(--surface, #ffffff)',
+                border: '1px solid var(--border, #e3e6ea)',
+                borderRadius: '4px',
+                color: 'var(--text-primary, #232425)',
+                fontSize: '12px',
+              }}
             >
               U
             </button>
@@ -612,38 +801,95 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
               type="button"
               onClick={() => execCmd('strikeThrough')}
               title="Gạch ngang"
-              style={{ padding: '3px 8px', textDecoration: 'line-through', cursor: 'pointer', background: 'var(--surface, #ffffff)', border: '1px solid var(--border, #e3e6ea)', borderRadius: '4px', color: 'var(--text-primary, #232425)', fontSize: '12px' }}
+              style={{
+                padding: '3px 8px',
+                textDecoration: 'line-through',
+                cursor: 'pointer',
+                background: 'var(--surface, #ffffff)',
+                border: '1px solid var(--border, #e3e6ea)',
+                borderRadius: '4px',
+                color: 'var(--text-primary, #232425)',
+                fontSize: '12px',
+              }}
             >
               S
             </button>
 
             {/* Font Color & Highlight */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '2px', background: 'var(--surface, #ffffff)', border: '1px solid var(--border, #e3e6ea)', borderRadius: '4px', padding: '2px 4px' }}>
-              <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-secondary, #606366)' }}>Màu:</span>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '2px',
+                background: 'var(--surface, #ffffff)',
+                border: '1px solid var(--border, #e3e6ea)',
+                borderRadius: '4px',
+                padding: '2px 4px',
+              }}
+            >
+              <span
+                style={{
+                  fontSize: '11px',
+                  fontWeight: 700,
+                  color: 'var(--text-secondary, #606366)',
+                }}
+              >
+                Màu:
+              </span>
               <input
                 type="color"
                 defaultValue="#232425"
                 onChange={(e) => execCmd('foreColor', e.target.value)}
                 title="Màu chữ"
-                style={{ width: '18px', height: '18px', border: 'none', padding: 0, cursor: 'pointer', background: 'transparent' }}
+                style={{
+                  width: '18px',
+                  height: '18px',
+                  border: 'none',
+                  padding: 0,
+                  cursor: 'pointer',
+                  background: 'transparent',
+                }}
               />
               <input
                 type="color"
                 defaultValue="#ffff00"
                 onChange={(e) => execCmd('hiliteColor', e.target.value)}
                 title="Màu nền làm nổi bật (Highlight)"
-                style={{ width: '18px', height: '18px', border: 'none', padding: 0, cursor: 'pointer', background: 'transparent' }}
+                style={{
+                  width: '18px',
+                  height: '18px',
+                  border: 'none',
+                  padding: 0,
+                  cursor: 'pointer',
+                  background: 'transparent',
+                }}
               />
             </div>
 
-            <div style={{ width: '1px', height: '18px', backgroundColor: 'var(--border, #e3e6ea)', margin: '0 2px' }} />
+            <div
+              style={{
+                width: '1px',
+                height: '18px',
+                backgroundColor: 'var(--border, #e3e6ea)',
+                margin: '0 2px',
+              }}
+            />
 
             {/* Text Alignment */}
             <button
               type="button"
               onClick={() => execCmd('justifyLeft')}
               title="Căn trái"
-              style={{ padding: '4px 6px', cursor: 'pointer', background: 'var(--surface, #ffffff)', border: '1px solid var(--border, #e3e6ea)', borderRadius: '4px', color: 'var(--text-primary, #232425)', display: 'flex', alignItems: 'center' }}
+              style={{
+                padding: '4px 6px',
+                cursor: 'pointer',
+                background: 'var(--surface, #ffffff)',
+                border: '1px solid var(--border, #e3e6ea)',
+                borderRadius: '4px',
+                color: 'var(--text-primary, #232425)',
+                display: 'flex',
+                alignItems: 'center',
+              }}
             >
               <IconAlignLeft size={13} />
             </button>
@@ -651,7 +897,16 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
               type="button"
               onClick={() => execCmd('justifyCenter')}
               title="Căn giữa"
-              style={{ padding: '4px 6px', cursor: 'pointer', background: 'var(--surface, #ffffff)', border: '1px solid var(--border, #e3e6ea)', borderRadius: '4px', color: 'var(--text-primary, #232425)', display: 'flex', alignItems: 'center' }}
+              style={{
+                padding: '4px 6px',
+                cursor: 'pointer',
+                background: 'var(--surface, #ffffff)',
+                border: '1px solid var(--border, #e3e6ea)',
+                borderRadius: '4px',
+                color: 'var(--text-primary, #232425)',
+                display: 'flex',
+                alignItems: 'center',
+              }}
             >
               <IconAlignCenter size={13} />
             </button>
@@ -659,7 +914,16 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
               type="button"
               onClick={() => execCmd('justifyRight')}
               title="Căn phải"
-              style={{ padding: '4px 6px', cursor: 'pointer', background: 'var(--surface, #ffffff)', border: '1px solid var(--border, #e3e6ea)', borderRadius: '4px', color: 'var(--text-primary, #232425)', display: 'flex', alignItems: 'center' }}
+              style={{
+                padding: '4px 6px',
+                cursor: 'pointer',
+                background: 'var(--surface, #ffffff)',
+                border: '1px solid var(--border, #e3e6ea)',
+                borderRadius: '4px',
+                color: 'var(--text-primary, #232425)',
+                display: 'flex',
+                alignItems: 'center',
+              }}
             >
               <IconAlignRight size={13} />
             </button>
@@ -667,19 +931,44 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
               type="button"
               onClick={() => execCmd('justifyFull')}
               title="Căn đều 2 bên"
-              style={{ padding: '4px 6px', cursor: 'pointer', background: 'var(--surface, #ffffff)', border: '1px solid var(--border, #e3e6ea)', borderRadius: '4px', color: 'var(--text-primary, #232425)', display: 'flex', alignItems: 'center' }}
+              style={{
+                padding: '4px 6px',
+                cursor: 'pointer',
+                background: 'var(--surface, #ffffff)',
+                border: '1px solid var(--border, #e3e6ea)',
+                borderRadius: '4px',
+                color: 'var(--text-primary, #232425)',
+                display: 'flex',
+                alignItems: 'center',
+              }}
             >
               <IconAlignJustify size={13} />
             </button>
 
-            <div style={{ width: '1px', height: '18px', backgroundColor: 'var(--border, #e3e6ea)', margin: '0 2px' }} />
+            <div
+              style={{
+                width: '1px',
+                height: '18px',
+                backgroundColor: 'var(--border, #e3e6ea)',
+                margin: '0 2px',
+              }}
+            />
 
             {/* Lists */}
             <button
               type="button"
               onClick={() => execCmd('insertUnorderedList')}
               title="Danh sách dấu chấm"
-              style={{ padding: '4px 6px', cursor: 'pointer', background: 'var(--surface, #ffffff)', border: '1px solid var(--border, #e3e6ea)', borderRadius: '4px', color: 'var(--text-primary, #232425)', display: 'flex', alignItems: 'center' }}
+              style={{
+                padding: '4px 6px',
+                cursor: 'pointer',
+                background: 'var(--surface, #ffffff)',
+                border: '1px solid var(--border, #e3e6ea)',
+                borderRadius: '4px',
+                color: 'var(--text-primary, #232425)',
+                display: 'flex',
+                alignItems: 'center',
+              }}
             >
               <IconList size={13} />
             </button>
@@ -687,7 +976,16 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
               type="button"
               onClick={() => execCmd('insertOrderedList')}
               title="Danh sách số"
-              style={{ padding: '4px 6px', cursor: 'pointer', background: 'var(--surface, #ffffff)', border: '1px solid var(--border, #e3e6ea)', borderRadius: '4px', color: 'var(--text-primary, #232425)', display: 'flex', alignItems: 'center' }}
+              style={{
+                padding: '4px 6px',
+                cursor: 'pointer',
+                background: 'var(--surface, #ffffff)',
+                border: '1px solid var(--border, #e3e6ea)',
+                borderRadius: '4px',
+                color: 'var(--text-primary, #232425)',
+                display: 'flex',
+                alignItems: 'center',
+              }}
             >
               <IconListOrdered size={13} />
             </button>
@@ -695,7 +993,16 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
               type="button"
               onClick={() => execCmd('formatBlock', 'blockquote')}
               title="Khối trích dẫn (Quote)"
-              style={{ padding: '4px 6px', cursor: 'pointer', background: 'var(--surface, #ffffff)', border: '1px solid var(--border, #e3e6ea)', borderRadius: '4px', color: 'var(--text-primary, #232425)', display: 'flex', alignItems: 'center' }}
+              style={{
+                padding: '4px 6px',
+                cursor: 'pointer',
+                background: 'var(--surface, #ffffff)',
+                border: '1px solid var(--border, #e3e6ea)',
+                borderRadius: '4px',
+                color: 'var(--text-primary, #232425)',
+                display: 'flex',
+                alignItems: 'center',
+              }}
             >
               <IconQuote size={13} />
             </button>
@@ -703,12 +1010,28 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
               type="button"
               onClick={() => execCmd('formatBlock', 'pre')}
               title="Mã nguồn (Code Block)"
-              style={{ padding: '4px 6px', cursor: 'pointer', background: 'var(--surface, #ffffff)', border: '1px solid var(--border, #e3e6ea)', borderRadius: '4px', color: 'var(--text-primary, #232425)', display: 'flex', alignItems: 'center' }}
+              style={{
+                padding: '4px 6px',
+                cursor: 'pointer',
+                background: 'var(--surface, #ffffff)',
+                border: '1px solid var(--border, #e3e6ea)',
+                borderRadius: '4px',
+                color: 'var(--text-primary, #232425)',
+                display: 'flex',
+                alignItems: 'center',
+              }}
             >
               <IconCode size={13} />
             </button>
 
-            <div style={{ width: '1px', height: '18px', backgroundColor: 'var(--border, #e3e6ea)', margin: '0 2px' }} />
+            <div
+              style={{
+                width: '1px',
+                height: '18px',
+                backgroundColor: 'var(--border, #e3e6ea)',
+                margin: '0 2px',
+              }}
+            />
 
             {/* Insert Elements: Link, Table, Image */}
             <button
@@ -718,7 +1041,16 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
                 if (url) execCmd('createLink', url)
               }}
               title="Chèn liên kết"
-              style={{ padding: '4px 6px', cursor: 'pointer', background: 'var(--surface, #ffffff)', border: '1px solid var(--border, #e3e6ea)', borderRadius: '4px', color: 'var(--text-primary, #232425)', display: 'flex', alignItems: 'center' }}
+              style={{
+                padding: '4px 6px',
+                cursor: 'pointer',
+                background: 'var(--surface, #ffffff)',
+                border: '1px solid var(--border, #e3e6ea)',
+                borderRadius: '4px',
+                color: 'var(--text-primary, #232425)',
+                display: 'flex',
+                alignItems: 'center',
+              }}
             >
               <IconLink size={13} />
             </button>
@@ -726,7 +1058,16 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
               type="button"
               onClick={insertTable}
               title="Chèn bảng dữ liệu (Table)"
-              style={{ padding: '4px 6px', cursor: 'pointer', background: 'var(--surface, #ffffff)', border: '1px solid var(--border, #e3e6ea)', borderRadius: '4px', color: 'var(--text-primary, #232425)', display: 'flex', alignItems: 'center' }}
+              style={{
+                padding: '4px 6px',
+                cursor: 'pointer',
+                background: 'var(--surface, #ffffff)',
+                border: '1px solid var(--border, #e3e6ea)',
+                borderRadius: '4px',
+                color: 'var(--text-primary, #232425)',
+                display: 'flex',
+                alignItems: 'center',
+              }}
             >
               <IconTable size={13} />
             </button>
@@ -737,12 +1078,28 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
                 if (imgUrl) execCmd('insertImage', imgUrl)
               }}
               title="Chèn ảnh qua liên kết"
-              style={{ padding: '4px 6px', cursor: 'pointer', background: 'var(--surface, #ffffff)', border: '1px solid var(--border, #e3e6ea)', borderRadius: '4px', color: 'var(--text-primary, #232425)', display: 'flex', alignItems: 'center' }}
+              style={{
+                padding: '4px 6px',
+                cursor: 'pointer',
+                background: 'var(--surface, #ffffff)',
+                border: '1px solid var(--border, #e3e6ea)',
+                borderRadius: '4px',
+                color: 'var(--text-primary, #232425)',
+                display: 'flex',
+                alignItems: 'center',
+              }}
             >
               <IconImage size={13} />
             </button>
 
-            <div style={{ width: '1px', height: '18px', backgroundColor: 'var(--border, #e3e6ea)', margin: '0 2px' }} />
+            <div
+              style={{
+                width: '1px',
+                height: '18px',
+                backgroundColor: 'var(--border, #e3e6ea)',
+                margin: '0 2px',
+              }}
+            />
 
             {/* Signature Dropdown (Outlook Parity) */}
             <div style={{ position: 'relative' }}>
@@ -756,10 +1113,16 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
                 style={{
                   padding: '3px 8px',
                   cursor: 'pointer',
-                  background: showSignatureMenu ? 'var(--mail-primary-blue-soft, #e5f3fc)' : 'var(--surface, #ffffff)',
-                  border: showSignatureMenu ? '1px solid var(--mail-primary-blue, #0077cd)' : '1px solid var(--border, #e3e6ea)',
+                  background: showSignatureMenu
+                    ? 'var(--mail-primary-blue-soft, #e5f3fc)'
+                    : 'var(--surface, #ffffff)',
+                  border: showSignatureMenu
+                    ? '1px solid var(--mail-primary-blue, #0077cd)'
+                    : '1px solid var(--border, #e3e6ea)',
                   borderRadius: '4px',
-                  color: showSignatureMenu ? 'var(--mail-primary-blue, #0077cd)' : 'var(--text-primary, #232425)',
+                  color: showSignatureMenu
+                    ? 'var(--mail-primary-blue, #0077cd)'
+                    : 'var(--text-primary, #232425)',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '4px',
@@ -787,7 +1150,15 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
                     padding: '4px 0',
                   }}
                 >
-                  <div style={{ padding: '6px 12px', fontSize: '11px', fontWeight: 700, color: 'var(--text-secondary, #606366)', borderBottom: '1px solid var(--border, #e3e6ea)' }}>
+                  <div
+                    style={{
+                      padding: '6px 12px',
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      color: 'var(--text-secondary, #606366)',
+                      borderBottom: '1px solid var(--border, #e3e6ea)',
+                    }}
+                  >
                     DANH SÁCH CHỮ KÝ
                   </div>
                   {signatures.map((sig) => (
@@ -815,11 +1186,26 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
                         e.currentTarget.style.backgroundColor = 'transparent'
                       }}
                     >
-                      <span style={{ fontWeight: sig.isDefault ? 600 : 400, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <span
+                        style={{
+                          fontWeight: sig.isDefault ? 600 : 400,
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
                         {sig.name}
                       </span>
                       {sig.isDefault && (
-                        <span style={{ fontSize: '10px', color: 'var(--mail-primary-blue, #0077cd)', fontWeight: 600 }}>Mặc định</span>
+                        <span
+                          style={{
+                            fontSize: '10px',
+                            color: 'var(--mail-primary-blue, #0077cd)',
+                            fontWeight: 600,
+                          }}
+                        >
+                          Mặc định
+                        </span>
                       )}
                     </button>
                   ))}
@@ -839,10 +1225,16 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
                 style={{
                   padding: '3px 8px',
                   cursor: 'pointer',
-                  background: showTemplateMenu ? 'var(--mail-primary-blue-soft, #e5f3fc)' : 'var(--surface, #ffffff)',
-                  border: showTemplateMenu ? '1px solid var(--mail-primary-blue, #0077cd)' : '1px solid var(--border, #e3e6ea)',
+                  background: showTemplateMenu
+                    ? 'var(--mail-primary-blue-soft, #e5f3fc)'
+                    : 'var(--surface, #ffffff)',
+                  border: showTemplateMenu
+                    ? '1px solid var(--mail-primary-blue, #0077cd)'
+                    : '1px solid var(--border, #e3e6ea)',
                   borderRadius: '4px',
-                  color: showTemplateMenu ? 'var(--mail-primary-blue, #0077cd)' : 'var(--text-primary, #232425)',
+                  color: showTemplateMenu
+                    ? 'var(--mail-primary-blue, #0077cd)'
+                    : 'var(--text-primary, #232425)',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '4px',
@@ -870,7 +1262,15 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
                     padding: '4px 0',
                   }}
                 >
-                  <div style={{ padding: '6px 12px', fontSize: '11px', fontWeight: 700, color: 'var(--text-secondary, #606366)', borderBottom: '1px solid var(--border, #e3e6ea)' }}>
+                  <div
+                    style={{
+                      padding: '6px 12px',
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      color: 'var(--text-secondary, #606366)',
+                      borderBottom: '1px solid var(--border, #e3e6ea)',
+                    }}
+                  >
                     MẪU EMAIL CHUẨN (TEMPLATES)
                   </div>
                   {templates.map((tpl) => (
@@ -896,11 +1296,26 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
                         e.currentTarget.style.backgroundColor = 'transparent'
                       }}
                     >
-                      <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-primary, #232425)' }}>
+                      <div
+                        style={{
+                          fontSize: '12px',
+                          fontWeight: 600,
+                          color: 'var(--text-primary, #232425)',
+                        }}
+                      >
                         {tpl.title}
                       </div>
-                      <div style={{ fontSize: '10.5px', color: 'var(--text-muted, #878e96)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        {tpl.category ? `[${tpl.category}] ` : ''}{tpl.subject}
+                      <div
+                        style={{
+                          fontSize: '10.5px',
+                          color: 'var(--text-muted, #878e96)',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {tpl.category ? `[${tpl.category}] ` : ''}
+                        {tpl.subject}
                       </div>
                     </button>
                   ))}
@@ -1030,4 +1445,3 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
     </div>
   )
 }
-

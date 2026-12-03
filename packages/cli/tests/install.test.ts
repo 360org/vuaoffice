@@ -173,7 +173,7 @@ describe('installCliLink', () => {
     expect(r.status).toBe('unwritable')
     expect(r.location).toBe(join(absent, 'genoffice'))
     expect(r.manual).toContain('mkdir -p /usr/local/bin')
-    expect(defaultCandidateDirs('darwin')[0]).toBe('/usr/local/bin')
+    expect(defaultCandidateDirs('darwin', {}, () => false)[0]).toBe('/usr/local/bin')
 
     // inspect agrees with install: a later writable candidate counts
     const brew = join(dir, 'brew-bin')
@@ -196,9 +196,9 @@ describe('installCliLink', () => {
       '/usr/local/bin',
       join(home, '.local', 'bin'),
     ])
-    expect(defaultCandidateDirs('darwin', { HOME: home, XDG_BIN_HOME: join(home, 'bin') })).toEqual(
-      ['/usr/local/bin', join(home, 'bin'), join(home, '.local', 'bin')],
-    )
+    expect(
+      defaultCandidateDirs('darwin', { HOME: home, XDG_BIN_HOME: join(home, 'bin') }, () => false),
+    ).toEqual(['/usr/local/bin', join(home, 'bin'), join(home, '.local', 'bin')])
     expect(defaultCandidateDirs('linux', { HOME: home, XDG_BIN_HOME: 'relative/bin' })).toEqual([
       '/usr/local/bin',
       join(home, '.local', 'bin'),

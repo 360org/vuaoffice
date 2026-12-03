@@ -2,6 +2,7 @@ import type { SQLiteMailStorage } from '../db/sqlite-storage'
 import { NativeImapClient, NativePop3Client, NativeSmtpClient } from './mail-protocol-client'
 import type { TokenStore } from '../auth/token-store'
 import { OAuthClient } from '../auth/oauth-client'
+import type { TestAccountConnectionInput, TestAccountConnectionResult } from '../../shared/types'
 
 export interface SyncStatus {
   isSyncing: boolean
@@ -20,11 +21,13 @@ export interface SyncStatus {
 export class MailSyncOrchestrator {
   private isSyncing = false
   private lastSyncTime: number | null = null
+  private lastSyncedCount = 0
+  private lastError: string | null = null
   private syncTimer: NodeJS.Timeout | null = null
 
   constructor(
     private storage: SQLiteMailStorage,
-    private tokenStore: TokenStore
+    private tokenStore: TokenStore,
   ) {}
 
   startSyncLoop(intervalMs = 60000): void {
@@ -42,6 +45,63 @@ export class MailSyncOrchestrator {
     }
   }
 
+  async testAccountConnection(
+    input: TestAccountConnectionInput,
+  ): Promise<TestAccountConnectionResult> {
+    const storedCreds = input.accountId ? this.tokenStore.getCredentials(input.accountId) : null
+    const pass = input.password?.trim() || storedCreds?.appPassword
+    const accessToken = storedCreds?.accessToken
+    const authType =
+      !input.password?.trim() && storedCreds?.authType ? storedCreds.authType : 'password'
+    const user = input.username?.trim() || input.email.trim()
+
+    const usePop3 = input.incomingProtocol === 'pop3'
+    const inPort = Number(input.imapPort) || (usePop3 ? 995 : 993)
+    const inHost = input.imapHost.trim()
+
+    const incomingRes = usePop3
+      ? await new NativePop3Client({
+          host: inHost,
+          port: inPort,
+          tls: inPort === 995,
+          user,
+          pass,
+          accessToken,
+          authType,
+        }).testConnection()
+      : await new NativeImapClient({
+          host: inHost,
+          port: inPort,
+          tls: inPort === 993,
+          user,
+          pass,
+          accessToken,
+          authType,
+        }).testConnection()
+
+    let outgoingRes: { ok: boolean; message: string } | undefined
+    const smtpHost = input.smtpHost?.trim()
+    if (smtpHost) {
+      const smtpPort = Number(input.smtpPort) || 587
+      const res = await new NativeSmtpClient({
+        host: smtpHost,
+        port: smtpPort,
+        tls: smtpPort === 465,
+        user,
+        pass,
+        accessToken,
+        authType,
+      }).testConnection()
+      outgoingRes = { ok: res.ok, message: res.message }
+    }
+
+    return {
+      ok: incomingRes.ok && (!outgoingRes || outgoingRes.ok),
+      incoming: { ok: incomingRes.ok, message: incomingRes.message },
+      outgoing: outgoingRes,
+    }
+  }
+
   async syncAllAccounts(): Promise<SyncStatus> {
     if (this.isSyncing) {
       return this.getStatus()
@@ -53,9 +113,12 @@ export class MailSyncOrchestrator {
 
     try {
       // 1. Flush offline pending operations
-      await this.flushPendingOps()
+      const flushRes = await this.flushPendingOps()
+      if (flushRes.lastError) {
+        lastError = flushRes.lastError
+      }
 
-      // 2. Fetch new emails for all accounts
+      // 2. Fetch new emails for all configured accounts
       const accounts = this.storage.getAccounts()
       for (const acc of accounts) {
         const creds = this.tokenStore.getCredentials(acc.id)
@@ -63,25 +126,27 @@ export class MailSyncOrchestrator {
 
         // Auto-refresh token if expired (or within 5 mins of expiry)
         if (creds?.authType === 'oauth2' && creds.refreshToken) {
-          // Dùng đúng nhà cung cấp đã đăng nhập: tài khoản Outlook.com cá nhân lưu
-          // provider 'microsoft' nhưng phải refresh qua endpoint /consumers.
           const oauthProvider =
-            creds.oauthProvider ?? (acc.provider === 'google' || acc.provider === 'microsoft' ? acc.provider : null)
+            creds.oauthProvider ??
+            (acc.provider === 'google' || acc.provider === 'microsoft' ? acc.provider : null)
           const now = Date.now()
-          if (oauthProvider && (!creds.tokenExpiryEpochMs || creds.tokenExpiryEpochMs - now < 300000)) {
-            const refreshRes = await OAuthClient.refreshAccessToken(oauthProvider, creds.refreshToken)
+          if (
+            oauthProvider &&
+            (!creds.tokenExpiryEpochMs || creds.tokenExpiryEpochMs - now < 300000)
+          ) {
+            const refreshRes = await OAuthClient.refreshAccessToken(
+              oauthProvider,
+              creds.refreshToken,
+            )
             if (refreshRes.success && refreshRes.accessToken) {
               activeAccessToken = refreshRes.accessToken
               this.tokenStore.setCredentials(acc.id, {
                 ...creds,
                 accessToken: refreshRes.accessToken,
-                // Giữ token xoay vòng mới nếu nhà cung cấp cấp lại.
                 refreshToken: refreshRes.refreshToken ?? creds.refreshToken,
                 tokenExpiryEpochMs: Date.now() + (refreshRes.expiresIn || 3600) * 1000,
               })
             } else if (refreshRes.isPermanent) {
-              // Token bị thu hồi: xoá access token chết và báo lên UI để người dùng
-              // đăng nhập lại, thay vì lặng lẽ thử lại mỗi 60 giây mãi mãi.
               this.tokenStore.setCredentials(acc.id, {
                 ...creds,
                 accessToken: undefined,
@@ -93,43 +158,53 @@ export class MailSyncOrchestrator {
           }
         }
 
+        // Bỏ qua tài khoản demo mặc định chưa cấu hình mật khẩu/host để không làm nhiễu trạng thái lỗi của tài khoản thật
+        const hasCredential = Boolean(creds?.appPassword || activeAccessToken)
+        if (!hasCredential) {
+          const isSeededDemo =
+            (acc.id === 'acc_primary' || acc.id === 'acc_secondary') && !acc.imapHost
+          if (!isSeededDemo) {
+            lastError = `Tài khoản ${acc.email} chưa có mật khẩu hoặc token xác thực`
+          }
+          continue
+        }
+
         const domain = acc.email.split('@')[1] || '360.org.vn'
+        const usePop3 = acc.incomingProtocol === 'pop3'
         const imapHost =
           acc.imapHost ||
           (acc.provider === 'google'
             ? 'imap.gmail.com'
             : acc.provider === 'microsoft'
               ? 'outlook.office365.com'
-              : `imap.${domain}`)
+              : `${usePop3 ? 'pop' : 'imap'}.${domain}`)
 
-        const usePop3 = acc.incomingProtocol === 'pop3'
+        const incomingPort = acc.imapPort || (usePop3 ? 995 : 993)
         const authOptions = {
           host: imapHost,
-          user: acc.email,
+          user: acc.username || acc.email,
           pass: creds?.appPassword,
           accessToken: activeAccessToken,
           authType: creds?.authType || 'password',
         }
         const client = usePop3
-          ? new NativePop3Client({ ...authOptions, port: acc.imapPort || 995, tls: (acc.imapPort || 995) === 995 })
-          : new NativeImapClient({ ...authOptions, port: acc.imapPort || 993, tls: true })
+          ? new NativePop3Client({ ...authOptions, port: incomingPort, tls: incomingPort === 995 })
+          : new NativeImapClient({ ...authOptions, port: incomingPort, tls: incomingPort === 993 })
 
         try {
           const fetched = usePop3
-            ? await (client as NativePop3Client).connectAndFetchRecent(10)
-            : await (client as NativeImapClient).connectAndFetchRecent('INBOX', 10)
+            ? await (client as NativePop3Client).connectAndFetchRecent(25)
+            : await (client as NativeImapClient).connectAndFetchRecent('INBOX', 25)
           const inboxFolderId = this.storage.resolveFolderId(acc.id, 'inbox')
           const knownUids = new Set(this.storage.getEmails(inboxFolderId).map((e) => e.id))
           for (const item of fetched) {
-            // Chống trùng theo UID của máy chủ: hai thư khác nhau hoàn toàn có thể
-            // trùng tiêu đề (VD "Báo cáo hàng ngày"), so theo tiêu đề sẽ nuốt mất thư.
             if (!knownUids.has(item.uid)) {
               knownUids.add(item.uid)
               this.storage.insertEmailDirectly({
                 id: item.uid,
                 accountId: acc.id,
                 folderId: inboxFolderId,
-                senderName: item.from.split('@')[0],
+                senderName: item.fromName || item.from.split('@')[0],
                 senderEmail: item.from,
                 recipientEmails: [item.to],
                 subject: item.subject,
@@ -152,8 +227,11 @@ export class MailSyncOrchestrator {
       }
 
       this.lastSyncTime = Date.now()
+      this.lastSyncedCount = syncedCount
+      this.lastError = lastError
     } catch (err: any) {
       lastError = err?.message || 'Lỗi vòng lặp đồng bộ'
+      this.lastError = lastError
     } finally {
       this.isSyncing = false
     }
@@ -167,50 +245,87 @@ export class MailSyncOrchestrator {
     }
   }
 
-  private async flushPendingOps(): Promise<void> {
-    const pendingOps = this.storage.getPendingOps()
-    for (const op of pendingOps) {
-      try {
-        if (op.opType === 'send_draft') {
-          const payload = JSON.parse(op.payloadJson)
-          const creds = this.tokenStore.getCredentials(payload.accountId)
-          // Không được đoán máy chủ gửi: fallback cứng sẽ đẩy thư của MỌI khách hàng
-          // sang máy chủ Microsoft kèm thông tin đăng nhập. Thiếu cấu hình thì báo lỗi,
-          // op nằm lại hàng đợi để người dùng khai báo rồi gửi lại.
-          if (!payload.smtpHost) {
-            throw new Error(`Tài khoản ${payload.from || payload.accountId} chưa cấu hình máy chủ SMTP`)
-          }
-          const smtpPort = payload.smtpPort || 587
-          const smtpClient = new NativeSmtpClient({
-            host: payload.smtpHost,
-            port: smtpPort,
-            tls: smtpPort === 465,
-            user: payload.from,
-            pass: creds?.appPassword,
-            accessToken: creds?.accessToken,
-            authType: creds?.authType || 'password',
-          })
-          await smtpClient.sendMail({
-            from: payload.from,
-            to: payload.to,
-            subject: payload.subject,
-            bodyHtml: payload.bodyHtml,
-          })
-        }
-        this.storage.markOpCompleted(op.id)
-      } catch {
-        // Op stays pending for next retry cycle
-      }
+  private async executeSendOp(op: { id: string; payloadJson: string }): Promise<void> {
+    const payload = JSON.parse(op.payloadJson)
+    const acc = this.storage.getAccounts().find((a) => a.id === payload.accountId)
+    const creds = this.tokenStore.getCredentials(payload.accountId)
+
+    const smtpHost =
+      acc?.smtpHost ||
+      payload.smtpHost ||
+      (acc?.provider === 'google'
+        ? 'smtp.gmail.com'
+        : acc?.provider === 'microsoft'
+          ? 'smtp.office365.com'
+          : undefined)
+
+    const from = acc?.email || payload.from
+    if (!smtpHost) {
+      throw new Error(`Tài khoản ${from || payload.accountId} chưa cấu hình máy chủ SMTP`)
+    }
+
+    const smtpPort = acc?.smtpPort || payload.smtpPort || 587
+    const smtpClient = new NativeSmtpClient({
+      host: smtpHost,
+      port: smtpPort,
+      tls: smtpPort === 465,
+      user: acc?.username || from,
+      pass: creds?.appPassword,
+      accessToken: creds?.accessToken,
+      authType: creds?.authType || 'password',
+    })
+    await smtpClient.sendMail({
+      from,
+      to: payload.to,
+      cc: payload.cc,
+      bcc: payload.bcc,
+      subject: payload.subject,
+      bodyHtml: payload.bodyHtml,
+      attachments: payload.attachments,
+    })
+    this.storage.markOpCompleted(op.id)
+  }
+
+  async flushEmailSendNow(emailId: string): Promise<{ sent: boolean; error?: string }> {
+    const op = this.storage
+      .getPendingOps()
+      .find((o) => o.opType === 'send_draft' && o.emailId === emailId)
+    if (!op) return { sent: false, error: 'Không tìm thấy tác vụ gửi trong hàng đợi' }
+    try {
+      await this.executeSendOp(op)
+      this.lastError = null
+      return { sent: true }
+    } catch (err: any) {
+      const msg = err?.message || 'Gửi thư qua SMTP thất bại'
+      this.lastError = msg
+      return { sent: false, error: msg }
     }
   }
 
-  getStatus(syncedCount = 0): SyncStatus {
+  private async flushPendingOps(): Promise<{ lastError: string | null }> {
+    const pendingOps = this.storage.getPendingOps()
+    let lastError: string | null = null
+    for (const op of pendingOps) {
+      try {
+        if (op.opType === 'send_draft') {
+          await this.executeSendOp(op)
+        } else {
+          this.storage.markOpCompleted(op.id)
+        }
+      } catch (err: any) {
+        lastError = err?.message || 'Lỗi xử lý hàng đợi gửi thư'
+      }
+    }
+    return { lastError }
+  }
+
+  getStatus(syncedCount?: number): SyncStatus {
     return {
       isSyncing: this.isSyncing,
       lastSyncTimeIso: this.lastSyncTime ? new Date(this.lastSyncTime).toISOString() : null,
-      syncedCount,
+      syncedCount: syncedCount ?? this.lastSyncedCount,
       pendingOpsCount: this.storage.getPendingOpsCount(),
-      error: null,
+      error: this.lastError,
     }
   }
 }

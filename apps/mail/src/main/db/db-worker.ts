@@ -28,26 +28,102 @@ if (count === 0) {
   const accountId2 = 'acc_secondary'
   const now = Date.now()
 
-  db.prepare(`
+  db.prepare(
+    `
     INSERT INTO accounts (id, email, name, provider, is_default, created_at)
     VALUES (?, ?, ?, ?, 1, ?)
-  `).run(accountId, 'chau.le@360.org.vn', 'Châu Lê (360 CORP)', 'google', now)
+  `,
+  ).run(accountId, 'chau.le@360.org.vn', 'Châu Lê (360 CORP)', 'google', now)
 
-  db.prepare(`
+  db.prepare(
+    `
     INSERT INTO accounts (id, email, name, provider, is_default, created_at)
     VALUES (?, ?, ?, ?, 0, ?)
-  `).run(accountId2, 'ceo@vuahethong.com', 'Châu Lê (Vua Hệ Thống)', 'microsoft', now)
+  `,
+  ).run(accountId2, 'ceo@vuahethong.com', 'Châu Lê (Vua Hệ Thống)', 'microsoft', now)
 
   const folders = [
-    { id: 'f_inbox', accountId, name: 'Inbox', kind: 'inbox', icon: 'Inbox', unread: 2, total: 12, fav: 1 },
-    { id: 'f_drafts', accountId, name: 'Drafts', kind: 'drafts', icon: 'Drafts', unread: 0, total: 2, fav: 1 },
-    { id: 'f_sent', accountId, name: 'Sent Items', kind: 'sent', icon: 'Send', unread: 0, total: 25, fav: 1 },
-    { id: 'f_archive', accountId, name: 'Archive', kind: 'archive', icon: 'Archive', unread: 0, total: 40, fav: 0 },
-    { id: 'f_trash', accountId, name: 'Deleted Items', kind: 'trash', icon: 'Delete', unread: 0, total: 5, fav: 0 },
+    {
+      id: 'f_inbox',
+      accountId,
+      name: 'Inbox',
+      kind: 'inbox',
+      icon: 'Inbox',
+      unread: 2,
+      total: 12,
+      fav: 1,
+    },
+    {
+      id: 'f_drafts',
+      accountId,
+      name: 'Drafts',
+      kind: 'drafts',
+      icon: 'Drafts',
+      unread: 0,
+      total: 2,
+      fav: 1,
+    },
+    {
+      id: 'f_sent',
+      accountId,
+      name: 'Sent Items',
+      kind: 'sent',
+      icon: 'Send',
+      unread: 0,
+      total: 25,
+      fav: 1,
+    },
+    {
+      id: 'f_archive',
+      accountId,
+      name: 'Archive',
+      kind: 'archive',
+      icon: 'Archive',
+      unread: 0,
+      total: 40,
+      fav: 0,
+    },
+    {
+      id: 'f_trash',
+      accountId,
+      name: 'Deleted Items',
+      kind: 'trash',
+      icon: 'Delete',
+      unread: 0,
+      total: 5,
+      fav: 0,
+    },
 
-    { id: 'f2_inbox', accountId: accountId2, name: 'Inbox', kind: 'inbox', icon: 'Inbox', unread: 4, total: 18, fav: 1 },
-    { id: 'f2_sent', accountId: accountId2, name: 'Sent Items', kind: 'sent', icon: 'Send', unread: 0, total: 10, fav: 1 },
-    { id: 'f2_archive', accountId: accountId2, name: 'Archive', kind: 'archive', icon: 'Archive', unread: 0, total: 15, fav: 0 },
+    {
+      id: 'f2_inbox',
+      accountId: accountId2,
+      name: 'Inbox',
+      kind: 'inbox',
+      icon: 'Inbox',
+      unread: 4,
+      total: 18,
+      fav: 1,
+    },
+    {
+      id: 'f2_sent',
+      accountId: accountId2,
+      name: 'Sent Items',
+      kind: 'sent',
+      icon: 'Send',
+      unread: 0,
+      total: 10,
+      fav: 1,
+    },
+    {
+      id: 'f2_archive',
+      accountId: accountId2,
+      name: 'Archive',
+      kind: 'archive',
+      icon: 'Archive',
+      unread: 0,
+      total: 15,
+      fav: 0,
+    },
   ]
 
   const folderStmt = db.prepare(`
@@ -64,13 +140,16 @@ if (count === 0) {
       id: 'msg_001',
       threadId: 'thread_001',
       folderId: 'f_inbox',
-      subject: 'Thông báo Kế hoạch Ra mắt GenOffice 0.6.7 & GenOffice Mail Module',
-      senderName: 'GenOffice Core Team',
+      subject: 'Thông báo Kế hoạch Ra mắt VuaOffice 0.6.7 & VuaOffice Mail Module',
+      senderName: 'VuaOffice Core Team',
       senderEmail: 'dev@360.org.vn',
       recipientSummary: 'Châu Lê, All Team',
-      snippet: 'Kính gửi Sếp Châu, hệ sinh thái GenOffice đã hoàn thiện bổ sung module GenOffice Mail theo chuẩn Outlook UI...',
-      bodyText: 'Kính gửi Sếp Châu,\n\nĐội ngũ phát triển GenOffice xin báo cáo tiến độ cập nhật GenOffice 0.6.7 với module GenOffice Mail:\n- Tích hợp giao diện 3-Pane Outlook phong cách hiện đại.\n- Bộ đệm dữ liệu SQLite Local-First, hỗ trợ tìm kiếm siêu tốc độ.\n- Sẵn sàng tích hợp trợ lý AI thông minh.\n\nTrân trọng,\nGenOffice Team',
-      bodyHtml: '<p>Kính gửi <b>Sếp Châu</b>,</p><p>Đội ngũ phát triển GenOffice xin báo cáo tiến độ cập nhật <b>GenOffice 0.6.7</b> với module <b>GenOffice Mail</b>:</p><ul><li>Tích hợp giao diện 3-Pane Outlook phong cách hiện đại.</li><li>Bộ đệm dữ liệu SQLite Local-First, hỗ trợ tìm kiếm siêu tốc độ.</li><li>Sẵn sàng tích hợp trợ lý AI thông minh.</li></ul><p>Trân trọng,<br><b>GenOffice Team</b></p>',
+      snippet:
+        'Kính gửi Sếp Châu, hệ sinh thái VuaOffice đã hoàn thiện bổ sung module VuaOffice Mail theo chuẩn Outlook UI...',
+      bodyText:
+        'Kính gửi Sếp Châu,\n\nĐội ngũ phát triển VuaOffice xin báo cáo tiến độ cập nhật VuaOffice 0.6.7 với module VuaOffice Mail:\n- Tích hợp giao diện 3-Pane Outlook phong cách hiện đại.\n- Bộ đệm dữ liệu SQLite Local-First, hỗ trợ tìm kiếm siêu tốc độ.\n- Sẵn sàng tích hợp trợ lý AI thông minh.\n\nTrân trọng,\nVuaOffice Team',
+      bodyHtml:
+        '<p>Kính gửi <b>Sếp Châu</b>,</p><p>Đội ngũ phát triển VuaOffice xin báo cáo tiến độ cập nhật <b>VuaOffice 0.6.7</b> với module <b>VuaOffice Mail</b>:</p><ul><li>Tích hợp giao diện 3-Pane Outlook phong cách hiện đại.</li><li>Bộ đệm dữ liệu SQLite Local-First, hỗ trợ tìm kiếm siêu tốc độ.</li><li>Sẵn sàng tích hợp trợ lý AI thông minh.</li></ul><p>Trân trọng,<br><b>VuaOffice Team</b></p>',
       receivedAt: now - 1000 * 60 * 15,
       isUnread: 1,
       isStarred: 1,
@@ -78,17 +157,17 @@ if (count === 0) {
       attachments: JSON.stringify([
         {
           id: 'att_01',
-          name: 'GenOffice-Architecture-Overview.pdf',
+          name: 'VuaOffice-Architecture-Overview.pdf',
           size: '2.4 MB',
           ext: 'pdf',
-          path: '/Volumes/DATA/DEV/GenOffice Mail/docs/mail/ARCH.md',
+          path: '/Volumes/DATA/DEV/VuaOffice Mail/docs/mail/ARCH.md',
         },
         {
           id: 'att_02',
-          name: 'GenOffice Mail-Specification.docx',
+          name: 'VuaOffice Mail-Specification.docx',
           size: '1.1 MB',
           ext: 'docx',
-          path: '/Volumes/DATA/DEV/GenOffice Mail/docs/mail/SPEC.md',
+          path: '/Volumes/DATA/DEV/VuaOffice Mail/docs/mail/SPEC.md',
         },
       ]),
     },
@@ -100,9 +179,12 @@ if (count === 0) {
       senderName: 'Nguyễn Văn A',
       senderEmail: 'anguyen@vuahethong.com',
       recipientSummary: 'ceo@vuahethong.com',
-      snippet: 'Báo cáo doanh thu tuần vừa qua của các cụm máy chủ SaaS đã tăng trưởng 25% so với cùng kỳ...',
-      bodyText: 'Chào anh Châu,\n\nEm gửi anh báo cáo KPIs tuần qua. Mọi chỉ số vận hành trên cluster vuahethong đều ổn định.\n\nThanks anh!',
-      bodyHtml: '<p>Chào anh Châu,</p><p>Em gửi anh báo cáo KPIs tuần qua. Mọi chỉ số vận hành trên cluster <code>vuahethong</code> đều ổn định.</p><p>Thanks anh!</p>',
+      snippet:
+        'Báo cáo doanh thu tuần vừa qua của các cụm máy chủ SaaS đã tăng trưởng 25% so với cùng kỳ...',
+      bodyText:
+        'Chào anh Châu,\n\nEm gửi anh báo cáo KPIs tuần qua. Mọi chỉ số vận hành trên cluster vuahethong đều ổn định.\n\nThanks anh!',
+      bodyHtml:
+        '<p>Chào anh Châu,</p><p>Em gửi anh báo cáo KPIs tuần qua. Mọi chỉ số vận hành trên cluster <code>vuahethong</code> đều ổn định.</p><p>Thanks anh!</p>',
       receivedAt: now - 1000 * 60 * 60 * 3,
       isUnread: 1,
       isStarred: 0,
@@ -121,9 +203,21 @@ if (count === 0) {
 
   for (const e of demoEmails) {
     emailStmt.run(
-      e.id, e.threadId, e.folderId, e.subject, e.senderName, e.senderEmail,
-      e.recipientSummary, e.snippet, e.bodyText, e.bodyHtml, e.receivedAt,
-      e.isUnread, e.isStarred, e.hasAttachments, e.attachments
+      e.id,
+      e.threadId,
+      e.folderId,
+      e.subject,
+      e.senderName,
+      e.senderEmail,
+      e.recipientSummary,
+      e.snippet,
+      e.bodyText,
+      e.bodyHtml,
+      e.receivedAt,
+      e.isUnread,
+      e.isStarred,
+      e.hasAttachments,
+      e.attachments,
     )
   }
 }
@@ -134,7 +228,11 @@ if (parentPort) {
       let result: any = null
       switch (req.action) {
         case 'listAccounts': {
-          result = db.prepare('SELECT id, email, name, provider, is_default as isDefault FROM accounts ORDER BY created_at ASC').all()
+          result = db
+            .prepare(
+              'SELECT id, email, name, provider, is_default as isDefault FROM accounts ORDER BY created_at ASC',
+            )
+            .all()
           break
         }
         case 'listFolders': {
@@ -188,7 +286,11 @@ if (parentPort) {
         }
         case 'getEmailBody': {
           const id = req.payload?.id
-          const row = db.prepare('SELECT id, body_text as bodyText, body_html as bodyHtml FROM emails WHERE id = ?').get(id) as any
+          const row = db
+            .prepare(
+              'SELECT id, body_text as bodyText, body_html as bodyHtml FROM emails WHERE id = ?',
+            )
+            .get(id) as any
           result = row ? { id: row.id, text: row.bodyText, html: row.bodyHtml } : null
           break
         }

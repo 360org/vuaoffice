@@ -15,7 +15,10 @@ export interface OAuthProviderConfig {
 
 // OAuth Client Configurations
 // Uses standard desktop Public Client credentials with PKCE (RFC 7636)
-export const OAUTH_CONFIGS: Record<'google' | 'microsoft' | 'microsoft_personal', OAuthProviderConfig> = {
+export const OAUTH_CONFIGS: Record<
+  'google' | 'microsoft' | 'microsoft_personal',
+  OAuthProviderConfig
+> = {
   google: {
     id: 'google',
     displayName: 'Google Workspace / Gmail',
@@ -23,12 +26,7 @@ export const OAUTH_CONFIGS: Record<'google' | 'microsoft' | 'microsoft_personal'
     tokenEndpoint: 'https://oauth2.googleapis.com/token',
     // Public Native Desktop Client ID for Thunderbird / standard mail clients
     clientId: '406964657835-aq8lmia8j95dhl1a2bvharmfk3t1hgqj.apps.googleusercontent.com',
-    scopes: [
-      'openid',
-      'profile',
-      'email',
-      'https://mail.google.com/',
-    ],
+    scopes: ['openid', 'profile', 'email', 'https://mail.google.com/'],
   },
   microsoft_personal: {
     id: 'microsoft_personal',
@@ -95,16 +93,12 @@ export class OAuthClient {
   private static escapeHtml(str: string): string {
     return str.replace(
       /[&<>"']/g,
-      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string
+      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string,
     )
   }
 
   private static base64URLEncode(buffer: Buffer): string {
-    return buffer
-      .toString('base64')
-      .replace(/\+/g, '-')
-      .replace(/\//g, '_')
-      .replace(/=+$/, '')
+    return buffer.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
   }
 
   private static sha256(str: string): Buffer {
@@ -125,7 +119,7 @@ export class OAuthClient {
    */
   static async startAuthorization(
     providerKey: 'google' | 'microsoft' | 'microsoft_personal',
-    loginHint?: string
+    loginHint?: string,
   ): Promise<OAuthResult> {
     const config = OAUTH_CONFIGS[providerKey]
     if (!config) {
@@ -180,7 +174,12 @@ export class OAuthClient {
 
             if (errorParam) {
               res.writeHead(400, { 'Content-Type': 'text/html; charset=utf-8' })
-              res.end(this.renderHtmlResponse(false, `Xác thực bị từ chối: ${this.escapeHtml(errorDesc || errorParam)}`))
+              res.end(
+                this.renderHtmlResponse(
+                  false,
+                  `Xác thực bị từ chối: ${this.escapeHtml(errorDesc || errorParam)}`,
+                ),
+              )
               clearTimeout(timeoutTimer)
               finish({ success: false, error: errorDesc || errorParam })
               return
@@ -210,12 +209,17 @@ export class OAuthClient {
               config,
               code,
               verifier,
-              redirectUri
+              redirectUri,
             )
 
             if (!tokenResult.success || !tokenResult.credentials) {
               res.writeHead(400, { 'Content-Type': 'text/html; charset=utf-8' })
-              res.end(this.renderHtmlResponse(false, this.escapeHtml(tokenResult.error || 'Trao đổi token thất bại')))
+              res.end(
+                this.renderHtmlResponse(
+                  false,
+                  this.escapeHtml(tokenResult.error || 'Trao đổi token thất bại'),
+                ),
+              )
               clearTimeout(timeoutTimer)
               finish(tokenResult)
               return
@@ -224,7 +228,7 @@ export class OAuthClient {
             // Extract User Info from ID Token or UserInfo Endpoint
             const userInfo = await OAuthClient.fetchUserInfo(
               config,
-              tokenResult.credentials.accessToken!
+              tokenResult.credentials.accessToken!,
             )
 
             const finalEmail = userInfo.email || loginHint || 'user@example.com'
@@ -234,8 +238,8 @@ export class OAuthClient {
             res.end(
               this.renderHtmlResponse(
                 true,
-                `Tài khoản <strong>${this.escapeHtml(finalEmail)}</strong> đã được xác thực an toàn.`
-              )
+                `Tài khoản <strong>${this.escapeHtml(finalEmail)}</strong> đã được xác thực an toàn.`,
+              ),
             )
 
             clearTimeout(timeoutTimer)
@@ -300,7 +304,7 @@ export class OAuthClient {
     config: OAuthProviderConfig,
     code: string,
     codeVerifier: string,
-    redirectUri: string
+    redirectUri: string,
   ): Promise<OAuthResult> {
     try {
       const bodyParams = new URLSearchParams({
@@ -366,7 +370,7 @@ export class OAuthClient {
    */
   static async refreshAccessToken(
     providerKey: 'google' | 'microsoft' | 'microsoft_personal',
-    refreshToken: string
+    refreshToken: string,
   ): Promise<{
     success: boolean
     accessToken?: string
@@ -426,7 +430,7 @@ export class OAuthClient {
    */
   private static async fetchUserInfo(
     config: OAuthProviderConfig,
-    accessToken: string
+    accessToken: string,
   ): Promise<{ email?: string; name?: string }> {
     try {
       if (config.id === 'google') {
@@ -459,7 +463,7 @@ export class OAuthClient {
 <html>
 <head>
   <meta charset="utf-8">
-  <title>GenOffice — ${title}</title>
+  <title>VuaOffice — ${title}</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; background: #f8fafc; color: #1e293b; }
     .card { background: #ffffff; padding: 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); text-align: center; max-width: 440px; border: 1px solid #e2e8f0; }
@@ -474,7 +478,7 @@ export class OAuthClient {
     <div class="icon">${icon}</div>
     <h2>${title}</h2>
     <p>${messageHtml}</p>
-    <div class="footer">Bạn có thể đóng tab trình duyệt này và quay lại ứng dụng <strong>GenOffice</strong>.</div>
+    <div class="footer">Bạn có thể đóng tab trình duyệt này và quay lại ứng dụng <strong>VuaOffice</strong>.</div>
   </div>
 </body>
 </html>`

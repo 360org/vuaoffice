@@ -30,7 +30,9 @@ export const ImportExportModal: React.FC<ImportExportModalProps> = ({
         setEmlContent(text)
         try {
           const parsed = parseEml(text)
-          setStatusMsg(`Đã nhận diện EML: "${parsed.subject}" từ ${parsed.from.name || parsed.from.address}`)
+          setStatusMsg(
+            `Đã nhận diện EML: "${parsed.subject}" từ ${parsed.from.name || parsed.from.address}`,
+          )
         } catch {
           setStatusMsg('Lỗi cú pháp EML.')
         }
@@ -98,7 +100,9 @@ export const ImportExportModal: React.FC<ImportExportModalProps> = ({
             borderBottom: '1px solid var(--border)',
           }}
         >
-          <span style={{ fontWeight: 600, fontSize: '14px' }}>Import & Export Mail Wizard (.eml / .pst)</span>
+          <span style={{ fontWeight: 600, fontSize: '14px' }}>
+            Import & Export Mail Wizard (.eml / .pst)
+          </span>
           <button
             onClick={onClose}
             style={{
@@ -116,9 +120,19 @@ export const ImportExportModal: React.FC<ImportExportModalProps> = ({
 
         <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
           {/* Tab Selection */}
-          <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid var(--border)', paddingBottom: '8px' }}>
+          <div
+            style={{
+              display: 'flex',
+              gap: '8px',
+              borderBottom: '1px solid var(--border)',
+              paddingBottom: '8px',
+            }}
+          >
             <button
-              onClick={() => { setActiveTab('eml'); setStatusMsg(null) }}
+              onClick={() => {
+                setActiveTab('eml')
+                setStatusMsg(null)
+              }}
               style={{
                 background: activeTab === 'eml' ? '#0078d4' : 'var(--surface-subtle)',
                 color: activeTab === 'eml' ? '#fff' : 'var(--text-primary)',
@@ -133,7 +147,10 @@ export const ImportExportModal: React.FC<ImportExportModalProps> = ({
               EML (RFC822 MIME)
             </button>
             <button
-              onClick={() => { setActiveTab('pst'); setStatusMsg(null) }}
+              onClick={() => {
+                setActiveTab('pst')
+                setStatusMsg(null)
+              }}
               style={{
                 background: activeTab === 'pst' ? '#0078d4' : 'var(--surface-subtle)',
                 color: activeTab === 'pst' ? '#fff' : 'var(--text-primary)',
@@ -151,7 +168,7 @@ export const ImportExportModal: React.FC<ImportExportModalProps> = ({
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             <span style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
-              Chọn file từ máy tính để import vào hộp thư GenOffice Mail:
+              Chọn file từ máy tính để import vào hộp thư VuaOffice Mail:
             </span>
             <input
               type="file"
@@ -163,7 +180,9 @@ export const ImportExportModal: React.FC<ImportExportModalProps> = ({
 
           {activeTab === 'eml' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>Hoặc dán trực tiếp mã nguồn EML RFC822:</span>
+              <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
+                Hoặc dán trực tiếp mã nguồn EML RFC822:
+              </span>
               <textarea
                 rows={6}
                 value={emlContent}

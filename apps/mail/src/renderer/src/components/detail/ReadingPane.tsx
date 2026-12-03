@@ -76,7 +76,11 @@ export const ReadingPane: React.FC<ReadingPaneProps> = ({
     return (
       <div
         className="mail-reading"
-        style={{ alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted, #878e96)' }}
+        style={{
+          alignItems: 'center',
+          justifyContent: 'center',
+          color: 'var(--text-muted, #878e96)',
+        }}
       >
         <IconMail size={48} color="var(--border-strong, #d0d4d9)" />
         <div style={{ marginTop: '12px', fontSize: '14px' }}>Chọn một email để đọc nội dung</div>
@@ -109,7 +113,15 @@ export const ReadingPane: React.FC<ReadingPaneProps> = ({
     <div className="mail-reading">
       {/* Top Reading Header with Outlook Action Buttons */}
       <div className="reading-header">
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px', marginBottom: '8px' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'flex-start',
+            justifyContent: 'space-between',
+            gap: '12px',
+            marginBottom: '8px',
+          }}
+        >
           <div className="reading-subject">{email.subject || '(Không có tiêu đề)'}</div>
 
           {/* Quick Action Toolbar (Parity with GensMail & Microsoft Outlook) */}
@@ -359,7 +371,16 @@ export const ReadingPane: React.FC<ReadingPaneProps> = ({
           marginBottom: '14px',
         }}
       >
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11.5px', fontWeight: 700, color: 'var(--mail-primary-blue, #0077cd)' }}>
+        <span
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '4px',
+            fontSize: '11.5px',
+            fontWeight: 700,
+            color: 'var(--mail-primary-blue, #0077cd)',
+          }}
+        >
           <IconSparkles size={13} />
           <span>Đề xuất AI:</span>
         </span>
@@ -407,9 +428,11 @@ export const ReadingPane: React.FC<ReadingPaneProps> = ({
         <div className="ai-summary-card">
           <div className="ai-summary-title">
             <IconSparkles size={14} color="var(--mail-primary-blue, #0077cd)" />
-            <span>Genspark AI Summary</span>
+            <span>VuaAI Pro Summary</span>
           </div>
-          <div className="ai-summary-text" style={{ whiteSpace: 'pre-line' }}>{aiSummary}</div>
+          <div className="ai-summary-text" style={{ whiteSpace: 'pre-line' }}>
+            {aiSummary}
+          </div>
         </div>
       )}
 
@@ -417,16 +440,25 @@ export const ReadingPane: React.FC<ReadingPaneProps> = ({
         <button
           type="button"
           className="ribbon-btn"
-          style={{ width: 'fit-content', marginBottom: '16px', border: '1px solid var(--border, #e3e6ea)', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+          style={{
+            width: 'fit-content',
+            marginBottom: '16px',
+            border: '1px solid var(--border, #e3e6ea)',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+          }}
           onClick={onTriggerAiSummary}
         >
           <IconSparkles size={14} color="var(--mail-primary-blue, #0077cd)" />
-          <span>Tóm tắt email này với Genspark AI</span>
+          <span>Tóm tắt email này với VuaAI Pro</span>
         </button>
       )}
 
       {isLoadingBody ? (
-        <div style={{ color: 'var(--text-muted, #878e96)', fontSize: '13px' }}>Đang nạp nội dung thư...</div>
+        <div style={{ color: 'var(--text-muted, #878e96)', fontSize: '13px' }}>
+          Đang nạp nội dung thư...
+        </div>
       ) : body?.html ? (
         <EmailHtmlFrame html={body.html} title={email.subject} />
       ) : (
@@ -436,7 +468,10 @@ export const ReadingPane: React.FC<ReadingPaneProps> = ({
       {/* Attachments Section with Enhanced Card Design */}
       {email.hasAttachments && email.attachments && email.attachments.length > 0 && (
         <div className="reading-attachments">
-          <div className="attachments-title" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <div
+            className="attachments-title"
+            style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
+          >
             <IconPaperclip size={14} color="var(--text-secondary, #606366)" />
             <span>Tệp đính kèm ({email.attachments.length})</span>
           </div>
@@ -457,8 +492,15 @@ export const ReadingPane: React.FC<ReadingPaneProps> = ({
               >
                 <IconFileText size={18} color="var(--mail-primary-blue, #0077cd)" />
                 <div>
-                  <div className="attachment-name" style={{ fontSize: '12px', fontWeight: 600 }}>{att.filename}</div>
-                  <div className="attachment-size" style={{ fontSize: '10.5px', color: 'var(--text-muted, #878e96)' }}>{formatFileSize(att.sizeBytes)}</div>
+                  <div className="attachment-name" style={{ fontSize: '12px', fontWeight: 600 }}>
+                    {att.filename}
+                  </div>
+                  <div
+                    className="attachment-size"
+                    style={{ fontSize: '10.5px', color: 'var(--text-muted, #878e96)' }}
+                  >
+                    {formatFileSize(att.sizeBytes)}
+                  </div>
                 </div>
                 <button
                   type="button"
@@ -489,7 +531,10 @@ export const ReadingPane: React.FC<ReadingPaneProps> = ({
 
       {/* AI Smart Reply Quick Suggestion Section */}
       <div className="smart-reply-bar">
-        <div className="smart-reply-title" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <div
+          className="smart-reply-title"
+          style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
+        >
           <IconSparkles size={14} color="var(--mail-primary-blue, #0077cd)" />
           <span>Gợi ý phản hồi nhanh AI (Smart Reply)</span>
         </div>
@@ -508,7 +553,13 @@ export const ReadingPane: React.FC<ReadingPaneProps> = ({
       </div>
 
       {/* Inline Quick Reply Box (Parity with GensMail & Outlook Web) */}
-      <div style={{ marginTop: '20px', borderTop: '1px solid var(--border, #e3e6ea)', paddingTop: '16px' }}>
+      <div
+        style={{
+          marginTop: '20px',
+          borderTop: '1px solid var(--border, #e3e6ea)',
+          paddingTop: '16px',
+        }}
+      >
         {!isQuickReplying ? (
           <div
             onClick={() => setIsQuickReplying(true)}
@@ -527,7 +578,9 @@ export const ReadingPane: React.FC<ReadingPaneProps> = ({
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <IconReply size={15} color="var(--text-secondary, #606366)" />
-              <span>Nhấp vào đây để trả lời <b>{email.senderName}</b>...</span>
+              <span>
+                Nhấp vào đây để trả lời <b>{email.senderName}</b>...
+              </span>
             </div>
             <div style={{ display: 'flex', gap: '8px' }}>
               <button
@@ -551,9 +604,30 @@ export const ReadingPane: React.FC<ReadingPaneProps> = ({
             </div>
           </div>
         ) : (
-          <div style={{ border: '1px solid var(--mail-primary-blue, #0077cd)', borderRadius: '8px', overflow: 'hidden', backgroundColor: 'var(--surface, #ffffff)', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
-            <div style={{ padding: '8px 14px', backgroundColor: 'var(--surface-subtle, #f6f7f9)', borderBottom: '1px solid var(--border, #e3e6ea)', fontSize: '12px', color: 'var(--text-secondary, #606366)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span>Trả lời tới: <b>{email.senderEmail}</b></span>
+          <div
+            style={{
+              border: '1px solid var(--mail-primary-blue, #0077cd)',
+              borderRadius: '8px',
+              overflow: 'hidden',
+              backgroundColor: 'var(--surface, #ffffff)',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+            }}
+          >
+            <div
+              style={{
+                padding: '8px 14px',
+                backgroundColor: 'var(--surface-subtle, #f6f7f9)',
+                borderBottom: '1px solid var(--border, #e3e6ea)',
+                fontSize: '12px',
+                color: 'var(--text-secondary, #606366)',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+              }}
+            >
+              <span>
+                Trả lời tới: <b>{email.senderEmail}</b>
+              </span>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <button
                   type="button"
@@ -586,7 +660,14 @@ export const ReadingPane: React.FC<ReadingPaneProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsQuickReplying(false)}
-                  style={{ border: 'none', background: 'none', color: 'var(--text-muted, #878e96)', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
+                  style={{
+                    border: 'none',
+                    background: 'none',
+                    color: 'var(--text-muted, #878e96)',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
                 >
                   <IconX size={14} />
                 </button>
@@ -609,7 +690,16 @@ export const ReadingPane: React.FC<ReadingPaneProps> = ({
               }}
               autoFocus
             />
-            <div style={{ padding: '8px 14px', borderTop: '1px solid var(--border, #e3e6ea)', display: 'flex', justifyContent: 'flex-end', gap: '8px', backgroundColor: 'var(--surface, #ffffff)' }}>
+            <div
+              style={{
+                padding: '8px 14px',
+                borderTop: '1px solid var(--border, #e3e6ea)',
+                display: 'flex',
+                justifyContent: 'flex-end',
+                gap: '8px',
+                backgroundColor: 'var(--surface, #ffffff)',
+              }}
+            >
               <button
                 type="button"
                 onClick={() => setIsQuickReplying(false)}
@@ -649,4 +739,3 @@ export const ReadingPane: React.FC<ReadingPaneProps> = ({
     </div>
   )
 }
-

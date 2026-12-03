@@ -1,6 +1,8 @@
 export const VUA_MAIL_IPC = {
   GET_ACCOUNTS: 'vua-mail:get-accounts',
   ADD_ACCOUNT: 'vua-mail:add-account',
+  UPDATE_ACCOUNT: 'vua-mail:update-account',
+  TEST_ACCOUNT_CONNECTION: 'vua-mail:test-account-connection',
   REMOVE_ACCOUNT: 'vua-mail:remove-account',
   SET_PRIMARY_ACCOUNT: 'vua-mail:set-primary-account',
   GET_FOLDERS: 'vua-mail:get-folders',
@@ -23,4 +25,3 @@ export const VUA_MAIL_IPC = {
   PRINT_EMAIL: 'vua-mail:print-email',
   SAVE_EMAIL_EML: 'vua-mail:save-email-eml',
 } as const
-

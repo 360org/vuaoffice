@@ -23,6 +23,7 @@ import {
   IconPlus,
   IconTrash,
 } from '../common/MailIcons'
+import { AccountConfigForm } from './AccountConfigForm'
 
 interface SettingsModalProps {
   isOpen: boolean
@@ -60,32 +61,27 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [currentSection, setCurrentSection] = useState<SettingsSection>('grid')
   const [isAddingAccount, setIsAddingAccount] = useState(false)
   const [addStep, setAddStep] = useState<AddAccountStep>('input_email')
+  const [editingAccount, setEditingAccount] = useState<EmailAccount | null>(null)
 
-  // Account state
-  const [provider, setProvider] = useState<'google' | 'microsoft' | 'custom_imap'>('custom_imap')
-  const [accName, setAccName] = useState('')
   const [accEmail, setAccEmail] = useState('')
-  const [accPassword, setAccPassword] = useState('')
-  const [imapHost, setImapHost] = useState('imap.360.org.vn')
-  const [imapPort, setImapPort] = useState(993)
-  const [incomingProtocol, setIncomingProtocol] = useState<'imap' | 'pop3'>('imap')
-  const [smtpHost, setSmtpHost] = useState('smtp.360.org.vn')
-  const [smtpPort, setSmtpPort] = useState(587)
   const [isSaving, setIsSaving] = useState(false)
   const [authStatus, setAuthStatus] = useState<string | null>(null)
 
   // Signatures state
-  const [signatures, setSignatures] = useState<Array<{ id: string; name: string; content: string; isDefault: boolean }>>([
+  const [signatures, setSignatures] = useState<
+    Array<{ id: string; name: string; content: string; isDefault: boolean }>
+  >([
     {
       id: 'sig_1',
       name: 'Chữ ký 360 CORP (Mặc định)',
-      content: '--\nTrân trọng,\nChâu Lê | 360 CORP\nEmail: chau.le@360.org.vn | Website: https://360.org.vn\nGenOffice Suite — Văn phòng thông minh thời đại AI',
+      content:
+        '--\nTrân trọng,\nChâu Lê | 360 CORP\nEmail: chau.le@360.org.vn | Website: https://360.org.vn\nVuaOffice Suite — Văn phòng thông minh thời đại AI',
       isDefault: true,
     },
     {
       id: 'sig_2',
       name: 'Chữ ký Ngắn gọn (Di động / Trả lời)',
-      content: 'Trân trọng,\nChâu Lê (Gửi từ GenOffice Mail)',
+      content: 'Trân trọng,\nChâu Lê (Gửi từ VuaOffice Mail)',
       isDefault: false,
     },
   ])
@@ -101,7 +97,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [showBadgeCount, setShowBadgeCount] = useState(true)
   const [aiAutoSummarize, setAiAutoSummarize] = useState(true)
   const [aiSmartReplyEnabled, setAiSmartReplyEnabled] = useState(true)
-  const [spamFilterLevel, setSpamFilterLevel] = useState<'standard' | 'strict' | 'exclusive'>('standard')
+  const [spamFilterLevel, setSpamFilterLevel] = useState<'standard' | 'strict' | 'exclusive'>(
+    'standard',
+  )
 
   // Blocked senders state
   const [blockedSenders, setBlockedSenders] = useState<string[]>([
@@ -111,7 +109,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [newBlockedInput, setNewBlockedInput] = useState('')
 
   // Mail Rules state
-  const [rules, setRules] = useState<Array<{ id: string; name: string; condition: string; action: string; enabled: boolean }>>([
+  const [rules, setRules] = useState<
+    Array<{ id: string; name: string; condition: string; action: string; enabled: boolean }>
+  >([
     {
       id: 'rule_1',
       name: 'Tự động gắn cờ email từ Ban Giám Đốc',
@@ -131,7 +131,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   // Categories state
   const [categories, setCategories] = useState([
     { id: 'cat_red', name: 'Khẩn cấp / Quan trọng', color: '#e11d48' },
-    { id: 'cat_blue', name: 'Dự án Genspark', color: '#0077cd' },
+    { id: 'cat_blue', name: 'Dự án VuaOffice', color: '#0077cd' },
     { id: 'cat_green', name: 'Tài chính & Hợp đồng', color: '#10b981' },
     { id: 'cat_yellow', name: 'Khách hàng 360 CORP', color: '#f59e0b' },
     { id: 'cat_purple', name: 'Hội thảo & Sự kiện', color: '#8b5cf6' },
@@ -141,7 +141,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   const handleStartOAuthLogin = async (
     selectedService: 'google' | 'microsoft' | '360' | 'icloud' | 'yahoo' | 'exchange' | 'auto',
-    emailHintInput?: string
+    emailHintInput?: string,
   ) => {
     setIsSaving(true)
     const emailToUse = emailHintInput || accEmail
@@ -196,37 +196,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       handleStartOAuthLogin('icloud', raw)
     } else if (raw.endsWith('@yahoo.com') || raw.endsWith('@ymail.com')) {
       handleStartOAuthLogin('yahoo', raw)
-    } else if (raw.endsWith('@360.org.vn') || raw.endsWith('@vuahethong.com') || raw.endsWith('@vuaai.net')) {
+    } else if (
+      raw.endsWith('@360.org.vn') ||
+      raw.endsWith('@vuahethong.com') ||
+      raw.endsWith('@vuaai.net')
+    ) {
       handleStartOAuthLogin('360', raw)
     } else {
       setAddStep('choose_provider')
-    }
-  }
-
-  const handleCreateAccount = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!accEmail.trim() || !window.vuaMail) return
-    setIsSaving(true)
-    try {
-      await window.vuaMail.addAccount({
-        email: accEmail.trim(),
-        name: accName.trim() || accEmail.split('@')[0],
-        provider,
-        imapHost: provider === 'custom_imap' ? imapHost : undefined,
-        imapPort: provider === 'custom_imap' ? Number(imapPort) : undefined,
-        incomingProtocol: provider === 'custom_imap' ? incomingProtocol : undefined,
-        smtpHost: provider === 'custom_imap' ? smtpHost : undefined,
-        smtpPort: provider === 'custom_imap' ? Number(smtpPort) : undefined,
-        password: accPassword,
-      })
-      setIsAddingAccount(false)
-      setAddStep('input_email')
-      setAccEmail('')
-      setAccName('')
-      setAccPassword('')
-      onAccountsUpdated()
-    } finally {
-      setIsSaving(false)
     }
   }
 
@@ -311,8 +288,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </button>
             )}
 
-            <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-primary, #232425)' }}>
-              {currentSection === 'grid' && 'Cài đặt GenOffice Mail (Outlook Preferences)'}
+            <div
+              style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-primary, #232425)' }}
+            >
+              {currentSection === 'grid' && 'Cài đặt VuaOffice Mail (Outlook Preferences)'}
               {currentSection === 'general' && 'Cài đặt Chung (General)'}
               {currentSection === 'accounts' && 'Tài khoản Mail (Accounts)'}
               {currentSection === 'notifications' && 'Thông báo & Âm thanh (Notifications)'}
@@ -353,10 +332,21 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <div style={{ display: 'flex', flexDirection: 'column', gap: '26px' }}>
               {/* Group 1: Personal Settings */}
               <div>
-                <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-muted, #878e96)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '12px' }}>
+                <div
+                  style={{
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    color: 'var(--text-muted, #878e96)',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.5px',
+                    marginBottom: '12px',
+                  }}
+                >
                   Cài đặt Cá nhân (Personal Settings)
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '14px' }}>
+                <div
+                  style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '14px' }}
+                >
                   <button
                     type="button"
                     onClick={() => setCurrentSection('general')}
@@ -426,10 +416,21 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
               {/* Group 2: Email Settings */}
               <div>
-                <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-muted, #878e96)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '12px' }}>
+                <div
+                  style={{
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    color: 'var(--text-muted, #878e96)',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.5px',
+                    marginBottom: '12px',
+                  }}
+                >
                   Hộp thư & Thao tác Email (Email)
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '14px' }}>
+                <div
+                  style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '14px' }}
+                >
                   <button
                     type="button"
                     onClick={() => setCurrentSection('reading')}
@@ -499,10 +500,21 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
               {/* Group 3: Other / System Settings */}
               <div>
-                <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-muted, #878e96)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '12px' }}>
+                <div
+                  style={{
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    color: 'var(--text-muted, #878e96)',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.5px',
+                    marginBottom: '12px',
+                  }}
+                >
                   Khác & Hệ thống (Other)
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '14px' }}>
+                <div
+                  style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '14px' }}
+                >
                   <button
                     type="button"
                     onClick={() => setCurrentSection('calendar')}
@@ -549,19 +561,29 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {/* ===================== VIEW 2: ACCOUNTS SETTINGS ===================== */}
           {currentSection === 'accounts' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div
+                style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+              >
                 <div>
-                  <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-primary, #232425)' }}>
+                  <div
+                    style={{
+                      fontSize: '14px',
+                      fontWeight: 600,
+                      color: 'var(--text-primary, #232425)',
+                    }}
+                  >
                     Danh sách tài khoản ({accounts.length})
                   </div>
                   <div style={{ fontSize: '12px', color: 'var(--text-muted, #878e96)' }}>
-                    Hỗ trợ tài khoản Microsoft 365, Google Workspace, 360 CORP SSO và Custom IMAP/SMTP.
+                    Hỗ trợ tài khoản Microsoft 365, Google Workspace, 360 CORP SSO và Custom
+                    IMAP/SMTP.
                   </div>
                 </div>
 
-                {!isAddingAccount && (
+                {!isAddingAccount && !editingAccount && (
                   <button
                     onClick={() => {
+                      setEditingAccount(null)
                       setIsAddingAccount(true)
                       setAddStep('input_email')
                     }}
@@ -598,8 +620,23 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     gap: '14px',
                   }}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--mail-primary-blue, #0077cd)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <div
+                      style={{
+                        fontSize: '13px',
+                        fontWeight: 700,
+                        color: 'var(--mail-primary-blue, #0077cd)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                      }}
+                    >
                       <IconLock size={14} color="var(--mail-primary-blue, #0077cd)" />
                       <span>Xác thực tài khoản Microsoft Outlook / Google / IMAP</span>
                     </div>
@@ -625,8 +662,24 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
                   {addStep === 'input_email' && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '12px', backgroundColor: 'var(--surface)', borderRadius: '6px', border: '1px solid var(--border)' }}>
-                        <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-primary)' }}>
+                      <div
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '8px',
+                          padding: '12px',
+                          backgroundColor: 'var(--surface)',
+                          borderRadius: '6px',
+                          border: '1px solid var(--border)',
+                        }}
+                      >
+                        <label
+                          style={{
+                            fontSize: '12px',
+                            fontWeight: 600,
+                            color: 'var(--text-primary)',
+                          }}
+                        >
                           Nhập địa chỉ Email của bạn:
                         </label>
                         <div style={{ display: 'flex', gap: '8px' }}>
@@ -669,7 +722,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         </div>
                       </div>
 
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
+                      <div
+                        style={{
+                          display: 'grid',
+                          gridTemplateColumns: 'repeat(3, 1fr)',
+                          gap: '10px',
+                        }}
+                      >
                         <button
                           type="button"
                           onClick={() => handleStartOAuthLogin('microsoft')}
@@ -687,8 +746,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           }}
                         >
                           <IconMicrosoft size={24} />
-                          <span style={{ fontSize: '12px', fontWeight: 600 }}>Microsoft Outlook</span>
-                          <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>Office 365 / Exchange</span>
+                          <span style={{ fontSize: '12px', fontWeight: 600 }}>
+                            Microsoft Outlook
+                          </span>
+                          <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
+                            Office 365 / Exchange
+                          </span>
                         </button>
 
                         <button
@@ -708,8 +771,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           }}
                         >
                           <IconGoogle size={24} />
-                          <span style={{ fontSize: '12px', fontWeight: 600 }}>Google Workspace</span>
-                          <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>Gmail / Workspace</span>
+                          <span style={{ fontSize: '12px', fontWeight: 600 }}>
+                            Google Workspace
+                          </span>
+                          <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
+                            Gmail / Workspace
+                          </span>
                         </button>
 
                         <button
@@ -730,12 +797,26 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         >
                           <IconGlobe size={24} color="var(--mail-primary-blue, #0077cd)" />
                           <span style={{ fontSize: '12px', fontWeight: 600 }}>360 CORP SSO</span>
-                          <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>360.org.vn Server</span>
+                          <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
+                            360.org.vn Server
+                          </span>
                         </button>
                       </div>
 
                       {authStatus && (
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', borderRadius: '4px', backgroundColor: 'var(--mail-primary-blue-soft, #e5f3fc)', color: 'var(--mail-primary-blue, #0077cd)', fontSize: '12px', fontWeight: 500 }}>
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            padding: '8px 12px',
+                            borderRadius: '4px',
+                            backgroundColor: 'var(--mail-primary-blue-soft, #e5f3fc)',
+                            color: 'var(--mail-primary-blue, #0077cd)',
+                            fontSize: '12px',
+                            fontWeight: 500,
+                          }}
+                        >
                           <span>⏳ {authStatus}</span>
                           {isSaving && (
                             <button
@@ -781,7 +862,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   )}
 
                   {addStep === 'choose_provider' && (
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px' }}>
+                    <div
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(4, 1fr)',
+                        gap: '10px',
+                      }}
+                    >
                       <button
                         type="button"
                         onClick={() => handleStartOAuthLogin('microsoft', accEmail)}
@@ -818,127 +905,57 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   )}
 
                   {addStep === 'manual_imap' && (
-                    <form onSubmit={handleCreateAccount} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-                        <div>
-                          <label style={{ fontSize: '11px', fontWeight: 500 }}>Email:</label>
-                          <input
-                            type="email"
-                            required
-                            value={accEmail}
-                            onChange={(e) => setAccEmail(e.target.value)}
-                            style={{ width: '100%', padding: '5px 8px', fontSize: '11px', boxSizing: 'border-box' }}
-                          />
-                        </div>
-                        <div>
-                          <label style={{ fontSize: '11px', fontWeight: 500 }}>Tên hiển thị:</label>
-                          <input
-                            type="text"
-                            required
-                            value={accName}
-                            onChange={(e) => setAccName(e.target.value)}
-                            style={{ width: '100%', padding: '5px 8px', fontSize: '11px', boxSizing: 'border-box' }}
-                          />
-                        </div>
-                      </div>
-
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-                        <div>
-                          <label style={{ fontSize: '11px', fontWeight: 500 }}>Mật khẩu ứng dụng:</label>
-                          <input
-                            type="password"
-                            required
-                            value={accPassword}
-                            onChange={(e) => setAccPassword(e.target.value)}
-                            style={{ width: '100%', padding: '5px 8px', fontSize: '11px', boxSizing: 'border-box' }}
-                          />
-                        </div>
-                        <div>
-                          <label style={{ fontSize: '11px', fontWeight: 500 }}>Giao thức:</label>
-                          <select
-                            value={provider}
-                            onChange={(e: any) => setProvider(e.target.value)}
-                            style={{ width: '100%', padding: '5px 8px', fontSize: '11px', boxSizing: 'border-box' }}
-                          >
-                            <option value="custom_imap">Custom IMAP / POP3 / SMTP</option>
-                            <option value="microsoft">Microsoft Exchange</option>
-                            <option value="google">Google Workspace</option>
-                          </select>
-                        </div>
-                      </div>
-
-                      {provider === 'custom_imap' && (
-                        <div style={{ marginBottom: '6px' }}>
-                          <label style={{ fontSize: '10px', fontWeight: 500 }}>Giao thức nhận thư:</label>
-                          <select
-                            value={incomingProtocol}
-                            onChange={(e: any) => {
-                              const next = e.target.value as 'imap' | 'pop3'
-                              setIncomingProtocol(next)
-                              // Cổng mặc định đổi theo giao thức để người dùng không phải nhớ.
-                              setImapPort(next === 'pop3' ? 995 : 993)
-                            }}
-                            style={{ width: '100%', padding: '4px 6px', fontSize: '10.5px', boxSizing: 'border-box' }}
-                          >
-                            <option value="imap">IMAP — đồng bộ hai chiều (khuyến nghị)</option>
-                            <option value="pop3">POP3 — chỉ tải thư về máy</option>
-                          </select>
-                        </div>
-                      )}
-
-                      {provider === 'custom_imap' && (
-                        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 2fr 1fr', gap: '6px' }}>
-                          <div>
-                            <label style={{ fontSize: '10px', fontWeight: 500 }}>
-                              {incomingProtocol === 'pop3' ? 'Máy chủ POP3:' : 'Máy chủ IMAP:'}
-                            </label>
-                            <input
-                              type="text"
-                              value={imapHost}
-                              onChange={(e) => setImapHost(e.target.value)}
-                              style={{ width: '100%', padding: '4px 6px', fontSize: '10.5px', boxSizing: 'border-box' }}
-                            />
-                          </div>
-                          <div>
-                            <label style={{ fontSize: '10px', fontWeight: 500 }}>Cổng:</label>
-                            <input
-                              type="number"
-                              value={imapPort}
-                              onChange={(e) => setImapPort(Number(e.target.value))}
-                              style={{ width: '100%', padding: '4px 6px', fontSize: '10.5px', boxSizing: 'border-box' }}
-                            />
-                          </div>
-                          <div>
-                            <label style={{ fontSize: '10px', fontWeight: 500 }}>Máy chủ SMTP:</label>
-                            <input
-                              type="text"
-                              value={smtpHost}
-                              onChange={(e) => setSmtpHost(e.target.value)}
-                              style={{ width: '100%', padding: '4px 6px', fontSize: '10.5px', boxSizing: 'border-box' }}
-                            />
-                          </div>
-                          <div>
-                            <label style={{ fontSize: '10px', fontWeight: 500 }}>Cổng:</label>
-                            <input
-                              type="number"
-                              value={smtpPort}
-                              onChange={(e) => setSmtpPort(Number(e.target.value))}
-                              style={{ width: '100%', padding: '4px 6px', fontSize: '10.5px', boxSizing: 'border-box' }}
-                            />
-                          </div>
-                        </div>
-                      )}
-
-                      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '6px', marginTop: '4px' }}>
-                        <button type="button" onClick={() => setAddStep('choose_provider')} style={{ padding: '4px 10px', fontSize: '11px', border: '1px solid var(--border)', borderRadius: '3px', cursor: 'pointer' }}>
-                          Quay lại
-                        </button>
-                        <button type="submit" disabled={isSaving} style={{ backgroundColor: '#0078d4', color: '#fff', border: 'none', padding: '4px 14px', borderRadius: '3px', fontSize: '11px', fontWeight: 600, cursor: 'pointer' }}>
-                          {isSaving ? 'Đang lưu...' : 'Lưu tài khoản'}
-                        </button>
-                      </div>
-                    </form>
+                    <AccountConfigForm
+                      mode="add"
+                      initialEmail={accEmail}
+                      onCancel={() => setAddStep('choose_provider')}
+                      onSaved={() => {
+                        setIsAddingAccount(false)
+                        setAddStep('input_email')
+                        setAccEmail('')
+                        onAccountsUpdated()
+                      }}
+                    />
                   )}
+                </div>
+              )}
+
+              {/* Edit Account Panel */}
+              {editingAccount && (
+                <div
+                  style={{
+                    backgroundColor: 'var(--surface-subtle, #f6f7f9)',
+                    border: '1px solid var(--mail-primary-blue, #0077cd)',
+                    borderRadius: '8px',
+                    padding: '16px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '12px',
+                  }}
+                >
+                  <div
+                    style={{
+                      fontSize: '13px',
+                      fontWeight: 700,
+                      color: 'var(--mail-primary-blue, #0077cd)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                    }}
+                  >
+                    <IconServer size={14} color="var(--mail-primary-blue, #0077cd)" />
+                    <span>Chỉnh sửa cấu hình: {editingAccount.email}</span>
+                  </div>
+                  <AccountConfigForm
+                    key={editingAccount.id}
+                    mode="edit"
+                    initialAccount={editingAccount}
+                    onCancel={() => setEditingAccount(null)}
+                    onSaved={() => {
+                      setEditingAccount(null)
+                      onAccountsUpdated()
+                    }}
+                  />
                 </div>
               )}
 
@@ -948,12 +965,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   const isPrimary = Boolean(acc.isDefault)
                   const isCurrentViewing = acc.id === activeAccountId
                   const initial = (acc.name || acc.email).charAt(0).toUpperCase()
+                  const protoLabel = (acc.incomingProtocol || 'imap').toUpperCase()
+                  const serverInfo = acc.imapHost
+                    ? `${protoLabel}: ${acc.imapHost}:${acc.imapPort || (acc.incomingProtocol === 'pop3' ? 995 : 993)}${acc.smtpHost ? ` • SMTP: ${acc.smtpHost}:${acc.smtpPort || 587}` : ''}`
+                    : acc.provider.toUpperCase()
 
                   return (
                     <div
                       key={acc.id}
                       style={{
-                        border: isCurrentViewing ? '1px solid var(--outlook-blue, #0078d4)' : '1px solid var(--border, #e3e6ea)',
+                        border: isCurrentViewing
+                          ? '1px solid var(--outlook-blue, #0078d4)'
+                          : '1px solid var(--border, #e3e6ea)',
                         borderRadius: '6px',
                         padding: '10px 14px',
                         display: 'flex',
@@ -982,7 +1005,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
                         <div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            <span style={{ fontWeight: 600, fontSize: '13px', color: 'var(--text-primary)' }}>
+                            <span
+                              style={{
+                                fontWeight: 600,
+                                fontSize: '13px',
+                                color: 'var(--text-primary)',
+                              }}
+                            >
                               {acc.name}
                             </span>
                             {isPrimary && (
@@ -1001,12 +1030,31 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             )}
                           </div>
                           <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                            {acc.email} • {acc.provider.toUpperCase()}
+                            {acc.email} • {serverInfo}
                           </div>
                         </div>
                       </div>
 
                       <div style={{ display: 'flex', gap: '6px' }}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsAddingAccount(false)
+                            setEditingAccount(acc)
+                          }}
+                          style={{
+                            padding: '4px 8px',
+                            borderRadius: '3px',
+                            border: '1px solid var(--mail-primary-blue, #0077cd)',
+                            backgroundColor: 'var(--surface)',
+                            color: 'var(--mail-primary-blue, #0077cd)',
+                            fontSize: '11px',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          Sửa cấu hình
+                        </button>
                         {!isPrimary && (
                           <button
                             onClick={() => handleSetPrimary(acc.id)}
@@ -1055,14 +1103,30 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     checked={focusedInboxEnabled}
                     onChange={(e) => setFocusedInboxEnabled(e.target.checked)}
                   />
-                  <span>Tự động phân loại email quan trọng vào tab Ưu tiên (Focused) và email khác vào Khác (Other)</span>
+                  <span>
+                    Tự động phân loại email quan trọng vào tab Ưu tiên (Focused) và email khác vào
+                    Khác (Other)
+                  </span>
                 </label>
               </div>
 
               <div style={sectionCardStyle}>
                 <div style={cardTitleStyle}>Khởi động & Đồng bộ</div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '12.5px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '10px',
+                    fontSize: '12.5px',
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                    }}
+                  >
                     <span>Thư mục mở khi khởi động:</span>
                     <select style={selectStyle} defaultValue="f_inbox">
                       <option value="f_inbox">Hộp thư Đến (Inbox)</option>
@@ -1070,7 +1134,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       <option value="all">Tất cả thư</option>
                     </select>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                    }}
+                  >
                     <span>Tần suất đồng bộ thư ngầm:</span>
                     <select style={selectStyle} defaultValue="1">
                       <option value="1">Mỗi 1 phút (Real-time)</option>
@@ -1103,7 +1173,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       checked={showBadgeCount}
                       onChange={(e) => setShowBadgeCount(e.target.checked)}
                     />
-                    <span>Hiển thị số lượng thư chưa đọc trên biểu tượng ứng dụng (Dock / Taskbar badge)</span>
+                    <span>
+                      Hiển thị số lượng thư chưa đọc trên biểu tượng ứng dụng (Dock / Taskbar badge)
+                    </span>
                   </label>
                 </div>
               </div>
@@ -1114,7 +1186,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {currentSection === 'categories' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)' }}>
-                Tạo và quản lý các nhãn màu (Category Tags) để tổ chức hộp thư hiệu quả theo chuẩn Outlook.
+                Tạo và quản lý các nhãn màu (Category Tags) để tổ chức hộp thư hiệu quả theo chuẩn
+                Outlook.
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {categories.map((cat) => (
@@ -1131,13 +1204,25 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <div style={{ width: '14px', height: '14px', borderRadius: '3px', backgroundColor: cat.color }} />
+                      <div
+                        style={{
+                          width: '14px',
+                          height: '14px',
+                          borderRadius: '3px',
+                          backgroundColor: cat.color,
+                        }}
+                      />
                       <span style={{ fontSize: '13px', fontWeight: 600 }}>{cat.name}</span>
                     </div>
                     <button
                       type="button"
                       onClick={() => setCategories(categories.filter((c) => c.id !== cat.id))}
-                      style={{ border: 'none', background: 'none', color: 'var(--danger, #d13438)', cursor: 'pointer' }}
+                      style={{
+                        border: 'none',
+                        background: 'none',
+                        color: 'var(--danger, #d13438)',
+                        cursor: 'pointer',
+                      }}
                     >
                       <IconTrash size={14} />
                     </button>
@@ -1152,9 +1237,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div style={sectionCardStyle}>
                 <div style={cardTitleStyle}>Phông chữ Soạn thư mặc định</div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginTop: '10px' }}>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: '1fr 1fr',
+                    gap: '14px',
+                    marginTop: '10px',
+                  }}
+                >
                   <div>
-                    <label style={{ fontSize: '11.5px', fontWeight: 600 }}>Phông chữ (Font Family):</label>
+                    <label style={{ fontSize: '11.5px', fontWeight: 600 }}>
+                      Phông chữ (Font Family):
+                    </label>
                     <select
                       value={defaultComposeFont}
                       onChange={(e) => setDefaultComposeFont(e.target.value)}
@@ -1167,7 +1261,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     </select>
                   </div>
                   <div>
-                    <label style={{ fontSize: '11.5px', fontWeight: 600 }}>Kích thước chữ (Font Size):</label>
+                    <label style={{ fontSize: '11.5px', fontWeight: 600 }}>
+                      Kích thước chữ (Font Size):
+                    </label>
                     <select
                       value={defaultFontSize}
                       onChange={(e) => setDefaultFontSize(e.target.value)}
@@ -1188,7 +1284,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div style={sectionCardStyle}>
                 <div style={cardTitleStyle}>Đánh dấu là đã đọc (Mark as Read)</div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '8px' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    marginTop: '8px',
+                  }}
+                >
                   <span style={{ fontSize: '12.5px' }}>Tự động đánh dấu đã đọc sau khi xem:</span>
                   <select
                     value={autoMarkReadSeconds}
@@ -1205,7 +1308,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
               <div style={sectionCardStyle}>
                 <div style={cardTitleStyle}>Bố cục khung đọc (Reading Pane)</div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '8px' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    marginTop: '8px',
+                  }}
+                >
                   <span style={{ fontSize: '12.5px' }}>Vị trí hiển thị nội dung thư:</span>
                   <select style={selectStyle} defaultValue="right">
                     <option value="right">Bên phải (Outlook 3-Column View)</option>
@@ -1221,8 +1331,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div style={sectionCardStyle}>
                 <div style={cardTitleStyle}>Hoàn tác gửi thư (Undo Send)</div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '8px' }}>
-                  <span style={{ fontSize: '12.5px' }}>Thời gian cho phép hủy gửi thư sau khi bấm Send:</span>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    marginTop: '8px',
+                  }}
+                >
+                  <span style={{ fontSize: '12.5px' }}>
+                    Thời gian cho phép hủy gửi thư sau khi bấm Send:
+                  </span>
                   <select
                     value={undoSendDelay}
                     onChange={(e) => setUndoSendDelay(Number(e.target.value))}
@@ -1238,10 +1357,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
               <div style={sectionCardStyle}>
                 <div style={cardTitleStyle}>Định dạng thư gửi</div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '8px' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    marginTop: '8px',
+                  }}
+                >
                   <span style={{ fontSize: '12.5px' }}>Định dạng soạn thư mặc định:</span>
                   <select style={selectStyle} defaultValue="html">
-                    <option value="html">HTML chuẩn GenOffice Docs (Rich Text)</option>
+                    <option value="html">HTML chuẩn VuaOffice Docs (Rich Text)</option>
                     <option value="plain">Văn bản thuần (Plain Text)</option>
                   </select>
                 </div>
@@ -1252,8 +1378,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {/* ===================== VIEW 9: SIGNATURES ===================== */}
           {currentSection === 'signatures' && (
             <div style={{ display: 'flex', gap: '16px', height: '100%' }}>
-              <div style={{ width: '220px', display: 'flex', flexDirection: 'column', gap: '8px', borderRight: '1px solid var(--border)', paddingRight: '14px' }}>
-                <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)' }}>DANH SÁCH CHỮ KÝ</div>
+              <div
+                style={{
+                  width: '220px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '8px',
+                  borderRight: '1px solid var(--border)',
+                  paddingRight: '14px',
+                }}
+              >
+                <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)' }}>
+                  DANH SÁCH CHỮ KÝ
+                </div>
                 {signatures.map((sig) => (
                   <button
                     key={sig.id}
@@ -1263,8 +1400,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       padding: '8px 10px',
                       borderRadius: '5px',
                       border: '1px solid var(--border)',
-                      backgroundColor: selectedSigId === sig.id ? 'var(--mail-primary-blue-soft, #e5f3fc)' : 'var(--surface)',
-                      color: selectedSigId === sig.id ? 'var(--mail-primary-blue, #0077cd)' : 'var(--text-primary)',
+                      backgroundColor:
+                        selectedSigId === sig.id
+                          ? 'var(--mail-primary-blue-soft, #e5f3fc)'
+                          : 'var(--surface)',
+                      color:
+                        selectedSigId === sig.id
+                          ? 'var(--mail-primary-blue, #0077cd)'
+                          : 'var(--text-primary)',
                       fontWeight: selectedSigId === sig.id ? 600 : 400,
                       fontSize: '12px',
                       textAlign: 'left',
@@ -1283,7 +1426,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   value={activeSig.content}
                   onChange={(e) => {
                     const newContent = e.target.value
-                    setSignatures(signatures.map((s) => (s.id === activeSig.id ? { ...s, content: newContent } : s)))
+                    setSignatures(
+                      signatures.map((s) =>
+                        s.id === activeSig.id ? { ...s, content: newContent } : s,
+                      ),
+                    )
                   }}
                   style={{
                     width: '100%',
@@ -1300,7 +1447,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <button
                     type="button"
                     onClick={() => alert('Đã lưu chữ ký thành công!')}
-                    style={{ backgroundColor: '#0078d4', color: '#fff', border: 'none', padding: '6px 16px', borderRadius: '4px', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}
+                    style={{
+                      backgroundColor: '#0078d4',
+                      color: '#fff',
+                      border: 'none',
+                      padding: '6px 16px',
+                      borderRadius: '4px',
+                      fontSize: '12px',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
                   >
                     Lưu chữ ký
                   </button>
@@ -1312,14 +1468,25 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {/* ===================== VIEW 10: RULES ===================== */}
           {currentSection === 'rules' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div
+                style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+              >
                 <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
                   Thiết lập các quy tắc xử lý email tự động khi nhận thư mới.
                 </div>
                 <button
                   type="button"
                   onClick={() => alert('Thêm quy tắc lọc mới')}
-                  style={{ backgroundColor: '#0078d4', color: '#fff', border: 'none', padding: '5px 12px', borderRadius: '4px', fontSize: '11.5px', fontWeight: 600, cursor: 'pointer' }}
+                  style={{
+                    backgroundColor: '#0078d4',
+                    color: '#fff',
+                    border: 'none',
+                    padding: '5px 12px',
+                    borderRadius: '4px',
+                    fontSize: '11.5px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
                 >
                   + Tạo quy tắc mới
                 </button>
@@ -1340,17 +1507,33 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     }}
                   >
                     <div>
-                      <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}>{rule.name}</div>
-                      <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                      <div
+                        style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}
+                      >
+                        {rule.name}
+                      </div>
+                      <div
+                        style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}
+                      >
                         Nếu: <b>{rule.condition}</b> ➔ Thì: <b>{rule.action}</b>
                       </div>
                     </div>
-                    <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', cursor: 'pointer' }}>
+                    <label
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        fontSize: '12px',
+                        cursor: 'pointer',
+                      }}
+                    >
                       <input
                         type="checkbox"
                         checked={rule.enabled}
                         onChange={(e) => {
-                          const updated = rules.map((r) => (r.id === rule.id ? { ...r, enabled: e.target.checked } : r))
+                          const updated = rules.map((r) =>
+                            r.id === rule.id ? { ...r, enabled: e.target.checked } : r,
+                          )
                           setRules(updated)
                         }}
                       />
@@ -1367,7 +1550,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div style={sectionCardStyle}>
                 <div style={cardTitleStyle}>Cấp độ lọc thư rác (Spam Filtering Level)</div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '8px' }}>
+                <div
+                  style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '8px' }}
+                >
                   <label style={checkboxRowStyle}>
                     <input
                       type="radio"
@@ -1375,7 +1560,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       checked={spamFilterLevel === 'standard'}
                       onChange={() => setSpamFilterLevel('standard')}
                     />
-                    <span>Tiêu chuẩn: Tự động phát hiện và chuyển các email quảng cáo/spam rõ ràng vào Thư rác.</span>
+                    <span>
+                      Tiêu chuẩn: Tự động phát hiện và chuyển các email quảng cáo/spam rõ ràng vào
+                      Thư rác.
+                    </span>
                   </label>
                   <label style={checkboxRowStyle}>
                     <input
@@ -1384,7 +1572,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       checked={spamFilterLevel === 'strict'}
                       onChange={() => setSpamFilterLevel('strict')}
                     />
-                    <span>Nghiêm ngặt: Chỉ nhận thư từ những người có trong Danh bạ hoặc Danh sách An toàn.</span>
+                    <span>
+                      Nghiêm ngặt: Chỉ nhận thư từ những người có trong Danh bạ hoặc Danh sách An
+                      toàn.
+                    </span>
                   </label>
                 </div>
               </div>
@@ -1397,7 +1588,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     placeholder="Nhập email cần chặn..."
                     value={newBlockedInput}
                     onChange={(e) => setNewBlockedInput(e.target.value)}
-                    style={{ flex: 1, padding: '6px 10px', fontSize: '12px', border: '1px solid var(--border)', borderRadius: '4px' }}
+                    style={{
+                      flex: 1,
+                      padding: '6px 10px',
+                      fontSize: '12px',
+                      border: '1px solid var(--border)',
+                      borderRadius: '4px',
+                    }}
                   />
                   <button
                     type="button"
@@ -1407,20 +1604,55 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         setNewBlockedInput('')
                       }
                     }}
-                    style={{ backgroundColor: '#0078d4', color: '#fff', border: 'none', padding: '6px 14px', borderRadius: '4px', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}
+                    style={{
+                      backgroundColor: '#0078d4',
+                      color: '#fff',
+                      border: 'none',
+                      padding: '6px 14px',
+                      borderRadius: '4px',
+                      fontSize: '12px',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
                   >
                     Thêm
                   </button>
                 </div>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '10px' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '6px',
+                    marginTop: '10px',
+                  }}
+                >
                   {blockedSenders.map((email, idx) => (
-                    <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 10px', backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '4px', fontSize: '12px' }}>
+                    <div
+                      key={idx}
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        padding: '6px 10px',
+                        backgroundColor: 'var(--surface)',
+                        border: '1px solid var(--border)',
+                        borderRadius: '4px',
+                        fontSize: '12px',
+                      }}
+                    >
                       <span>{email}</span>
                       <button
                         type="button"
-                        onClick={() => setBlockedSenders(blockedSenders.filter((_, i) => i !== idx))}
-                        style={{ border: 'none', background: 'none', color: '#ef4444', cursor: 'pointer' }}
+                        onClick={() =>
+                          setBlockedSenders(blockedSenders.filter((_, i) => i !== idx))
+                        }
+                        style={{
+                          border: 'none',
+                          background: 'none',
+                          color: '#ef4444',
+                          cursor: 'pointer',
+                        }}
                       >
                         Xóa
                       </button>
@@ -1436,15 +1668,35 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div style={sectionCardStyle}>
                 <div style={cardTitleStyle}>Cấu hình Tuần làm việc & Giờ họp</div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '8px', fontSize: '12.5px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '10px',
+                    marginTop: '8px',
+                    fontSize: '12.5px',
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                    }}
+                  >
                     <span>Ngày đầu tuần:</span>
                     <select style={selectStyle} defaultValue="monday">
                       <option value="monday">Thứ Hai (Monday)</option>
                       <option value="sunday">Chủ Nhật (Sunday)</option>
                     </select>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                    }}
+                  >
                     <span>Thời gian nhắc nhở cuộc hẹn mặc định:</span>
                     <select style={selectStyle} defaultValue="15">
                       <option value="15">Trước 15 phút</option>
@@ -1474,15 +1726,22 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {currentSection === 'privacy' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div style={sectionCardStyle}>
-                <div style={cardTitleStyle}>Genspark AI & Quyền riêng tư</div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '8px' }}>
+                <div style={cardTitleStyle}>VuaAI Pro & Quyền riêng tư</div>
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '10px',
+                    marginTop: '8px',
+                  }}
+                >
                   <label style={checkboxRowStyle}>
                     <input
                       type="checkbox"
                       checked={aiAutoSummarize}
                       onChange={(e) => setAiAutoSummarize(e.target.checked)}
                     />
-                    <span>Bật tính năng AI Tóm tắt thư thông minh (Genspark AI Summary)</span>
+                    <span>Bật tính năng AI Tóm tắt thư thông minh (VuaAI Pro Summary)</span>
                   </label>
                   <label style={checkboxRowStyle}>
                     <input
@@ -1496,7 +1755,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
 
               <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', lineHeight: '1.6' }}>
-                🔒 <b>Cam kết bảo mật dữ liệu 360 CORP:</b> Mọi dữ liệu email và chỉ thị xử lý AI được lưu trữ an toàn trong SQLite cục bộ trên máy và truyền tải qua giao thức mã hóa TLS 1.3 tới hệ thống máy chủ 360 AI Gateway.
+                🔒 <b>Cam kết bảo mật dữ liệu 360 CORP:</b> Mọi dữ liệu email và chỉ thị xử lý AI
+                được lưu trữ an toàn trong SQLite cục bộ trên máy và truyền tải qua giao thức mã hóa
+                TLS 1.3 tới hệ thống máy chủ 360 AI Gateway.
               </div>
             </div>
           )}

@@ -14,9 +14,12 @@ describe('agentConfigured', () => {
     expect(agentConfigured(undefined)).toBe(false)
   })
 
-  it('accepts genspark without a stored key (main injects the gsk key)', () => {
+  it('accepts default VuaAI Pro and genspark without a stored key (main injects key)', () => {
     const settings = defaultAiSettings()
-    expect(settings.provider).toBe('genspark')
+    expect(settings.provider).toBe('vuaaipro')
+    expect(agentConfigured(settings)).toBe(true)
+
+    settings.provider = 'genspark'
     expect(agentConfigured(settings)).toBe(true)
   })
 

@@ -22,9 +22,26 @@ export interface SmtpAuthOptions {
   authType: 'oauth2' | 'app_password' | 'password'
 }
 
+export interface Pop3AuthOptions {
+  host: string
+  port?: number
+  tls?: boolean
+  user: string
+  pass?: string
+  accessToken?: string
+  authType: 'oauth2' | 'app_password' | 'password'
+}
+
+export interface TestConnectionResult {
+  ok: boolean
+  protocol: 'imap' | 'pop3' | 'smtp'
+  message: string
+}
+
 export interface FetchedMailItem {
   uid: string
   from: string
+  fromName?: string
   to: string
   subject: string
   dateIso: string
@@ -54,15 +71,45 @@ export function createTlsConnectionOptions(host: string, port: number): tls.Conn
   return { host, port, rejectUnauthorized: true }
 }
 
+function escapeImapString(val: string): string {
+  return val.replace(/\\/g, '\\\\').replace(/"/g, '\\"')
+}
+
+function sanitizeUidPart(val: string): string {
+  return val.replace(/[^a-zA-Z0-9._-]/g, '_')
+}
+
+function toFetchedMailItem(uid: string, rawEml: string, fallbackTo: string): FetchedMailItem {
+  const parsed = parseEml(rawEml)
+  return {
+    uid,
+    from: parsed.from.address || parsed.from.name || 'unknown@domain',
+    fromName:
+      parsed.from.name && parsed.from.name !== parsed.from.address ? parsed.from.name : undefined,
+    to: parsed.to.map((t) => t.address).join(', ') || fallbackTo,
+    subject: parsed.subject,
+    dateIso: new Date(parsed.date).toISOString(),
+    snippet: parsed.snippet,
+    bodyHtml: parsed.bodyHtml,
+    plainText: parsed.bodyText,
+    hasAttachments: parsed.attachments.length > 0,
+    attachments: parsed.attachments.map((a) => ({
+      id: a.id,
+      filename: a.filename,
+      mimeType: a.mimeType,
+      sizeBytes: a.sizeBytes,
+      contentBase64: a.contentBase64,
+    })),
+  }
+}
+
 /**
  * Native IMAP Client Engine using Node.js TLS/TCP sockets
- * Implements standard IMAP RFC3501 & RFC6161 XOAUTH2 state machine:
- * CAPABILITY -> AUTHENTICATE XOAUTH2 / LOGIN -> SELECT -> SEARCH/FETCH -> LOGOUT
+ * Implements RFC3501, RFC2595 STARTTLS & RFC6161 XOAUTH2 with proper tagged state machine
+ * and byte-exact literal ({bytes}) parsing.
  */
 export class NativeImapClient {
-  private socket: tls.TLSSocket | net.Socket | null = null
   private tagCounter = 1
-  private buffer = ''
 
   constructor(private config: ImapAuthOptions) {}
 
@@ -70,343 +117,692 @@ export class NativeImapClient {
     return `A${this.tagCounter++}`
   }
 
+  async testConnection(): Promise<TestConnectionResult> {
+    try {
+      await this.runSession('test', 'INBOX', 1)
+      return {
+        ok: true,
+        protocol: 'imap',
+        message: `Kết nối IMAP (${this.config.host}:${this.config.port || 993}) thành công`,
+      }
+    } catch (err: any) {
+      return {
+        ok: false,
+        protocol: 'imap',
+        message: err?.message || 'Kết nối IMAP thất bại',
+      }
+    }
+  }
+
   async connectAndFetchRecent(folderName = 'INBOX', limit = 10): Promise<FetchedMailItem[]> {
+    return this.runSession('fetch', folderName, limit)
+  }
+
+  private runSession(
+    mode: 'fetch' | 'test',
+    folderName: string,
+    limit: number,
+  ): Promise<FetchedMailItem[]> {
     return new Promise((resolve, reject) => {
+      const hasOAuth = this.config.authType === 'oauth2' && Boolean(this.config.accessToken)
+      if (!hasOAuth && !this.config.pass) {
+        reject(new Error('Không có thông tin xác thực IMAP (Password hoặc Token)'))
+        return
+      }
+
       const port = this.config.port || (this.config.tls !== false ? 993 : 143)
       const useTls = this.config.tls !== false
+      let socket: tls.TLSSocket | net.Socket | null = null
+      let settled = false
+      let isSecure = useTls
+      let stage: 'greet' | 'starttls' | 'auth' | 'select' | 'fetch' = 'greet'
+      let pendingTag = ''
+      let existsCount = 0
+      let rawBuf = Buffer.alloc(0)
+      let fetchBuf = Buffer.alloc(0)
 
       const timeoutTimer = setTimeout(() => {
-        this.close()
-        reject(new Error(`IMAP connection timeout tới ${this.config.host}:${port}`))
-      }, 10000)
+        finish(() => reject(new Error(`IMAP connection timeout tới ${this.config.host}:${port}`)))
+      }, 15000)
 
-      try {
-        const options: tls.ConnectionOptions = {
-          ...createTlsConnectionOptions(this.config.host, port),
-          timeout: 8000,
+      const finish = (fn: () => void) => {
+        if (settled) return
+        settled = true
+        clearTimeout(timeoutTimer)
+        try {
+          socket?.destroy()
+        } catch {}
+        socket = null
+        fn()
+      }
+
+      const sendCmd = (cmd: string) => {
+        if (socket && !socket.destroyed) {
+          socket.write(`${cmd}\r\n`)
         }
+      }
 
-        const onConnect = () => {
-          // Socket connected, wait for IMAP greeting
-        }
-
-        if (useTls) {
-          this.socket = tls.connect(options, onConnect)
+      const sendAuth = () => {
+        pendingTag = this.nextTag()
+        stage = 'auth'
+        if (this.config.authType === 'oauth2' && this.config.accessToken) {
+          const xoauth2Str = buildXOAuth2Token(this.config.user, this.config.accessToken)
+          sendCmd(`${pendingTag} AUTHENTICATE XOAUTH2 ${xoauth2Str}`)
         } else {
-          this.socket = net.connect({ host: this.config.host, port }, onConnect)
+          sendCmd(
+            `${pendingTag} LOGIN "${escapeImapString(this.config.user)}" "${escapeImapString(this.config.pass || '')}"`,
+          )
+        }
+      }
+
+      const upgradeToTls = () => {
+        if (!socket) return
+        try {
+          const plainSocket = socket
+          plainSocket.removeAllListeners('data')
+          plainSocket.removeAllListeners('error')
+          plainSocket.removeAllListeners('timeout')
+          const secureSocket = tls.connect({
+            ...createTlsConnectionOptions(this.config.host, port),
+            socket: plainSocket,
+            ...(net.isIP(this.config.host) ? {} : { servername: this.config.host }),
+          })
+          socket = secureSocket
+          isSecure = true
+          attachHandlers(secureSocket)
+          secureSocket.on('secureConnect', () => {
+            sendAuth()
+          })
+        } catch (err) {
+          finish(() => reject(err))
+        }
+      }
+
+      const checkTaggedLine = (line: string): 'OK' | 'NO' | 'BAD' | null => {
+        if (!pendingTag) return null
+        const m = new RegExp(`^${pendingTag}\\s+(OK|NO|BAD)\\b`, 'i').exec(line)
+        return m ? (m[1].toUpperCase() as 'OK' | 'NO' | 'BAD') : null
+      }
+
+      const processLine = (line: string) => {
+        if (stage === 'greet') {
+          if (/^\*\s+(OK|PREAUTH)\b/i.test(line)) {
+            if (!isSecure) {
+              pendingTag = this.nextTag()
+              stage = 'starttls'
+              sendCmd(`${pendingTag} STARTTLS`)
+            } else {
+              sendAuth()
+            }
+          } else if (/^\*\s+(BYE|NO|BAD)\b/i.test(line)) {
+            finish(() => reject(new Error(`IMAP greeting lỗi: ${line}`)))
+          }
+          return
         }
 
-        this.socket.setEncoding('utf8')
+        if (stage === 'starttls') {
+          const status = checkTaggedLine(line)
+          if (status === 'OK') {
+            upgradeToTls()
+          } else if (status === 'NO' || status === 'BAD') {
+            finish(() => reject(new Error(`IMAP server từ chối STARTTLS: ${line}`)))
+          }
+          return
+        }
 
-        this.socket.on('data', (chunk: string) => {
-          this.buffer += chunk
+        if (stage === 'auth') {
+          // RFC 6161: server có thể gửi challenge "+ <base64>" khi XOAUTH2 thất bại -> trả dòng trống để nhận NO/BAD
+          if (line.startsWith('+ ')) {
+            sendCmd('')
+            return
+          }
+          const status = checkTaggedLine(line)
+          if (status === 'OK') {
+            pendingTag = this.nextTag()
+            stage = 'select'
+            existsCount = 0
+            sendCmd(`${pendingTag} SELECT "${escapeImapString(folderName)}"`)
+          } else if (status === 'NO' || status === 'BAD') {
+            finish(() => reject(new Error(`IMAP xác thực thất bại: ${line}`)))
+          }
+          return
+        }
 
-          // 1. Initial Greeting -> Initiate Authentication
-          if (this.buffer.includes('* OK')) {
-            const loginTag = this.nextTag()
-            if (this.config.authType === 'oauth2' && this.config.accessToken) {
-              const xoauth2Str = buildXOAuth2Token(this.config.user, this.config.accessToken)
-              this.sendCommand(`${loginTag} AUTHENTICATE XOAUTH2 ${xoauth2Str}\r\n`)
-            } else if (this.config.pass) {
-              this.sendCommand(`${loginTag} LOGIN "${this.config.user}" "${this.config.pass}"\r\n`)
-            } else {
-              clearTimeout(timeoutTimer)
-              this.close()
-              reject(new Error('Không có thông tin xác thực IMAP (Password hoặc Token)'))
+        if (stage === 'select') {
+          const existsMatch = /^\*\s+(\d+)\s+EXISTS\b/i.exec(line)
+          if (existsMatch) {
+            existsCount = Number(existsMatch[1])
+          }
+          const status = checkTaggedLine(line)
+          if (status === 'OK') {
+            if (mode === 'test' || existsCount <= 0) {
+              const logoutTag = this.nextTag()
+              sendCmd(`${logoutTag} LOGOUT`)
+              finish(() => resolve([]))
               return
             }
+            const startSeq = Math.max(1, existsCount - Math.max(1, limit) + 1)
+            pendingTag = this.nextTag()
+            stage = 'fetch'
+            fetchBuf = rawBuf
+            rawBuf = Buffer.alloc(0)
+            sendCmd(`${pendingTag} FETCH ${startSeq}:${existsCount} (UID BODY.PEEK[])`)
+          } else if (status === 'NO' || status === 'BAD') {
+            finish(() => reject(new Error(`IMAP không mở được thư mục ${folderName}: ${line}`)))
           }
+        }
+      }
 
-          // 2. Authentication Success -> SELECT folder
-          if (this.buffer.includes('OK Success') || this.buffer.includes('OK LOGIN') || this.buffer.includes('OK [CAPABILITY')) {
-            const selectTag = this.nextTag()
-            this.sendCommand(`${selectTag} SELECT "${folderName}"\r\n`)
-          }
+      const tryFinishFetch = () => {
+        const tagRe = new RegExp(
+          `(?:^|\\r\\n)${pendingTag}\\s+(OK|NO|BAD)[^\\r\\n]*(?:\\r\\n|$)`,
+          'i',
+        )
+        const rawText = fetchBuf.toString('utf8')
+        const tagMatch = tagRe.exec(rawText)
+        if (!tagMatch) return
 
-          // 3. Folder Selected -> FETCH recent emails
-          if (this.buffer.includes('OK [READ-WRITE]') || this.buffer.includes('OK [READ-ONLY]') || this.buffer.includes('OK [SELECT')) {
-            const fetchTag = this.nextTag()
-            this.sendCommand(`${fetchTag} FETCH 1:${limit} (BODY.PEEK[])\r\n`)
-          }
+        // Xác minh vị trí kết thúc bằng byte-walker để không bắt nhầm chuỗi tag bên trong nội dung thư
+        const parsedRes = this.tryParseCompletedFetch(fetchBuf, pendingTag)
+        if (!parsedRes.complete) return
 
-          // 4. Parse FETCH Response
-          if (this.buffer.includes('FETCH') && this.buffer.includes('OK FETCH')) {
-            clearTimeout(timeoutTimer)
-            const parsedItems = this.parseImapFetchResponse(this.buffer)
-            this.close()
-            resolve(parsedItems)
-          }
+        if (parsedRes.status !== 'OK') {
+          finish(() => reject(new Error(`IMAP FETCH lỗi: ${parsedRes.statusLine}`)))
+          return
+        }
 
-          // 5. Authentication or Protocol Error
-          if (this.buffer.includes('NO [AUTHENTICATIONFAILED]') || this.buffer.includes('NO Login failed') || this.buffer.includes('BAD Invalid command')) {
-            clearTimeout(timeoutTimer)
-            this.close()
-            reject(new Error(`IMAP Authentication Error: ${this.buffer.trim()}`))
-          }
-        })
+        const logoutTag = this.nextTag()
+        sendCmd(`${logoutTag} LOGOUT`)
+        finish(() => resolve(parsedRes.items))
+      }
 
-        this.socket.on('error', (err) => {
-          clearTimeout(timeoutTimer)
-          this.close()
-          reject(err)
-        })
+      const handleData = (chunk: Buffer) => {
+        if (settled) return
+        if (stage === 'fetch') {
+          fetchBuf = Buffer.concat([fetchBuf, chunk])
+          tryFinishFetch()
+          return
+        }
 
-        this.socket.on('timeout', () => {
-          clearTimeout(timeoutTimer)
-          this.close()
-          reject(new Error(`IMAP Socket timeout kết nối tới ${this.config.host}`))
-        })
+        rawBuf = Buffer.concat([rawBuf, chunk])
+        while ((stage as string) !== 'fetch' && !settled) {
+          const nlIdx = rawBuf.indexOf('\r\n')
+          if (nlIdx < 0) break
+          const line = rawBuf.subarray(0, nlIdx).toString('utf8')
+          rawBuf = rawBuf.subarray(nlIdx + 2)
+          processLine(line)
+        }
+      }
+
+      const attachHandlers = (s: tls.TLSSocket | net.Socket) => {
+        s.on('data', handleData)
+        s.on('error', (err) => finish(() => reject(err)))
+        s.on('timeout', () =>
+          finish(() => reject(new Error(`IMAP Socket timeout kết nối tới ${this.config.host}`))),
+        )
+      }
+
+      try {
+        const tlsOpts: tls.ConnectionOptions = {
+          ...createTlsConnectionOptions(this.config.host, port),
+          timeout: 12000,
+          ...(net.isIP(this.config.host) ? {} : { servername: this.config.host }),
+        }
+        if (useTls) {
+          socket = tls.connect(tlsOpts, () => {})
+        } else {
+          socket = net.connect({ host: this.config.host, port }, () => {})
+        }
+        attachHandlers(socket)
       } catch (err) {
-        clearTimeout(timeoutTimer)
-        this.close()
-        reject(err)
+        finish(() => reject(err))
       }
     })
   }
 
-  private sendCommand(cmd: string): void {
-    if (this.socket && !this.socket.destroyed) {
-      this.socket.write(cmd)
-    }
-  }
-
-  private close(): void {
-    if (this.socket) {
-      try {
-        this.socket.destroy()
-      } catch {}
-      this.socket = null
-    }
-  }
-
-  private parseImapFetchResponse(raw: string): FetchedMailItem[] {
+  /**
+   * Byte-accurate IMAP FETCH response parser supporting literal sizes ({N}\r\n<N bytes>)
+   * and fallback when server omits literal braces.
+   */
+  private tryParseCompletedFetch(
+    buf: Buffer,
+    fetchTag: string,
+  ): {
+    complete: boolean
+    status?: 'OK' | 'NO' | 'BAD'
+    statusLine?: string
+    items: FetchedMailItem[]
+  } {
     const items: FetchedMailItem[] = []
-    const rawChunks = raw.split(/\* \d+ FETCH/i)
-    for (let i = 1; i < rawChunks.length; i++) {
-      try {
-        const chunk = rawChunks[i]
-        const headerIndex = chunk.indexOf('From:')
-        if (headerIndex >= 0) {
-          const emlContent = chunk.slice(headerIndex)
-          const parsed = parseEml(emlContent)
-          items.push({
-            uid: `imap_${parsed.messageId ? parsed.messageId.replace(/[^a-zA-Z0-9]/g, '_') : Date.now() + '_' + i}`,
-            from: parsed.from.address || parsed.from.name || 'unknown@domain',
-            to: parsed.to.map((t) => t.address).join(', ') || this.config.user,
-            subject: parsed.subject,
-            dateIso: new Date(parsed.date).toISOString(),
-            snippet: parsed.snippet,
-            bodyHtml: parsed.bodyHtml,
-            plainText: parsed.bodyText,
-            hasAttachments: parsed.attachments.length > 0,
-            attachments: parsed.attachments.map((a) => ({
-              id: a.id,
-              filename: a.filename,
-              mimeType: a.mimeType,
-              sizeBytes: a.sizeBytes,
-              contentBase64: a.contentBase64,
-            })),
-          })
+    let pos = 0
+    let currentUid = ''
+    let inFetchItem = false
+
+    while (pos < buf.length) {
+      const crlf = buf.indexOf('\r\n', pos)
+      if (crlf < 0) {
+        return { complete: false, items: [] }
+      }
+
+      const line = buf.subarray(pos, crlf).toString('utf8')
+      pos = crlf + 2
+
+      // Kiểm tra thẻ kết thúc FETCH: "<tag> OK/NO/BAD ..."
+      const tagged = new RegExp(`^${fetchTag}\\s+(OK|NO|BAD)\\b(.*)$`, 'i').exec(line)
+      if (tagged) {
+        return {
+          complete: true,
+          status: tagged[1].toUpperCase() as 'OK' | 'NO' | 'BAD',
+          statusLine: line,
+          // Đảo ngược để thư mới nhất nằm đầu
+          items: items.reverse(),
         }
-      } catch {}
+      }
+
+      if (/^\*\s+\d+\s+FETCH\b/i.test(line)) {
+        inFetchItem = true
+        const uidMatch = /\bUID\s+(\d+)/i.exec(line)
+        currentUid = uidMatch?.[1] || ''
+      } else if (inFetchItem && !currentUid) {
+        const uidMatch = /\bUID\s+(\d+)/i.exec(line)
+        if (uidMatch) currentUid = uidMatch[1]
+      }
+
+      // Literal độ dài byte ở cuối dòng: "{1234}"
+      const litMatch = /\{(\d+)\}$/.exec(line)
+      if (litMatch) {
+        const litBytes = Number(litMatch[1])
+        if (pos + litBytes > buf.length) {
+          return { complete: false, items: [] }
+        }
+        const rawEml = buf.subarray(pos, pos + litBytes).toString('utf8')
+        pos += litBytes
+
+        try {
+          const parsedUid = currentUid
+            ? `imap_${sanitizeUidPart(this.config.host)}_${currentUid}`
+            : ''
+          const item = toFetchedMailItem(parsedUid, rawEml, this.config.user)
+          if (!item.uid) {
+            const parsed = parseEml(rawEml)
+            item.uid = `imap_${sanitizeUidPart(this.config.host)}_${sanitizeUidPart(parsed.messageId)}`
+          }
+          items.push(item)
+        } catch {
+          // Bỏ qua thư lỗi định dạng để không chặn cả hộp thư
+        }
+        inFetchItem = false
+        currentUid = ''
+      }
     }
-    return items
+
+    return { complete: false, items: [] }
   }
 }
 
 /**
  * Native SMTP Client Engine using Node.js Sockets
- * Implements complete RFC5321 & RFC6161 SASL XOAUTH2 state machine:
- * EHLO -> AUTH LOGIN / AUTH XOAUTH2 -> MAIL FROM -> RCPT TO -> DATA -> QUIT
+ * Implements RFC5321, RFC3207 STARTTLS, AUTH LOGIN/PLAIN & RFC6161 SASL XOAUTH2
+ * with multi-line reply buffering, multi-recipient (To/Cc/Bcc) and DATA dot-stuffing.
  */
 export class NativeSmtpClient {
   constructor(private config: SmtpAuthOptions) {}
 
+  async testConnection(): Promise<TestConnectionResult> {
+    try {
+      await this.runSession('test')
+      return {
+        ok: true,
+        protocol: 'smtp',
+        message: `Kết nối SMTP (${this.config.host}:${this.config.port || 587}) thành công`,
+      }
+    } catch (err: any) {
+      return {
+        ok: false,
+        protocol: 'smtp',
+        message: err?.message || 'Kết nối SMTP thất bại',
+      }
+    }
+  }
+
   async sendMail(mail: {
     from: string
     to: string[]
+    cc?: string[]
+    bcc?: string[]
     subject: string
     bodyHtml: string
     bodyText?: string
     attachments?: Array<{ filename: string; contentBase64?: string; mimeType?: string }>
   }): Promise<{ success: boolean; messageId: string; response?: string }> {
+    return this.runSession('send', mail)
+  }
+
+  private runSession(
+    mode: 'send' | 'test',
+    mail?: {
+      from: string
+      to: string[]
+      cc?: string[]
+      bcc?: string[]
+      subject: string
+      bodyHtml: string
+      bodyText?: string
+      attachments?: Array<{ filename: string; contentBase64?: string; mimeType?: string }>
+    },
+  ): Promise<{ success: boolean; messageId: string; response?: string }> {
     return new Promise((resolve, reject) => {
-      const messageId = `<vua-${Date.now()}@${this.config.host || '360.org.vn'}>`
+      const messageId = `<vua-${Date.now()}-${Math.random().toString(36).slice(2, 7)}@${this.config.host || '360.org.vn'}>`
       const port = this.config.port || (this.config.tls !== false ? 465 : 587)
       const useTls = this.config.tls !== false
+      const ehloDomain = this.config.user?.includes('@')
+        ? this.config.user.split('@')[1]
+        : this.config.host || 'localhost'
 
-      const rawEml = buildEml({
-        from: { address: mail.from, name: mail.from.split('@')[0] },
-        to: mail.to.map((addr) => ({ address: addr, name: addr.split('@')[0] })),
-        subject: mail.subject,
-        bodyText: mail.bodyText || mail.bodyHtml.replace(/<[^>]*>/g, ' '),
-        bodyHtml: mail.bodyHtml,
-        attachments: mail.attachments?.map((a, idx) => ({
-          id: `att_${idx}`,
-          filename: a.filename,
-          mimeType: a.mimeType || 'application/octet-stream',
-          sizeBytes: a.contentBase64 ? Buffer.from(a.contentBase64, 'base64').length : 0,
-          contentBase64: a.contentBase64,
-        })),
-      })
+      const rawEml =
+        mode === 'send' && mail
+          ? buildEml({
+              from: { address: mail.from, name: mail.from.split('@')[0] },
+              to: mail.to.map((addr) => ({ address: addr, name: addr.split('@')[0] })),
+              cc: mail.cc?.map((addr) => ({ address: addr, name: addr.split('@')[0] })),
+              subject: mail.subject,
+              bodyText: mail.bodyText || mail.bodyHtml.replace(/<[^>]*>/g, ' '),
+              bodyHtml: mail.bodyHtml,
+              attachments: mail.attachments?.map((a, idx) => ({
+                id: `att_${idx}`,
+                filename: a.filename,
+                mimeType: a.mimeType || 'application/octet-stream',
+                sizeBytes: a.contentBase64 ? Buffer.from(a.contentBase64, 'base64').length : 0,
+                contentBase64: a.contentBase64,
+              })),
+            })
+          : ''
+
+      const recipients =
+        mode === 'send' && mail
+          ? [...mail.to, ...(mail.cc || []), ...(mail.bcc || [])]
+              .map((r) => r.trim())
+              .filter(Boolean)
+          : []
+
+      let socket: tls.TLSSocket | net.Socket
+      let settled = false
+      let isSecure = useTls
+      let stage:
+        | 'greet'
+        | 'ehlo'
+        | 'starttls'
+        | 'auth_user'
+        | 'auth_pass'
+        | 'auth_done'
+        | 'mail_from'
+        | 'rcpt_to'
+        | 'data_cmd'
+        | 'data_done' = 'greet'
+      let rcptIdx = 0
+      let lineBuf = ''
+      let pendingReplyLines: string[] = []
+      let ehloCapabilities: string[] = []
 
       const timeoutTimer = setTimeout(() => {
-        reject(new Error(`SMTP Connection Timeout tới ${this.config.host}:${port}`))
-      }, 12000)
+        finish(() => reject(new Error(`SMTP Connection Timeout tới ${this.config.host}:${port}`)))
+      }, 15000)
 
-      try {
-        let socket: tls.TLSSocket | net.Socket
-        let step = 0
-        // Cổng gửi thư chuẩn (587) không mã hoá ngay từ đầu; phải nâng cấp bằng
-        // STARTTLS trước khi gửi AUTH, nếu không mật khẩu đi qua mạng dạng base64
-        // (không phải mã hoá). Không nâng cấp được thì huỷ luôn, không gửi thông tin đăng nhập.
-        let isSecure = useTls
+      const finish = (fn: () => void) => {
+        if (settled) return
+        settled = true
+        clearTimeout(timeoutTimer)
+        try {
+          socket?.destroy()
+        } catch {}
+        fn()
+      }
 
-        const attachHandlers = (s: tls.TLSSocket | net.Socket) => {
-          s.setEncoding('utf8')
-          s.on('data', handleData)
-          s.on('error', (err) => {
-            clearTimeout(timeoutTimer)
-            s.destroy()
-            reject(err)
+      const writeRaw = (data: string) => {
+        if (socket && !socket.destroyed) socket.write(data)
+      }
+
+      const startAuthOrMail = () => {
+        if (this.config.authType === 'oauth2' && this.config.accessToken) {
+          stage = 'auth_done'
+          const xoauth2Str = buildXOAuth2Token(this.config.user, this.config.accessToken)
+          writeRaw(`AUTH XOAUTH2 ${xoauth2Str}\r\n`)
+          return
+        }
+        if (this.config.pass) {
+          const authCap = ehloCapabilities.find((l) => /^AUTH\b/i.test(l)) || ''
+          const supportsPlain = /\bPLAIN\b/i.test(authCap)
+          const supportsLogin = /\bLOGIN\b/i.test(authCap)
+          if (supportsPlain && !supportsLogin) {
+            stage = 'auth_done'
+            const plain = Buffer.from(`\x00${this.config.user}\x00${this.config.pass}`).toString(
+              'base64',
+            )
+            writeRaw(`AUTH PLAIN ${plain}\r\n`)
+          } else {
+            stage = 'auth_user'
+            writeRaw('AUTH LOGIN\r\n')
+          }
+          return
+        }
+        if (mode === 'test') {
+          writeRaw('QUIT\r\n')
+          finish(() => resolve({ success: true, messageId, response: '250 OK' }))
+          return
+        }
+        stage = 'mail_from'
+        writeRaw(`MAIL FROM:<${mail!.from}>\r\n`)
+      }
+
+      const upgradeToTls = () => {
+        try {
+          const plainSocket = socket
+          plainSocket.removeAllListeners('data')
+          plainSocket.removeAllListeners('error')
+          const secureSocket = tls.connect({
+            ...createTlsConnectionOptions(this.config.host, port),
+            socket: plainSocket,
+            ...(net.isIP(this.config.host) ? {} : { servername: this.config.host }),
           })
+          socket = secureSocket
+          isSecure = true
+          lineBuf = ''
+          pendingReplyLines = []
+          attachHandlers(secureSocket)
+          secureSocket.on('secureConnect', () => {
+            stage = 'ehlo'
+            ehloCapabilities = []
+            writeRaw(`EHLO ${ehloDomain}\r\n`)
+          })
+        } catch (err) {
+          finish(() => reject(err))
+        }
+      }
+
+      const handleReply = (code: number, lines: string[]) => {
+        const fullText = lines.join(' | ')
+        if (code >= 400) {
+          finish(() => reject(new Error(`SMTP Protocol Error (${code}): ${fullText}`)))
+          return
         }
 
-        const upgradeToTls = () => {
-          try {
-            const plainSocket = socket
-            plainSocket.removeAllListeners('data')
-            plainSocket.removeAllListeners('error')
-            const secureSocket = tls.connect({
-              ...createTlsConnectionOptions(this.config.host, port),
-              socket: plainSocket,
-              // SNI chỉ hợp lệ với tên miền; đặt bằng IP thì Node ném lỗi đồng bộ.
-              ...(net.isIP(this.config.host) ? {} : { servername: this.config.host }),
-            })
-            socket = secureSocket
-            isSecure = true
-            attachHandlers(secureSocket)
-            secureSocket.on('secureConnect', () => {
-              step = 1
-              secureSocket.write(`EHLO ${this.config.host || 'localhost'}\r\n`)
-            })
-          } catch (err) {
-            clearTimeout(timeoutTimer)
-            socket.destroy()
-            reject(err)
+        if (stage === 'greet') {
+          if (code !== 220) {
+            finish(() => reject(new Error(`SMTP Greeting không hợp lệ: ${fullText}`)))
+            return
           }
+          stage = 'ehlo'
+          ehloCapabilities = []
+          writeRaw(`EHLO ${ehloDomain}\r\n`)
+          return
         }
 
-        const handleData = (chunk: string) => {
-          // 1. Initial Greeting (220) -> EHLO
-          if (step === 0 && chunk.startsWith('220')) {
-            step++
-            socket.write(`EHLO ${this.config.host || 'localhost'}\r\n`)
+        if (stage === 'ehlo') {
+          if (code !== 250) {
+            finish(() => reject(new Error(`SMTP EHLO thất bại: ${fullText}`)))
+            return
           }
-          // 1b. EHLO xong nhưng kênh chưa mã hoá -> STARTTLS
-          else if (step === 1 && !isSecure && chunk.startsWith('250')) {
-            step = 90
-            socket.write(`STARTTLS\r\n`)
+          ehloCapabilities = lines.map((l) => l.slice(4).trim())
+          if (!isSecure) {
+            stage = 'starttls'
+            writeRaw('STARTTLS\r\n')
+            return
           }
-          // 1c. Máy chủ chấp nhận STARTTLS (220) -> bắt tay TLS rồi EHLO lại
-          else if (step === 90 && chunk.startsWith('220')) {
-            upgradeToTls()
+          startAuthOrMail()
+          return
+        }
+
+        if (stage === 'starttls') {
+          if (code !== 220) {
+            finish(() => reject(new Error(`SMTP server từ chối STARTTLS: ${fullText}`)))
+            return
           }
-          // 2. EHLO response (250) -> AUTH XOAUTH2 / AUTH LOGIN
-          else if (step === 1 && chunk.startsWith('250')) {
-            step++
-            if (this.config.authType === 'oauth2' && this.config.accessToken) {
-              const xoauth2Str = buildXOAuth2Token(this.config.user, this.config.accessToken)
-              socket.write(`AUTH XOAUTH2 ${xoauth2Str}\r\n`)
-            } else if (this.config.pass) {
-              socket.write(`AUTH LOGIN\r\n`)
-            } else {
-              // No Auth (internal relay) -> Proceed to MAIL FROM
-              step = 4
-              socket.write(`MAIL FROM:<${mail.from}>\r\n`)
-            }
+          upgradeToTls()
+          return
+        }
+
+        if (stage === 'auth_user') {
+          if (code !== 334) {
+            finish(() => reject(new Error(`SMTP AUTH LOGIN lỗi: ${fullText}`)))
+            return
           }
-          // 3a. AUTH LOGIN user prompt (334)
-          else if (step === 2 && chunk.startsWith('334')) {
-            step++
-            const userBase64 = Buffer.from(this.config.user).toString('base64')
-            socket.write(`${userBase64}\r\n`)
+          stage = 'auth_pass'
+          writeRaw(`${Buffer.from(this.config.user).toString('base64')}\r\n`)
+          return
+        }
+
+        if (stage === 'auth_pass') {
+          if (code !== 334) {
+            finish(() => reject(new Error(`SMTP AUTH username bị từ chối: ${fullText}`)))
+            return
           }
-          // 3b. AUTH LOGIN pass prompt (334)
-          else if (step === 3 && chunk.startsWith('334')) {
-            step++
-            const passBase64 = Buffer.from(this.config.pass || '').toString('base64')
-            socket.write(`${passBase64}\r\n`)
+          stage = 'auth_done'
+          writeRaw(`${Buffer.from(this.config.pass || '').toString('base64')}\r\n`)
+          return
+        }
+
+        if (stage === 'auth_done') {
+          if (code !== 235) {
+            finish(() => reject(new Error(`SMTP xác thực thất bại: ${fullText}`)))
+            return
           }
-          // 4. Auth Success (235) / MAIL FROM OK (250) -> MAIL FROM / RCPT TO
-          else if ((step === 2 || step === 4) && (chunk.startsWith('235') || chunk.startsWith('250'))) {
-            step = 5
-            socket.write(`MAIL FROM:<${mail.from}>\r\n`)
+          if (mode === 'test') {
+            writeRaw('QUIT\r\n')
+            finish(() => resolve({ success: true, messageId, response: fullText }))
+            return
           }
-          // 5. MAIL FROM OK -> RCPT TO
-          else if (step === 5 && chunk.startsWith('250')) {
-            step++
-            socket.write(`RCPT TO:<${mail.to[0]}>\r\n`)
+          stage = 'mail_from'
+          writeRaw(`MAIL FROM:<${mail!.from}>\r\n`)
+          return
+        }
+
+        if (stage === 'mail_from') {
+          if (code !== 250) {
+            finish(() => reject(new Error(`SMTP MAIL FROM bị từ chối: ${fullText}`)))
+            return
           }
-          // 6. RCPT TO OK -> DATA
-          else if (step === 6 && chunk.startsWith('250')) {
-            step++
-            socket.write(`DATA\r\n`)
+          if (recipients.length === 0) {
+            finish(() => reject(new Error('Không có địa chỉ người nhận')))
+            return
           }
-          // 7. Ready for Data (354) -> Send EML Content
-          else if (step === 7 && chunk.startsWith('354')) {
-            step++
-            socket.write(`${rawEml}\r\n.\r\n`)
+          rcptIdx = 0
+          stage = 'rcpt_to'
+          writeRaw(`RCPT TO:<${recipients[0]}>\r\n`)
+          return
+        }
+
+        if (stage === 'rcpt_to') {
+          if (code !== 250 && code !== 251) {
+            finish(() => reject(new Error(`SMTP RCPT TO bị từ chối: ${fullText}`)))
+            return
           }
-          // 8. Completed (250) -> QUIT
-          else if (step === 8 && chunk.startsWith('250')) {
-            step++
-            socket.write(`QUIT\r\n`)
-            clearTimeout(timeoutTimer)
-            socket.destroy()
+          rcptIdx++
+          if (rcptIdx < recipients.length) {
+            writeRaw(`RCPT TO:<${recipients[rcptIdx]}>\r\n`)
+          } else {
+            stage = 'data_cmd'
+            writeRaw('DATA\r\n')
+          }
+          return
+        }
+
+        if (stage === 'data_cmd') {
+          if (code !== 354) {
+            finish(() => reject(new Error(`SMTP DATA bị từ chối: ${fullText}`)))
+            return
+          }
+          stage = 'data_done'
+          // RFC 5321 §4.5.2 dot-stuffing & chuẩn hoá CRLF
+          const crlfEml = rawEml.replace(/\r?\n/g, '\r\n').replace(/(^|\r\n)\./g, '$1..')
+          writeRaw(`${crlfEml}\r\n.\r\n`)
+          return
+        }
+
+        if (stage === 'data_done') {
+          if (code !== 250) {
+            finish(() => reject(new Error(`SMTP gửi nội dung thất bại: ${fullText}`)))
+            return
+          }
+          writeRaw('QUIT\r\n')
+          finish(() =>
             resolve({
               success: true,
               messageId,
-              response: '250 2.0.0 OK Sent via Live SMTP Socket',
-            })
-          }
-          // Errors (5xx, 4xx)
-          else if (chunk.startsWith('5') || chunk.startsWith('4')) {
-            clearTimeout(timeoutTimer)
-            socket.destroy()
-            reject(new Error(`SMTP Protocol Error: ${chunk.trim()}`))
+              response: fullText || '250 2.0.0 OK Sent via Live SMTP Socket',
+            }),
+          )
+        }
+      }
+
+      const handleData = (chunk: string) => {
+        if (settled) return
+        lineBuf += chunk
+        while (!settled) {
+          const nl = lineBuf.indexOf('\r\n')
+          if (nl < 0) break
+          const line = lineBuf.slice(0, nl)
+          lineBuf = lineBuf.slice(nl + 2)
+          if (!line) continue
+
+          pendingReplyLines.push(line)
+          // Dòng cuối của phản hồi SMTP có dấu cách sau mã 3 chữ số (VD "250 OK"); dòng nối tiếp dùng "-" ("250-...")
+          const finalMatch = /^(\d{3})(?: (.*))?$/.exec(line)
+          if (finalMatch) {
+            const code = Number(finalMatch[1])
+            const lines = pendingReplyLines
+            pendingReplyLines = []
+            handleReply(code, lines)
           }
         }
+      }
 
+      const attachHandlers = (s: tls.TLSSocket | net.Socket) => {
+        s.setEncoding('utf8')
+        s.on('data', handleData)
+        s.on('error', (err) => finish(() => reject(err)))
+      }
+
+      try {
+        const tlsOpts: tls.ConnectionOptions = {
+          ...createTlsConnectionOptions(this.config.host, port),
+          ...(net.isIP(this.config.host) ? {} : { servername: this.config.host }),
+        }
         if (useTls) {
-          socket = tls.connect(createTlsConnectionOptions(this.config.host, port), () => {})
+          socket = tls.connect(tlsOpts, () => {})
         } else {
           socket = net.connect({ host: this.config.host, port }, () => {})
         }
-
         attachHandlers(socket)
       } catch (err) {
-        clearTimeout(timeoutTimer)
-        reject(err)
+        finish(() => reject(err))
       }
     })
   }
 }
 
-export interface Pop3AuthOptions {
-  host: string
-  port?: number
-  tls?: boolean
-  user: string
-  pass?: string
-  accessToken?: string
-  authType: 'oauth2' | 'app_password' | 'password'
-}
-
 /**
- * Native POP3 Client (RFC 1939 + RFC 5034 SASL XOAUTH2).
- * Máy chủ cũ và một số nhà cung cấp trong nước chỉ mở POP3.
- * State machine: greeting -> USER/PASS hoặc AUTH XOAUTH2 -> LIST -> RETR x N -> QUIT
+ * Native POP3 Client (RFC 1939 + RFC 2595 STLS + RFC 5034 SASL XOAUTH2).
+ * State machine: greeting -> STLS (nếu !tls) -> USER/PASS hoặc AUTH XOAUTH2 -> UIDL/LIST -> RETR x N -> QUIT
  *
  * ponytail: chỉ tải thư, không xoá trên máy chủ (không gửi DELE) — POP3 ở đây
  * đóng vai trò đọc một chiều. Muốn đồng bộ hai chiều thì dùng IMAP.
@@ -414,7 +810,28 @@ export interface Pop3AuthOptions {
 export class NativePop3Client {
   constructor(private config: Pop3AuthOptions) {}
 
+  async testConnection(): Promise<TestConnectionResult> {
+    try {
+      await this.runSession('test', 1)
+      return {
+        ok: true,
+        protocol: 'pop3',
+        message: `Kết nối POP3 (${this.config.host}:${this.config.port || 995}) thành công`,
+      }
+    } catch (err: any) {
+      return {
+        ok: false,
+        protocol: 'pop3',
+        message: err?.message || 'Kết nối POP3 thất bại',
+      }
+    }
+  }
+
   async connectAndFetchRecent(limit = 10): Promise<FetchedMailItem[]> {
+    return this.runSession('fetch', limit)
+  }
+
+  private runSession(mode: 'fetch' | 'test', limit: number): Promise<FetchedMailItem[]> {
     return new Promise((resolve, reject) => {
       // Thiếu thông tin xác thực thì dừng ngay, không mở kết nối vô ích.
       const hasOAuth = this.config.authType === 'oauth2' && this.config.accessToken
@@ -429,15 +846,16 @@ export class NativePop3Client {
       let socket: tls.TLSSocket | net.Socket
       let settled = false
       let buffer = ''
-      let stage: 'greet' | 'auth' | 'pass' | 'list' | 'retr' = 'greet'
+      let stage: 'greet' | 'auth' | 'pass' | 'uidl' | 'list' | 'retr' = 'greet'
       let isSecure = useTls
       const messageIds: number[] = []
+      const uidlMap = new Map<number, string>()
       const items: FetchedMailItem[] = []
       let retrIndex = 0
 
       const timeoutTimer = setTimeout(() => {
         finish(() => reject(new Error(`POP3 connection timeout tới ${this.config.host}:${port}`)))
-      }, 10000)
+      }, 15000)
 
       const finish = (fn: () => void) => {
         if (settled) return
@@ -451,6 +869,14 @@ export class NativePop3Client {
 
       const send = (cmd: string) => {
         if (socket && !socket.destroyed) socket.write(`${cmd}\r\n`)
+      }
+
+      const takeLine = (): string | null => {
+        const nl = buffer.indexOf('\r\n')
+        if (nl < 0) return null
+        const line = buffer.slice(0, nl)
+        buffer = buffer.slice(nl + 2)
+        return line
       }
 
       const startAuth = () => {
@@ -487,6 +913,7 @@ export class NativePop3Client {
 
       // Thân thư kết thúc bằng dòng "." riêng lẻ (RFC 1939 §3).
       const takeFullResponse = (): string | null => {
+        // Trường hợp danh sách rỗng: "+OK 0 messages\r\n.\r\n"
         const end = buffer.indexOf('\r\n.\r\n')
         if (end < 0) return null
         const body = buffer.slice(0, end)
@@ -497,7 +924,8 @@ export class NativePop3Client {
       const requestNext = () => {
         if (retrIndex >= messageIds.length) {
           send('QUIT')
-          finish(() => resolve(items))
+          // Đảo ngược để thư mới nhất lên trước
+          finish(() => resolve(items.reverse()))
           return
         }
         stage = 'retr'
@@ -505,106 +933,144 @@ export class NativePop3Client {
       }
 
       const handleData = (chunk: string) => {
+        if (settled) return
         buffer += chunk
 
-        if (buffer.startsWith('-ERR')) {
-          const msg = buffer.split('\r\n')[0]
-          finish(() => reject(new Error(`POP3 error: ${msg}`)))
-          return
-        }
+        while (!settled) {
+          if (stage === 'greet') {
+            const line = takeLine()
+            if (line === null) return
+            if (!line.startsWith('+OK')) {
+              finish(() => reject(new Error(`POP3 greeting không hợp lệ: ${line}`)))
+              return
+            }
+            // Cổng 110 chưa mã hoá: phải STLS trước khi gửi mật khẩu, giống STARTTLS bên SMTP.
+            if (!isSecure) {
+              stage = 'auth'
+              send('STLS')
+              return
+            }
+            startAuth()
+            continue
+          }
 
-        if (stage === 'greet' && buffer.includes('\r\n')) {
-          if (!buffer.startsWith('+OK')) {
-            finish(() => reject(new Error('POP3 greeting không hợp lệ')))
+          if (stage === 'auth') {
+            const line = takeLine()
+            if (line === null) return
+            if (!line.startsWith('+OK')) {
+              finish(() => reject(new Error(`POP3 xác thực thất bại: ${line}`)))
+              return
+            }
+            if (!isSecure) {
+              upgradeToTls()
+              return
+            }
+            if (this.config.authType !== 'oauth2' && this.config.pass) {
+              stage = 'pass'
+              send(`PASS ${this.config.pass}`)
+              return
+            }
+            if (mode === 'test') {
+              send('QUIT')
+              finish(() => resolve([]))
+              return
+            }
+            stage = 'uidl'
+            send('UIDL')
             return
           }
-          buffer = ''
-          // Cổng 110 chưa mã hoá: phải STLS trước khi gửi mật khẩu, giống STARTTLS bên SMTP.
-          if (!isSecure) {
-            stage = 'auth'
-            send('STLS')
-            return
-          }
-          startAuth()
-          return
-        }
 
-        if (stage === 'auth' && buffer.includes('\r\n')) {
-          const line = buffer.split('\r\n')[0]
-          buffer = ''
-          if (!line.startsWith('+OK')) {
-            finish(() => reject(new Error(`POP3 xác thực thất bại: ${line}`)))
+          if (stage === 'pass') {
+            const line = takeLine()
+            if (line === null) return
+            if (!line.startsWith('+OK')) {
+              finish(() => reject(new Error(`POP3 sai tài khoản hoặc mật khẩu: ${line}`)))
+              return
+            }
+            if (mode === 'test') {
+              send('QUIT')
+              finish(() => resolve([]))
+              return
+            }
+            stage = 'uidl'
+            send('UIDL')
             return
           }
-          if (!isSecure) {
-            upgradeToTls()
-            return
-          }
-          if (this.config.authType !== 'oauth2' && this.config.pass) {
-            stage = 'pass'
-            send(`PASS ${this.config.pass}`)
-            return
-          }
-          stage = 'list'
-          send('LIST')
-          return
-        }
 
-        if (stage === 'pass' && buffer.includes('\r\n')) {
-          const line = buffer.split('\r\n')[0]
-          buffer = ''
-          if (!line.startsWith('+OK')) {
-            finish(() => reject(new Error(`POP3 sai tài khoản hoặc mật khẩu: ${line}`)))
+          if (stage === 'uidl') {
+            // Nếu server không hỗ trợ UIDL sẽ trả -ERR 1 dòng -> fallback sang LIST
+            if (buffer.startsWith('-ERR')) {
+              takeLine()
+              stage = 'list'
+              send('LIST')
+              return
+            }
+            const body = takeFullResponse()
+            if (body === null) return
+            for (const line of body.split('\r\n').slice(1)) {
+              const parts = line.trim().split(/\s+/)
+              const id = Number(parts[0])
+              if (Number.isFinite(id) && id > 0) {
+                messageIds.push(id)
+                if (parts[1]) uidlMap.set(id, parts[1])
+              }
+            }
+            messageIds.splice(0, Math.max(0, messageIds.length - Math.max(1, limit)))
+            requestNext()
             return
           }
-          stage = 'list'
-          send('LIST')
-          return
-        }
 
-        if (stage === 'list') {
-          const body = takeFullResponse()
-          if (body === null) return
-          for (const line of body.split('\r\n').slice(1)) {
-            const id = Number(line.split(' ')[0])
-            if (Number.isFinite(id) && id > 0) messageIds.push(id)
+          if (stage === 'list') {
+            if (buffer.startsWith('-ERR')) {
+              const msg = takeLine()
+              finish(() => reject(new Error(`POP3 LIST lỗi: ${msg}`)))
+              return
+            }
+            const body = takeFullResponse()
+            if (body === null) return
+            for (const line of body.split('\r\n').slice(1)) {
+              const id = Number(line.trim().split(/\s+/)[0])
+              if (Number.isFinite(id) && id > 0) messageIds.push(id)
+            }
+            // Thư mới nhất nằm cuối danh sách.
+            messageIds.splice(0, Math.max(0, messageIds.length - Math.max(1, limit)))
+            requestNext()
+            return
           }
-          // Thư mới nhất nằm cuối danh sách.
-          messageIds.splice(0, Math.max(0, messageIds.length - limit))
-          requestNext()
-          return
-        }
 
-        if (stage === 'retr') {
-          const body = takeFullResponse()
-          if (body === null) return
-          const emlStart = body.indexOf('\r\n')
-          const eml = emlStart >= 0 ? body.slice(emlStart + 2) : body
-          try {
-            const parsed = parseEml(eml)
-            items.push({
-              uid: `pop3_${parsed.messageId ? parsed.messageId.replace(/[^a-zA-Z0-9]/g, '_') : `${messageIds[retrIndex]}_${Date.now()}`}`,
-              from: parsed.from.address || parsed.from.name || 'unknown@domain',
-              to: parsed.to.map((t) => t.address).join(', ') || this.config.user,
-              subject: parsed.subject,
-              dateIso: new Date(parsed.date).toISOString(),
-              snippet: parsed.snippet,
-              bodyHtml: parsed.bodyHtml,
-              plainText: parsed.bodyText,
-              hasAttachments: parsed.attachments.length > 0,
-              attachments: parsed.attachments.map((a) => ({
-                id: a.id,
-                filename: a.filename,
-                mimeType: a.mimeType,
-                sizeBytes: a.sizeBytes,
-                contentBase64: a.contentBase64,
-              })),
-            })
-          } catch {
-            // Thư hỏng định dạng thì bỏ qua, vẫn tải tiếp các thư còn lại.
+          if (stage === 'retr') {
+            if (buffer.startsWith('-ERR')) {
+              const msg = takeLine()
+              finish(() => reject(new Error(`POP3 RETR lỗi: ${msg}`)))
+              return
+            }
+            const body = takeFullResponse()
+            if (body === null) return
+            const emlStart = body.indexOf('\r\n')
+            const rawBody = emlStart >= 0 ? body.slice(emlStart + 2) : body
+            // RFC 1939 §3 dot-unstuffing
+            const eml = rawBody.replace(/\r\n\.\./g, '\r\n.').replace(/^\.\./, '.')
+            const msgNum = messageIds[retrIndex]
+            const serverUid = uidlMap.get(msgNum)
+            try {
+              const parsed = parseEml(eml)
+              const stableId = serverUid || sanitizeUidPart(parsed.messageId || `msg_${msgNum}`)
+              items.push(
+                toFetchedMailItem(
+                  `pop3_${sanitizeUidPart(this.config.host)}_${stableId}`,
+                  eml,
+                  this.config.user,
+                ),
+              )
+            } catch {
+              // Thư hỏng định dạng thì bỏ qua, vẫn tải tiếp các thư còn lại.
+            }
+            retrIndex++
+            requestNext()
+            return
           }
-          retrIndex++
-          requestNext()
+
+          break
         }
       }
 
@@ -615,8 +1081,12 @@ export class NativePop3Client {
       }
 
       try {
+        const tlsOpts: tls.ConnectionOptions = {
+          ...createTlsConnectionOptions(this.config.host, port),
+          ...(net.isIP(this.config.host) ? {} : { servername: this.config.host }),
+        }
         if (useTls) {
-          socket = tls.connect(createTlsConnectionOptions(this.config.host, port), () => {})
+          socket = tls.connect(tlsOpts, () => {})
         } else {
           socket = net.connect({ host: this.config.host, port }, () => {})
         }

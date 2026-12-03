@@ -132,7 +132,6 @@ import { readPdfSignatures } from './pdf-signatures'
 import { SystemStoreError, openSystemSigner, listSystemCertificates } from './system-certificates'
 import type { SystemCertificateRef, SystemIdentity } from './system-certificates'
 
-
 const tDlg = createI18n({
   zh: {
     dlgExportImages: '导出图片到文件夹',
@@ -723,7 +722,7 @@ async function createStandaloneDocument(
   if (request.type === 'docx') {
     return {
       ok: false,
-      error: 'Creating DOCX files requires the GenOffice shell or Docs app.',
+      error: 'Creating DOCX files requires the VuaOffice shell or Docs app.',
     }
   }
   const title = sanitizeGeneratedDocumentTitle(request.title)
@@ -778,7 +777,7 @@ const saveAsTargetByWc = new Map<number, string>()
 /** Disk state at the last PDF read/write, scoped to the granted renderer view. */
 const pdfDiskStates = new Map<number, Map<string, DiskFileState>>()
 
-const EXTERNAL_PDF_MODIFIED_ERROR = 'pdf: file changed outside GenOffice'
+const EXTERNAL_PDF_MODIFIED_ERROR = 'pdf: file changed outside VuaOffice'
 const sha256Hex = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex')
 
 async function rememberPdfDiskState(wcId: number, filePath: string, bytes: Buffer): Promise<void> {
@@ -817,7 +816,6 @@ let pdfRedactionSavedHook: ((wc: WebContents, path: string) => void) | null = nu
 
 export function setPdfRedactionSavedHook(hook: (wc: WebContents, path: string) => void): void {
   pdfRedactionSavedHook = hook
-
 }
 
 /** Certificate files the user picked in this view, by opaque id; the renderer never learns the path */

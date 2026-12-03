@@ -1,9 +1,8 @@
 import { app, BrowserWindow } from 'electron'
 import { request } from 'node:https'
 import { request as httpRequest } from 'node:http'
-import { randomUUID } from 'node:crypto'
 import os from 'node:os'
-import { readAppSettings, writeAppSetting } from './app-settings'
+import { writeAppSetting } from './app-settings'
 import { getHardwareMachineId } from './machine-id'
 import { loadGenofficeAuth, genofficeLogout } from '@genoffice/ai-search'
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -19,7 +18,6 @@ import {
 const API_ROOT = 'https://vuahethong.net'
 const DEFAULT_SETUP_URL = 'https://vuahethong.net/my/ai-provider?tab=packs'
 
-
 let cachedPublicIp = ''
 let lastIpCheck = 0
 
@@ -30,13 +28,20 @@ async function resolveClientPublicIp(): Promise<string> {
     try {
       const ip = await new Promise<string>((resolve) => {
         const u = new URL(url)
-        const req = (u.protocol === 'https:' ? request : httpRequest)(u, { timeout: 2000, rejectUnauthorized: false }, (res) => {
-          let b = ''
-          res.on('data', (c) => (b += c))
-          res.on('end', () => resolve(b.trim()))
-        })
+        const req = (u.protocol === 'https:' ? request : httpRequest)(
+          u,
+          { timeout: 2000, rejectUnauthorized: false },
+          (res) => {
+            let b = ''
+            res.on('data', (c) => (b += c))
+            res.on('end', () => resolve(b.trim()))
+          },
+        )
         req.on('error', () => resolve(''))
-        req.on('timeout', () => { req.destroy(); resolve('') })
+        req.on('timeout', () => {
+          req.destroy()
+          resolve('')
+        })
         req.end()
       })
       if (ip && !ip.includes('<') && ip.length >= 7 && ip.length <= 45) {
@@ -77,7 +82,7 @@ export async function handshakeOdooAiConfig(
   const deviceUid = getHardwareMachineId()
   writeAppSetting(appSettingsPath, 'deviceUid', deviceUid)
 
-  const appName = app.getName() || 'GenOffice'
+  const appName = app.getName() || 'VuaOffice'
   const appVer = app.getVersion() || '1.0.0'
   const deviceName = os.hostname() || 'Desktop'
   const osName = os.type() + ' ' + os.release()
@@ -97,7 +102,9 @@ export async function handshakeOdooAiConfig(
           Authorization: 'Bearer ' + (auth.accessToken || auth.apiKey),
           'X-Client-App': appName + '/' + appVer,
           'X-Device-Uid': deviceUid,
-          ...(clientPublicIp ? { 'X-Device-IP': clientPublicIp, 'X-Client-Real-IP': clientPublicIp } : {}),
+          ...(clientPublicIp
+            ? { 'X-Device-IP': clientPublicIp, 'X-Client-Real-IP': clientPublicIp }
+            : {}),
           'X-Device-Name': deviceName,
           'X-Device-OS': osName,
           ...(url.protocol === 'http:' ? { 'X-Odoo-Database': 'vuahethong_v19_prod_test' } : {}),
@@ -113,8 +120,13 @@ export async function handshakeOdooAiConfig(
           } catch {}
 
           // 1. Handle device_revoked (Device revoked from Odoo Portal)
-          if (data.error === 'device_revoked' || (res.statusCode === 403 && data.message?.includes('thu hồi'))) {
-            const revokeMsg = data.message || 'Thiết bị này đã bị thu hồi quyền truy cập từ trang quản lý vuahethong.net. Phiên đăng nhập đã kết thúc.'
+          if (
+            data.error === 'device_revoked' ||
+            (res.statusCode === 403 && data.message?.includes('thu hồi'))
+          ) {
+            const revokeMsg =
+              data.message ||
+              'Thiết bị này đã bị thu hồi quyền truy cập từ trang quản lý vuahethong.net. Phiên đăng nhập đã kết thúc.'
             console.warn('[AI Handshake] Device is REVOKED:', revokeMsg)
 
             // Terminate proxy, tunnel and session locally
@@ -125,7 +137,9 @@ export async function handshakeOdooAiConfig(
             // Clean up local AI settings
             try {
               let aiRaw: any = {}
-              try { aiRaw = JSON.parse(readFileSync(aiSettingsPath, 'utf8')) } catch {}
+              try {
+                aiRaw = JSON.parse(readFileSync(aiSettingsPath, 'utf8'))
+              } catch {}
               if (aiRaw.providers) delete aiRaw.providers.vuaaipro
               aiRaw.provider = ''
               writeFileSync(aiSettingsPath, JSON.stringify(aiRaw, null, 2))
@@ -166,8 +180,13 @@ export async function handshakeOdooAiConfig(
                 const validPacks = (data.models || []).map((m: any) => m.id)
                 const current = aiRaw.providers.vuaaipro || aiRaw.providers.vuaairouter || {}
                 // Pack assigned trên vuahethong.net = default selected assigned dưới VuaOffice
-                const assignedOnServer = data.default_model && validPacks.includes(data.default_model) ? data.default_model : ''
-                const effectiveModel = assignedOnServer || (validPacks.includes(current.model) ? current.model : (validPacks[0] || ''))
+                const assignedOnServer =
+                  data.default_model && validPacks.includes(data.default_model)
+                    ? data.default_model
+                    : ''
+                const effectiveModel =
+                  assignedOnServer ||
+                  (validPacks.includes(current.model) ? current.model : validPacks[0] || '')
 
                 // Khởi chạy Local AI Proxy (ưu tiên cổng 3600, fallback 3601/36000 nếu bận)
                 // Đảm bảo AI request phát xuất trực tiếp từ card mạng dân cư của máy khách để chống mass-ban
@@ -179,9 +198,14 @@ export async function handshakeOdooAiConfig(
                     preferredPort: 3600,
                   })
                   localBaseUrl = `http://127.0.0.1:${proxyPort}/v1`
-                  console.log(`[AI Handshake] Local AI Egress Proxy active at ${localBaseUrl} (Port: ${proxyPort})`)
+                  console.log(
+                    `[AI Handshake] Local AI Egress Proxy active at ${localBaseUrl} (Port: ${proxyPort})`,
+                  )
                 } catch (proxyErr: any) {
-                  console.warn('[AI Handshake] Local AI Proxy fallback to direct gateway:', proxyErr?.message)
+                  console.warn(
+                    '[AI Handshake] Local AI Proxy fallback to direct gateway:',
+                    proxyErr?.message,
+                  )
                 }
 
                 aiRaw.providers.vuaaipro = {
@@ -195,9 +219,9 @@ export async function handshakeOdooAiConfig(
                 writeFileSync(aiSettingsPath, JSON.stringify(aiRaw, null, 2))
                 console.log(
                   '[AI Handshake] Synced settings from Odoo: model=' +
-                  effectiveModel +
-                  ' base=' +
-                  data.base_url,
+                    effectiveModel +
+                    ' base=' +
+                    data.base_url,
                 )
 
                 const hasPack = Array.isArray(data.models) && data.models.length > 0
@@ -205,15 +229,20 @@ export async function handshakeOdooAiConfig(
 
                 // Initialize VuaOffice Native Egress Tunnel under 360/tunnel
                 try {
-                  const tunnelUrl = data.tunnel_endpoint || data.base_url?.replace(/\/v1.*$/, '') || 'https://airouter.vuahethong.com'
-                  const accountSlug = data.account_slug || (effectiveModel ? effectiveModel.split('-')[0] : 'vuaoffice-client')
+                  const tunnelUrl =
+                    data.tunnel_endpoint ||
+                    data.base_url?.replace(/\/v1.*$/, '') ||
+                    'https://airouter.vuahethong.com'
+                  const accountSlug =
+                    data.account_slug ||
+                    (effectiveModel ? effectiveModel.split('-')[0] : 'vuaoffice-client')
                   startEgressTunnel({
                     endpointUrl: tunnelUrl,
                     accountSlug,
                     deviceUid,
                     token: data.api_key,
                   })
-                  console.log('[AI Handshake] GenOffice Egress Tunnel initialized via 360/tunnel')
+                  console.log('[AI Handshake] VuaOffice Egress Tunnel initialized via 360/tunnel')
                 } catch (tunnelErr: any) {
                   console.warn('[AI Handshake] Egress tunnel start warning:', tunnelErr?.message)
                 }
@@ -237,16 +266,19 @@ export async function handshakeOdooAiConfig(
 
           // 3. Other errors (e.g. no_pack_assigned, account_suspended)
           const errorMsg =
-            data.message || data.error || ('Lỗi kết nối AI Gateway (HTTP ' + res.statusCode + ')')
+            data.message || data.error || 'Lỗi kết nối AI Gateway (HTTP ' + res.statusCode + ')'
           const setupUrl = data.setup_url || DEFAULT_SETUP_URL
-          const reason = typeof data.error === 'string' && data.error
-            ? data.error
-            : `http_${res.statusCode || 0}`
+          const reason =
+            typeof data.error === 'string' && data.error
+              ? data.error
+              : `http_${res.statusCode || 0}`
           lastHandshakeResult = {
             ok: false,
             hasPack: false,
             reason,
-            ...(typeof data.expiration_date === 'string' ? { expiresOn: data.expiration_date } : {}),
+            ...(typeof data.expiration_date === 'string'
+              ? { expiresOn: data.expiration_date }
+              : {}),
             error: errorMsg,
             setupUrl,
             timestamp: Date.now(),
@@ -277,10 +309,7 @@ export async function handshakeOdooAiConfig(
  * Gửi yêu cầu chuyển đổi AI Pack lên máy chủ vuahethong.net
  * Khi người dùng chọn pack mới trong VuaOffice, trên vuahethong.net sẽ tự động chuyển đổi theo.
  */
-export async function selectOdooAiPack(
-  model: string,
-  appSettingsPath: string,
-): Promise<boolean> {
+export async function selectOdooAiPack(model: string, appSettingsPath: string): Promise<boolean> {
   const auth = loadGenofficeAuth()
   if (!auth || (!auth.accessToken && !auth.apiKey) || !model) return false
 
@@ -303,7 +332,7 @@ export async function selectOdooAiPack(
             'Content-Length': Buffer.byteLength(payload),
             Authorization: 'Bearer ' + (auth.accessToken || auth.apiKey),
             'X-Device-Uid': deviceUid,
-            'X-Client-App': (app.getName() || 'GenOffice') + '/' + (app.getVersion() || '1.0.0'),
+            'X-Client-App': (app.getName() || 'VuaOffice') + '/' + (app.getVersion() || '1.0.0'),
           },
         },
         (res) => {

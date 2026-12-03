@@ -1,4 +1,3 @@
-
 /**
  * Rút gọn định danh gói AI: chau-le-ba/pack/premium -> premium
  */
@@ -15,7 +14,6 @@ export function formatModelDisplayName(model: string): string {
 import {
   AI_PROVIDERS,
   activeProvider,
-  customEndpointLabel,
   resolveCustomEndpoints,
   upsertCustomEndpoint,
   type AiProviderId,
@@ -42,7 +40,10 @@ export interface AiModelPickerSelection {
  * applies (`activeProvider`), so picking a row never lands on a 401. A model
  * typed into the settings page that is not in the catalog is listed first.
  */
-export function aiModelPickerGroups(input: AiSettings, gskLoggedIn: boolean): AiModelPickerGroup[] {
+export function aiModelPickerGroups(
+  input: AiSettings,
+  _gskLoggedIn: boolean,
+): AiModelPickerGroup[] {
   const settings = resolveCustomEndpoints(input)
   const groups: AiModelPickerGroup[] = []
 
@@ -52,10 +53,26 @@ export function aiModelPickerGroups(input: AiSettings, gskLoggedIn: boolean): Ai
     const config = (settings.providers?.vuaaipro || {}) as any
     const stored = config?.model?.trim() ?? ''
     const serverPacks: string[] = Array.isArray(config?.models) ? config.models : []
-    const rawList = stored && !serverPacks.includes(stored) ? [stored, ...serverPacks] : (serverPacks.length > 0 ? serverPacks : (stored ? [stored] : []))
+    const rawList =
+      stored && !serverPacks.includes(stored)
+        ? [stored, ...serverPacks]
+        : serverPacks.length > 0
+          ? serverPacks
+          : stored
+            ? [stored]
+            : []
     // Lọc bỏ hoàn toàn các model lẻ hardcoded nếu có
-    const filteredPacks = rawList.filter((m) => !['claude-3-5-sonnet', 'gpt-4o', 'gemini-1.5-pro', 'deepseek-chat', 'default_model'].includes(m))
-    const displayPacks = filteredPacks.length > 0 ? filteredPacks : (stored ? [stored] : ['premium'])
+    const filteredPacks = rawList.filter(
+      (m) =>
+        ![
+          'claude-3-5-sonnet',
+          'gpt-4o',
+          'gemini-1.5-pro',
+          'deepseek-chat',
+          'default_model',
+        ].includes(m),
+    )
+    const displayPacks = filteredPacks.length > 0 ? filteredPacks : stored ? [stored] : ['premium']
 
     groups.push({
       id: 'vuaaipro',

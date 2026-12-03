@@ -51,16 +51,6 @@ declare global {
 /** page size of the home list; scrolling to the bottom auto-loads the next page */
 const PAGE_SIZE = 50
 
-/** greeting sublines on the home page: one is picked at random on entry */
-const GREET_ASK_KEYS = [
-  'greetAsk1',
-  'greetAsk2',
-  'greetAsk3',
-  'greetAsk4',
-  'greetAsk5',
-  'greetAsk6',
-] as const satisfies readonly StringKey[]
-
 /* Formats the open-local card advertises. Too long for the card at any window
    width, so it ellipsizes and a hover ScreenTip carries the full list. Keep in
    sync with the main-process open-dialog filter (OPEN_DIALOG_EXTENSIONS). */
@@ -167,7 +157,7 @@ function parentDir(path: string): string {
   const parts = splitPath(path)
   const dir = parts[parts.length - 2] ?? ''
   // ponytail: alias legacy GenOffice folder name on UI only; upgrade path: migrate disk directory if requested
-  return /^genoffice$/i.test(dir) ? 'GenOffice' : dir
+  return /^genoffice$/i.test(dir) ? 'VuaOffice' : dir
 }
 
 function dirOf(path: string): string {
@@ -687,7 +677,6 @@ function ProjectPanel({ projects, selectedId, onSelect, onRefresh }: ProjectPane
 // Currently the 360 CORP (gsk) login entry; to be upgraded to a signup/account system later.
 // Language switching also lives in this popup menu.
 
-
 function FolderPicker({
   roots,
   currentDirs,
@@ -762,7 +751,6 @@ function FolderPicker({
           onDoubleClick={() => {
             if (!disabled) onPick(entry.path)
           }}
-
         >
           <button
             className="tree-chevron"
@@ -1103,13 +1091,11 @@ type ThemeValue = (typeof THEME_OPTIONS)[number]['value']
 
 function AccountEntry({
   onStatusChange,
-  onOpenAiSettings,
   onOpenAbout,
   onFileSearchSettingsChange,
   openRequest,
 }: {
   onStatusChange?: (status: AccountStatus | null) => void
-  onOpenAiSettings?: () => void
   onOpenAbout?: () => void
   onFileSearchSettingsChange?: () => void
   openRequest?: SettingsTarget | null
@@ -1211,7 +1197,10 @@ function AccountEntry({
         setAiStatus(null)
         setWaiting(false)
         setAuthUrl(null)
-        setRevokedNotice(ev.message || 'Thiết bị này đã bị thu hồi quyền truy cập từ trang quản lý vuahethong.net. Phiên đăng nhập đã kết thúc.')
+        setRevokedNotice(
+          ev.message ||
+            'Thiết bị này đã bị thu hồi quyền truy cập từ trang quản lý vuahethong.net. Phiên đăng nhập đã kết thúc.',
+        )
       } else if (ev.phase === 'error') {
         setWaiting(false)
         setAuthUrl(null)
@@ -1413,7 +1402,9 @@ function AccountEntry({
       if (res?.isRevoked) {
         setStatus(null)
         setAiStatus(null)
-        setRevokedNotice(res.error || 'Thiết bị này đã bị thu hồi quyền truy cập từ trang quản lý vuahethong.net.')
+        setRevokedNotice(
+          res.error || 'Thiết bị này đã bị thu hồi quyền truy cập từ trang quản lý vuahethong.net.',
+        )
       } else if (res) {
         setAiStatus(res)
       }
@@ -1464,7 +1455,14 @@ function AccountEntry({
         <div className="account-revoked-modal-backdrop" onClick={() => setRevokedNotice(null)}>
           <div className="account-revoked-modal" onClick={(e) => e.stopPropagation()}>
             <div className="account-revoked-icon-wrap">
-              <svg width="24" height="24" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+              >
                 <circle cx="8" cy="8" r="7" stroke="#dc2626" />
                 <path d="M8 4v5" stroke="#dc2626" strokeLinecap="round" />
                 <circle cx="8" cy="12" r="0.8" fill="#dc2626" />
@@ -1517,7 +1515,9 @@ function AccountEntry({
                       aiSyncing
                         ? 'Đang kiểm tra AI Pack từ vuahethong.net...'
                         : aiStatus?.hasPack
-                          ? 'AI Pack: ' + (aiStatus.packName || aiStatus.model || 'Đã kích hoạt') + ' (Nhấn để đồng bộ lại)'
+                          ? 'AI Pack: ' +
+                            (aiStatus.packName || aiStatus.model || 'Đã kích hoạt') +
+                            ' (Nhấn để đồng bộ lại)'
                           : 'Kiểm tra trạng thái AI Pack từ vuahethong.net'
                     }
                     aria-label="Đồng bộ AI Pack"
@@ -1540,7 +1540,13 @@ function AccountEntry({
                   onClick={handleAlertClick}
                   title={aiPackAlert(aiStatus).title}
                 >
-                  <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 16 16"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
                     <path d="M8 1L1 14h14L8 1zm0 3l5.2 9H2.8L8 4zm-.8 3v3.2h1.6V7H7.2zm0 4.4v1.6h1.6v-1.6H7.2z" />
                   </svg>
                   <span className="account-ai-alert-text">{aiPackAlert(aiStatus).text}</span>
@@ -1947,7 +1953,6 @@ function AccountEntry({
             </button>
           )}
         </div>
-
       )}
       {!menuOpen && waiting && authUrl && (
         <div className="login-hint" role="status">
@@ -2001,7 +2006,9 @@ function AccountEntry({
         aria-expanded={menuOpen}
         title={
           loggedIn
-            ? (status?.name ? `${status.name} (${email})` : email || t('loggedInGenspark'))
+            ? status?.name
+              ? `${status.name} (${email})`
+              : email || t('loggedInGenspark')
             : waiting
               ? t('waitingLogin')
               : (errorText ?? t('loginGenspark'))
@@ -2479,8 +2486,19 @@ function DropToOpenOverlay(): ReactElement | null {
     <div className="home-drop-overlay" aria-hidden="true">
       <div className="home-drop-card">
         <div className="home-drop-icon">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-            <path d="M12 3v12m0-12l4 4m-4-4L8 7m13 8v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" strokeLinecap="round" strokeLinejoin="round" />
+          <svg
+            width="32"
+            height="32"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          >
+            <path
+              d="M12 3v12m0-12l4 4m-4-4L8 7m13 8v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </div>
         <div className="home-drop-title">{t('dropToOpenTitle')}</div>
@@ -2512,9 +2530,9 @@ export function Home() {
     'aiOfficeProject' in window &&
     (window as any).aiOfficeProject != null
   const projectMode = hasProjectApi()
-  const [projects, setProjects] = useState<any[]>([])
+  const [projects] = useState<any[]>([])
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null)
-  const [projectTick, setProjectTick] = useState(0)
+  const [projectTick] = useState(0)
   // the knowledge-base ask panel takes over the content area the same way
   const [askMode, setAskMode] = useState(false)
   const [filter, setFilter] = useState('all')
@@ -2557,7 +2575,6 @@ export function Home() {
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
   const [renaming, setRenaming] = useState<{ path: string; value: string } | null>(null)
   const [confirmDelete, setConfirmDelete] = useState<string[] | null>(null)
-  const [showAiSettings, setShowAiSettings] = useState(false)
   const [showAbout, setShowAbout] = useState(false)
   const [showDiagnosticReport, setShowDiagnosticReport] = useState(false)
   const [appVersion, setAppVersion] = useState('')
@@ -2937,10 +2954,8 @@ export function Home() {
 
   // ── Project files state ────────────────────────────────
 
-  const [projectFileEntries, setProjectFileEntries] = useState<RecentEntry[]>([])
+  const [, setProjectFileEntries] = useState<RecentEntry[]>([])
   const [moveFileMenu, setMoveFileMenu] = useState<string | null>(null)
-  // submenu opens rightward by default; flips left when the window edge is too close
-  const [moveMenuFlip, setMoveMenuFlip] = useState(false)
   // hover-open/close delays: avoid flashing the submenu while the pointer passes
   // through, and keep it open while crossing the 4px gap into it
   const moveMenuTimers = useRef<{ open: number | null; close: number | null }>({
@@ -2949,19 +2964,6 @@ export function Home() {
   })
   // wrap (trigger + submenu) of the row whose move submenu is open — the dismissal guard root
   const moveMenuWrapRef = useRef<HTMLDivElement>(null)
-
-  const openMoveMenu = (path: string) => {
-    setMoveMenuFlip(false)
-    setMoveFileMenu(path)
-  }
-
-  // ref runs pre-paint, so measuring the real width (long project names exceed
-  // the min-width) and flipping never flashes; once flipped the check no longer hits
-  const measureSubmenu = (el: HTMLDivElement | null) => {
-    if (el && el.getBoundingClientRect().right > document.documentElement.clientWidth - 8) {
-      setMoveMenuFlip(true)
-    }
-  }
 
   const clearMoveMenuTimer = (kind: 'open' | 'close') => {
     const timers = moveMenuTimers.current
@@ -3012,7 +3014,6 @@ export function Home() {
     inside: () => [bulkMoveWrapRef.current],
   })
   useEscapeToClose(bulkMoveMenu, () => setBulkMoveMenu(false))
-
 
   // WPS-style sortable "modified" column header, shared by both file tables
   const renderModifiedHeader = () => (
@@ -3261,14 +3262,6 @@ export function Home() {
     refresh()
   }
 
-  const moveFileTo = async (filePath: string, targetProjectId: string) => {
-    setMoveFileMenu(null)
-    setRowMenu(null)
-    await (window as any).aiOfficeProject?.moveFile(filePath, targetProjectId)
-
-    refresh()
-  }
-
   const confirmDeleteFolderNow = async () => {
     const dir = confirmDeleteFolder
     setConfirmDeleteFolder(null)
@@ -3326,19 +3319,6 @@ export function Home() {
     }
   }
 
-  const moveSelectedToProject = async (targetProjectId: string) => {
-    const paths = [...selected]
-    if (paths.length === 0) return
-    // drop moved rows immediately (same as moveFileTo) so they cannot be
-    // re-selected or re-moved while the sequential IPC loop is in flight
-    const moved = new Set(paths)
-    setProjectFileEntries((prev) => prev.filter((e) => !moved.has(e.path)))
-    for (const path of paths) {
-      await (window as any).aiOfficeProject?.moveFile(path, targetProjectId)
-    }
-    refresh()
-  }
-
   const clearDragExpand = () => {
     if (dragExpandTimer.current !== null) {
       window.clearTimeout(dragExpandTimer.current)
@@ -3389,9 +3369,9 @@ export function Home() {
 
   const isVuaHethongAdmin = Boolean(
     accountStatus?.email &&
-      (accountStatus.email.toLowerCase() === 'admin@vuahethong.net' ||
-        accountStatus.email.toLowerCase().endsWith('@vuahethong.net') ||
-        accountStatus.email.toLowerCase().endsWith('@360.org.vn')),
+    (accountStatus.email.toLowerCase() === 'admin@vuahethong.net' ||
+      accountStatus.email.toLowerCase().endsWith('@vuahethong.net') ||
+      accountStatus.email.toLowerCase().endsWith('@360.org.vn')),
   )
   const hasErpInstance = Boolean(
     accountStatus?.hasInstance || accountStatus?.instanceUrl || isVuaHethongAdmin,
@@ -3457,9 +3437,11 @@ export function Home() {
       ext: 'erp',
       title: 'VuaHeThong',
       sub: hasErpInstance
-        ? (accountStatus?.instanceUrl
-            ? new URL(accountStatus.instanceUrl).hostname
-            : (isVuaHethongAdmin ? 'vuahethong.net' : 'Odoo Enterprise'))
+        ? accountStatus?.instanceUrl
+          ? new URL(accountStatus.instanceUrl).hostname
+          : isVuaHethongAdmin
+            ? 'vuahethong.net'
+            : 'Odoo Enterprise'
         : 'Chưa kích hoạt',
       action: handleNewErp,
       badge: hasErpInstance ? 'PRO' : undefined,
@@ -3475,14 +3457,28 @@ export function Home() {
             key={item.ext}
             className={`quick-card${item.disabled ? ' is-disabled' : ''}`}
             onClick={() => void item.action()}
-            title={item.disabled ? (item.ext === 'erp' ? 'Dành riêng cho tài khoản Client Instance (gói VuaHeThong Pro)' : 'Available in Developer Mode') : undefined}
+            title={
+              item.disabled
+                ? item.ext === 'erp'
+                  ? 'Dành riêng cho tài khoản Client Instance (gói VuaHeThong Pro)'
+                  : 'Available in Developer Mode'
+                : undefined
+            }
           >
             <FileBadge ext={item.ext} size={30} />
             <span className="quick-text">
               <span className="quick-title-row">
                 <span className="quick-title">{item.title}</span>
                 {item.badge && (
-                  <span className={item.badge === 'Soon' ? 'soon-chip' : item.badge === 'PRO' ? 'ai-chip' : 'ai-chip'}>
+                  <span
+                    className={
+                      item.badge === 'Soon'
+                        ? 'soon-chip'
+                        : item.badge === 'PRO'
+                          ? 'ai-chip'
+                          : 'ai-chip'
+                    }
+                  >
                     {item.badge}
                   </span>
                 )}
@@ -4481,7 +4477,16 @@ export function Home() {
           <div className="home-hero">
             <h1 className="hero-title">
               {greeting}
-              <span className="hero-ask" style={{ fontSize: '15px', color: 'var(--text-muted)', display: 'block', marginTop: '6px', fontWeight: 'normal' }}>
+              <span
+                className="hero-ask"
+                style={{
+                  fontSize: '15px',
+                  color: 'var(--text-muted)',
+                  display: 'block',
+                  marginTop: '6px',
+                  fontWeight: 'normal',
+                }}
+              >
                 The 100% Free Office Suite with Native AI & Agentic Workflows
               </span>
             </h1>
@@ -4671,7 +4676,7 @@ export function Home() {
         style={sidebarWidth === null ? undefined : { width: sidebarWidth }}
       >
         <div className="sidebar-logo">
-          <img className="logo-lockup" src={logoLockup} alt="GenOffice" height="32" />
+          <img className="logo-lockup" src={logoLockup} alt="VuaOffice" height="32" />
         </div>
         <nav className="sidebar-nav">
           <button
@@ -4857,7 +4862,6 @@ export function Home() {
         </div>
       )}
 
-      
       {showAbout && <AboutModal appVersion={appVersion} onClose={() => setShowAbout(false)} />}
       {showDiagnosticReport && (
         <DiagnosticReportModal onClose={() => setShowDiagnosticReport(false)} />
@@ -4957,7 +4961,6 @@ export function Home() {
       )}
 
       <DropToOpenOverlay />
-
     </div>
   )
 }
