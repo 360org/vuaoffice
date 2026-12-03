@@ -25,7 +25,7 @@ import {
   readSync,
   writeFileSync,
 } from 'node:fs'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { homedir, tmpdir } from 'node:os'
 import { createHash } from 'node:crypto'
 import * as opentype from 'opentype.js'
@@ -33,7 +33,9 @@ import type { EmbeddedFontFace } from '@genoffice/pptx-engine'
 import {
   OpentypeMetrics,
   HeuristicMetrics,
+  isWideChar,
   type FontMetricsProvider,
+  type GlyphOutline,
   type OpentypeFontLike,
   type RunStyle,
 } from '@genoffice/pptx-render'
@@ -224,6 +226,13 @@ function norm(s: string): string {
     .normalize('NFKC')
     .toLowerCase()
     .replace(/[\s\-_]/g, '')
+}
+
+/** Index key of a scanned font file; the scan returns paths relative to its root, the key is the file name alone */
+export function fontFileKey(relPath: string): string | null {
+  const m = /^(.+)\.(ttf|otf|ttc|otc)$/i.exec(basename(relPath))
+  // Strip the variable-font axis suffix: NotoSansSC[wght].ttf -> notosanssc
+  return m ? norm(m[1]!.replace(/\[[^\]]*\]$/, '')) : null
 }
 
 // Japanese fonts: Windows families/filenames and macOS Hiragino serve as each other's fallback
@@ -791,11 +800,8 @@ class FontRegistry {
 
   private addFlatDir(dir: string, files: string[]): void {
     for (const name of files) {
-      const m = /^(.+)\.(ttf|otf|ttc|otc)$/i.exec(name)
-      if (!m) continue
-      // Strip the variable-font axis suffix: NotoSansSC[wght].ttf -> notosanssc
-      const key = norm(m[1]!.replace(/\[[^\]]*\]$/, ''))
-      if (!this.index.has(key)) this.index.set(key, join(dir, name))
+      const key = fontFileKey(name)
+      if (key && !this.index.has(key)) this.index.set(key, join(dir, name))
     }
   }
 
@@ -1599,6 +1605,7 @@ export function createSystemFontMetrics(): FontMetricsProvider {
       },
     }
   }
+  const outlines = new Map<string, GlyphOutline | null>()
   const provider: FontMetricsProvider = {
     metrics: (style) => inner.metrics(style),
     // Complex scripts (ligatures/contextual forms) prefer HarfBuzz shaped metrics — opentype's
@@ -1639,6 +1646,72 @@ export function createSystemFontMetrics(): FontMetricsProvider {
       )
     },
     substituted: (style) => resolveEntry(style)?.substituted === true,
+    glyphOutline: (char, style) => {
+      const key = `${char}|${style.fontFamily}|${style.bold ? 1 : 0}`
+      let hit = outlines.get(key)
+      if (hit === undefined) {
+        hit = null
+        const upright = { ...style, italic: false }
+        // The named face first, then math faces, then whatever stands in for a missing one
+        const more = isWideChar(char.codePointAt(0) ?? 0) ? CJK_FAMILIES : MATH_FAMILIES
+        const tried = [style.fontFamily, ...more].map((fontFamily) =>
+          registry.resolve({ ...upright, fontFamily }),
+        )
+        for (const entry of [
+          ...tried.filter((e) => e && !e.substituted),
+          ...tried.filter((e) => e?.substituted),
+        ]) {
+          hit = outlineOf(entry!.font, char)
+          if (hit) break
+        }
+        outlines.set(key, hit)
+      }
+      return hit
+    },
   }
   return provider
+}
+
+/** Faces with the mathematical alphabets and operators, most like Office's first. */
+const MATH_FAMILIES = [
+  'Cambria Math',
+  'STIX Two Math',
+  'Latin Modern Math',
+  'Noto Sans Math',
+  'DejaVu Math TeX Gyre',
+  'STIXGeneral',
+  'DejaVu Serif',
+  'DejaVu Sans',
+  'Arial Unicode MS',
+]
+
+/** For the East Asian words people type inside an equation. */
+const CJK_FAMILIES = [
+  'Microsoft YaHei',
+  'PingFang SC',
+  'Hiragino Sans',
+  'Yu Gothic',
+  'Malgun Gothic',
+  'Noto Sans CJK SC',
+  'Arial Unicode MS',
+]
+
+function outlineOf(font: OpentypeFontLike, char: string): GlyphOutline | null {
+  try {
+    const face = font as unknown as opentype.Font
+    const index = face.charToGlyphIndex(char)
+    if (!index) return null
+    const glyph = face.glyphs.get(index)
+    const path = glyph.getPath(0, 0, 1000)
+    const box = path.getBoundingBox()
+    const ink = path.commands.length > 0
+    return {
+      d: ink ? path.toPathData(0) : '',
+      advance: ((glyph.advanceWidth ?? 0) * 1000) / face.unitsPerEm,
+      top: ink ? -box.y1 : 0,
+      bottom: ink ? box.y2 : 0,
+    }
+  } catch {
+    return null
+  }
 }

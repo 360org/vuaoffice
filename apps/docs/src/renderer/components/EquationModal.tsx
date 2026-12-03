@@ -1,8 +1,24 @@
 import { useMemo, useState } from 'react'
 import type { Editor } from '@tiptap/core'
-import { latexToOmml, ommlToMathML } from '@genoffice/docx-engine'
+import {
+  latexToOmml,
+  mathTokensOf,
+  ommlFragmentsOf,
+  ommlToLatex,
+  ommlToMathML,
+  patchMathTokens,
+} from '@genoffice/docx-engine'
 import { t, useI18n, type StringKey } from '../i18n/locale'
-import { equationBlockJson, inlineEquationNodeJson } from '../editor/equation'
+import { autoCaptionInserted } from '../editor/auto-caption'
+import {
+  equationBlockFromOmml,
+  equationBlockJson,
+  inlineEquationNodeFromOmml,
+  inlineEquationNodeJson,
+  keepMathParagraph,
+} from '../editor/equation'
+import { mathLimits } from '../editor/math-defaults'
+import { equationAutoCorrect } from './equation-autocorrect'
 import { useModalKeys } from './modal-keys'
 
 /** Built-in equation library (the common preset set for the "Insert Equation" dropdown) */
@@ -46,7 +62,9 @@ export const BUILTIN_EQUATIONS: Array<{ name: string; nameKey: StringKey; latex:
 
 /** Build an equation block from LaTeX and insert it (protected block, genXml goes through the save path) */
 export function insertEquationFromLatex(editor: Editor, latex: string): void {
+  const before = editor.state.doc
   editor.chain().focus().insertContent(equationBlockJson(latex)).run()
+  autoCaptionInserted(editor, 'equation', before)
 }
 
 /** Insert an inline equation at the cursor that flows with the text */
@@ -59,18 +77,27 @@ export interface MathEditTarget {
   pos: number
   latex: string
   kind: 'inline' | 'block'
+  /** true when the equation came from a MathType OLE embed (saving converts it to native OMML) */
+  isMathType?: boolean
+  /** Original math fragment(s), including structure outside the editable LaTeX subset. */
+  omml?: string
 }
 
 /** MathML preview (returns null with an error message when the LaTeX is invalid) */
-function previewOf(latex: string): { mathml: string } | { error: string } | null {
+function previewOf(latex: string): { mathml: string; omml: string } | { error: string } | null {
   if (!latex.trim()) return null
   try {
-    const omml = latexToOmml(latex)
-    const mathml = ommlToMathML(`<m:oMath>${omml}</m:oMath>`)
-    return mathml ? { mathml } : { error: t('appPreviewUnavailable') }
+    const omml = `<m:oMath>${latexToOmml(latex, mathLimits())}</m:oMath>`
+    return previewOmmlOf(omml)
   } catch (e) {
     return { error: e instanceof Error ? e.message : String(e) }
   }
+}
+
+/** Preview the original structure, including edits to individual text leaves. */
+function previewOmmlOf(omml: string): { mathml: string; omml: string } | { error: string } {
+  const mathml = ommlToMathML(omml, mathLimits())
+  return mathml ? { mathml, omml } : { error: t('appPreviewUnavailable') }
 }
 
 /** Insert Equation dialog: LaTeX input + live MathML preview, shared by the ribbon and the native menu */
@@ -86,22 +113,87 @@ export function EquationModal({
 }) {
   const { t } = useI18n()
   const modalKeys = useModalKeys(onClose)
+  const source = editTarget?.omml
+  const zones = useMemo(() => (source ? ommlFragmentsOf(source).length : 0), [source])
+  const [draftOmml, setDraftOmml] = useState(source)
+  const tokens = useMemo(() => {
+    if (!source || !draftOmml) return []
+    // LaTeX describes the math, but regenerating it drops Word's matrix properties,
+    // equation-array layout, boxes and phantoms. Patch their text in place by default.
+    const keepLayout = /<m:(?:mPr|eqArr|box|borderBox|phant)(?=[\s/>])/.test(source)
+    return !editTarget?.latex || keepLayout ? mathTokensOf(draftOmml) : []
+  }, [source, draftOmml, editTarget?.latex])
+  const [rewriting, setRewriting] = useState(false)
+  const editText = !rewriting && (tokens.length > 0 || zones > 1)
   const [latex, setLatex] = useState(editTarget?.latex ?? '')
   const [inline, setInline] = useState(editTarget?.kind === 'inline')
-  const preview = useMemo(() => previewOf(latex), [latex])
+  const draftLatex = useMemo(
+    () => (source === draftOmml ? editTarget?.latex : draftOmml && ommlToLatex(draftOmml)) ?? '',
+    [source, draftOmml, editTarget?.latex],
+  )
+  const keptOmml =
+    editText || (latex === draftLatex && (!rewriting || latex)) ? draftOmml : undefined
+  const preview = useMemo(
+    () => (keptOmml ? previewOmmlOf(keptOmml) : previewOf(latex)),
+    [keptOmml, latex],
+  )
   const canInsert = preview !== null && 'mathml' in preview
+  const changedLatex = rewriting && latex !== draftLatex
+  const switchMode = () => {
+    if (changedLatex && canInsert) setDraftOmml(preview.omml)
+    if (!rewriting) setLatex(draftLatex)
+    setRewriting(!rewriting)
+  }
 
   const insert = () => {
     if (!canInsert || !editor.isEditable) return
     if (editTarget) {
       const node = editor.state.doc.nodeAt(editTarget.pos)
+      if (keptOmml === source && source && !editTarget.isMathType) {
+        onClose()
+        return
+      }
       if (editTarget.kind === 'inline' && node?.type.name === 'docInlineMath') {
-        const next = inlineEquationNodeJson(latex)
-        editor.view.dispatch(editor.state.tr.setNodeMarkup(editTarget.pos, undefined, next.attrs))
+        const display = Boolean(node.attrs.display)
+        const next = keptOmml
+          ? inlineEquationNodeFromOmml(keptOmml, ommlToLatex(keptOmml), display)
+          : inlineEquationNodeJson(latex, display)
+        const tr = editor.state.tr.setNodeMarkup(editTarget.pos, undefined, {
+          ...next.attrs,
+          omml: keepMathParagraph(String(node.attrs.omml ?? ''), String(next.attrs?.omml ?? '')),
+          sizeHalfPoints: node.attrs.sizeHalfPoints ?? null,
+        })
+        editor.view.dispatch(tr)
       } else if (editTarget.kind === 'block' && node?.type.name === 'docProtected') {
-        // rebuilt from LaTeX: the block loses its original anchor and saves as
-        // freshly generated OMML (that is the point of a full re-edit)
-        const next = editor.schema.nodeFromJSON(equationBlockJson(latex))
+        if (source && !editTarget.isMathType) {
+          // The anchor owns the paragraph properties and any text around the equation.
+          const omml = preview.omml
+          const original = node.attrs.formulaDisplay
+          const formulaDisplay = {
+            ...original,
+            tokens: mathTokensOf(omml),
+            omml,
+            mathml: original.mathml ? preview.mathml : undefined,
+            latex: ommlToLatex(omml) ?? undefined,
+          }
+          const xml = node.attrs.genXml as string | null
+          const genXml =
+            xml && (zones > 1 ? patchMathTokens(xml, tokens) : xml.replace(source, () => omml))
+          editor.view.dispatch(
+            editor.state.tr.setNodeMarkup(editTarget.pos, undefined, {
+              ...node.attrs,
+              formulaDisplay,
+              genXml,
+              previewText: formulaDisplay.tokens.join(''),
+            }),
+          )
+          onClose()
+          return
+        }
+        const nextJson = keptOmml
+          ? equationBlockFromOmml(keptOmml, ommlToLatex(keptOmml))
+          : equationBlockJson(latex)
+        const next = editor.schema.nodeFromJSON(nextJson)
         editor.view.dispatch(
           editor.state.tr.replaceWith(editTarget.pos, editTarget.pos + node.nodeSize, next),
         )
@@ -122,17 +214,53 @@ export function EquationModal({
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div className="modal equation-modal">
-        <h2>{t('appInsertEquation')}</h2>
-        <label>
-          LaTeX
-          <input
-            value={latex}
-            onChange={(e) => setLatex(e.target.value)}
-            placeholder={t('appLatexPlaceholder')}
-            onKeyDown={(e) => e.key === 'Enter' && insert()}
-            autoFocus
-          />
-        </label>
+        <h2>{t(editTarget ? 'editorEquation' : 'appInsertEquation')}</h2>
+        {editTarget?.isMathType && (
+          <div className="equation-mathtype-note">{t('appMathTypeConvertNote')}</div>
+        )}
+        {editText && tokens.length > 0 && (
+          <fieldset className="equation-tokens">
+            <legend>{t('ribbonGroupText')}</legend>
+            {tokens.map((value, index) => (
+              <input
+                key={index}
+                aria-label={`${t('ribbonGroupText')} ${index + 1}`}
+                value={value}
+                onChange={(e) =>
+                  setDraftOmml(
+                    patchMathTokens(
+                      draftOmml!,
+                      tokens.map((token, i) => (i === index ? e.target.value : token)),
+                    ),
+                  )
+                }
+              />
+            ))}
+          </fieldset>
+        )}
+        {tokens.length > 0 && zones === 1 && (
+          <button
+            type="button"
+            className="btn-ghost"
+            aria-pressed={rewriting}
+            disabled={changedLatex && (!canInsert || mathTokensOf(preview.omml).length === 0)}
+            onClick={switchMode}
+          >
+            {rewriting ? t('ribbonGroupText') : t('editorEditFormulaLatex')}
+          </button>
+        )}
+        {!editText && (
+          <label>
+            LaTeX
+            <input
+              value={latex}
+              onChange={(e) => setLatex(equationAutoCorrect(latex, e.target.value))}
+              placeholder={t('appLatexPlaceholder')}
+              onKeyDown={(e) => e.key === 'Enter' && insert()}
+              autoFocus
+            />
+          </label>
+        )}
         <div className="equation-preview">
           {preview === null && (
             <span className="equation-preview-hint">{t('appLatexPreviewHint')}</span>
@@ -155,7 +283,11 @@ export function EquationModal({
             {t('appCancel')}
           </button>
           <button className="btn-primary" disabled={!canInsert} onClick={insert}>
-            {editTarget ? t('appUpdate') : t('appInsert')}
+            {editTarget?.isMathType
+              ? t('appMathTypeConvertAction')
+              : editTarget
+                ? t('appUpdate')
+                : t('appInsert')}
           </button>
         </div>
       </div>

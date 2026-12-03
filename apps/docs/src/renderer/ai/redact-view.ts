@@ -62,6 +62,8 @@ const ATOM_TYPES = new Set([
   'docNoteRef',
   'docXeMark',
   'docRuby',
+  'docMathTypeField',
+  'docEqLayout',
   'docInlineImage',
   'docInlineMath',
   'docCellBoxes',

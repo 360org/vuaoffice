@@ -164,6 +164,17 @@ export interface SseDataEvent {
 }
 
 /**
+ * Max accumulated size of one assembled SSE data event: providers may split one
+ * JSON body across several `data:` lines, so fragments are held and joined — but
+ * a broken gateway streaming opener fragments forever (never a complete body, no
+ * blank line to flush) would otherwise grow the held buffer without bound. The
+ * bound matches the response body cap: no single event can legitimately carry
+ * more than one whole capped body. Throwing aborts the turn; sseLines cancels
+ * the underlying stream on the way out.
+ */
+export const MAX_SSE_DATA_EVENT_CHARS = MAX_SSE_LINE_BYTES
+
+/**
  * Frames the `data:` payloads of an SSE stream into whole events.
  *
  * A server may split one JSON body across several `data:` lines (one event, joined
@@ -178,10 +189,12 @@ export async function* sseDataEvents(
   onBytes?: () => void,
 ): AsyncGenerator<SseDataEvent> {
   let parts: string[] = []
+  let eventChars = 0
   const flush = (): SseDataEvent | undefined => {
     if (!parts.length) return undefined
     const raw = parts.join('\n')
     parts = []
+    eventChars = 0
     return { raw, json: parseJson(raw) }
   }
   for await (const line of sseLines(body, onBytes)) {
@@ -204,13 +217,25 @@ export async function* sseDataEvents(
       yield { raw, json }
       continue
     }
+    eventChars += raw.length + (parts.length ? 1 : 0)
     parts.push(raw)
+    if (eventChars > MAX_SSE_DATA_EVENT_CHARS) {
+      throw new Error(
+        `SSE data event exceeded buffer limit (${eventChars} chars, cap ${MAX_SSE_DATA_EVENT_CHARS}); ` +
+          'the gateway kept streaming fragments without finishing the event.',
+      )
+    }
+    // A fragment not ending in `}` or `]` cannot complete the (object- or
+    // array-shaped) document, so the O(n) re-join is skipped: a flood of opener
+    // fragments must not re-copy the held buffer on every line.
+    if (!raw.endsWith('}') && !raw.endsWith(']')) continue
     // Dispatch as soon as the joined fragments form a body, so a later keep-alive
     // is not glued onto it.
     const joined = parts.join('\n')
     const whole = parseJson(joined)
     if (whole !== undefined) {
       parts = []
+      eventChars = 0
       yield { raw: joined, json: whole }
     }
   }
@@ -311,17 +336,29 @@ export function openAiUsage(
   return inputTokens !== undefined || outputTokens !== undefined ? usage : undefined
 }
 
+/** `, "key":` right after a quote: the string ended and the next member starts. */
+const KEY_BOUNDARY = /^\s*,\s*"[^"\\\n]{1,64}"\s*:/
+
 /**
  * Models occasionally emit unescaped " inside string values (e.g. English quotes in Chinese copy).
  * Single-pass scan: a " inside a string whose next non-whitespace char is not structural gets escaped.
+ *
+ * A low-9 opening quote („, U+201E: Hungarian, German, Czech, Polish…) is often closed with a plain
+ * " (`„Minta Kft", a…`, `a „hónap terméke": …`). While such a quote is open, the next " is its
+ * closer and is escaped even when a comma or colon follows it. `lowQuotes: false` turns that off, for
+ * the rare value that opens „ and never closes it.
  */
-function repairUnescapedQuotes(json: string): string {
+function repairUnescapedQuotes(json: string, lowQuotes = true): string {
   let out = ''
   let inStr = false
+  let lowQuoteOpen = false
   for (let i = 0; i < json.length; i++) {
     const c = json[i]!
     if (!inStr) {
-      if (c === '"') inStr = true
+      if (c === '"') {
+        inStr = true
+        lowQuoteOpen = false
+      }
       out += c
       continue
     }
@@ -329,7 +366,17 @@ function repairUnescapedQuotes(json: string): string {
       out += c + (json[++i] ?? '')
       continue
     }
+    if (c === '\u201E') lowQuoteOpen = lowQuotes
+    else if (c === '\u201D' || c === '\u201C') lowQuoteOpen = false
     if (c === '"') {
+      // A " that starts the next key (`", "key":`) is never a low-9 closer: escaping it would
+      // swallow the key into this value and parse as wrong data instead of failing.
+      if (lowQuoteOpen && !KEY_BOUNDARY.test(json.slice(i + 1, i + 80))) {
+        lowQuoteOpen = false
+        out += '\\"'
+        continue
+      }
+      lowQuoteOpen = false
       let j = i + 1
       while (j < json.length && ' \n\r\t'.includes(json[j]!)) j++
       const next = json[j]
@@ -424,6 +471,22 @@ export function throwIfCreditsNotice(bodyText: string): void {
   if (notice) throw new AiCreditsError(notice)
 }
 
+/** A swallowed member boundary inside a string: `…", "key": …`. */
+const SWALLOWED_MEMBER = /",\s*"[\w.-]{1,64}"\s*:/
+
+/**
+ * A repair that parsed but merged two members into one, or turned value text into a key, is
+ * wrong data; failing lets the loop ask the model again instead.
+ */
+function looksMisrepaired(value: unknown): boolean {
+  if (typeof value === 'string') return SWALLOWED_MEMBER.test(value)
+  if (Array.isArray(value)) return value.some(looksMisrepaired)
+  if (value && typeof value === 'object') {
+    return Object.entries(value).some(([k, v]) => /[",]/.test(k) || looksMisrepaired(v))
+  }
+  return false
+}
+
 /** Don't throw on parse failure (it would kill the whole stream); return error so the loop feeds it back for retry */
 export function parseToolInput(json: string): { input: Record<string, unknown>; error?: string } {
   if (!json.trim()) return { input: {} }
@@ -431,9 +494,19 @@ export function parseToolInput(json: string): { input: Record<string, unknown>; 
   try {
     parsed = JSON.parse(json)
   } catch (e) {
-    try {
-      parsed = JSON.parse(repairUnescapedQuotes(json))
-    } catch {
+    parsed = undefined
+    for (const lowQuotes of [true, false]) {
+      try {
+        const repaired: unknown = JSON.parse(repairUnescapedQuotes(json, lowQuotes))
+        if (!looksMisrepaired(repaired)) {
+          parsed = repaired
+          break
+        }
+      } catch {
+        // try the next repair
+      }
+    }
+    if (parsed === undefined) {
       const msg = e instanceof Error ? e.message : String(e)
       return { input: {}, error: `${msg}; raw: ${json.slice(0, 500)}` }
     }

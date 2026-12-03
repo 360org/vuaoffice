@@ -29,15 +29,12 @@ import { basename, dirname, isAbsolute, join } from 'node:path'
 import {
   app,
   BrowserWindow,
-  desktopCapturer,
   dialog,
   ipcMain,
   Menu,
   net,
-  screen,
   session as electronSession,
   shell,
-  systemPreferences,
   webContents,
   WebContentsView,
 } from 'electron'
@@ -58,12 +55,15 @@ import {
   appMenuLabels,
   appMenuTemplate,
   buildPrintableHtml,
+  captureScreenSource,
   configuredDefaultSaveDir,
   contextMenuLabels,
   fetchRemoteImage,
   installContextMenu,
   installNavigationGuard,
   isHeadlessMode,
+  setHiddenExport,
+  listScreenSources,
   printHtmlToPdf,
   safeExternalUrl,
   showOpenDialogWithMemory,
@@ -81,6 +81,8 @@ import {
   configuredAuthorName,
   readLegacyImportSkip,
   writeLegacyImportSkip,
+  isBesideDocument,
+  sharedPathGrants,
 } from '@genoffice/electron-utils'
 import { createMainProcessProxyDispatcher } from '@genoffice/electron-utils/main-proxy'
 import { fetchRemoteTable } from '@genoffice/electron-utils/remote-table'
@@ -128,6 +130,7 @@ import {
   imageSearchTool,
   generateImageTool,
   localMediaRoots,
+  isLocalMediaPathAllowed,
 } from '@genoffice/ai-search'
 import { parseFileToText } from '@genoffice/file-parse'
 import type { CellEdit, SheetStructuralOps } from '@genoffice/xlsx-gateway/gateway/xlsx-gateway'
@@ -194,6 +197,8 @@ import {
   workbookExportPdfRequestSchema,
   printerInfoSchema,
   workbookRangeRequestSchema,
+  workbookFilterRequestSchema,
+  workbookFilterResultSchema,
   workbookRangeResultSchema,
   workbookSaveEditsAbortSchema,
   workbookSaveEditsBeginSchema,
@@ -2128,6 +2133,21 @@ function sheetsMediaRoots(wcId: number): string[] {
   return localMediaRoots(...workbookDirs, join(app.getPath('temp'), 'genoffice-pasted'))
 }
 
+/** Chat-attachment reads verify against what this view's user put in front of
+ *  the app: dialog picks, OS drops and clipboard file pastes land in the
+ *  shared grant ledger, and files sitting beside an open workbook are its own
+ *  neighbors. Everything else is refused — without this the extension
+ *  whitelist was the only bar between a compromised renderer and arbitrary
+ *  file reads. */
+function canReadAttachment(wcId: number, filePath: string): boolean {
+  if (sharedPathGrants().has(wcId, filePath)) return true
+  const tab = sheetsTabs.get(wcId)
+  if (!tab) return false
+  for (const session of tab.sessions.values())
+    if (isBesideDocument(session.path, filePath)) return true
+  return false
+}
+
 /// A save request referencing a chunked edit transfer gets the accumulated
 /// edits spliced back in; the transfer is consumed either way.
 function resolveTransferredEdits(
@@ -2730,6 +2750,7 @@ export async function exportSheetsPdfHeadless(
   const wcId = win.webContents.id
   queueWorkbookForView(win.webContents, input)
   headlessExportTargets.set(wcId, outPath)
+  setHiddenExport(wcId, true)
   let timer: ReturnType<typeof setTimeout> | undefined
   try {
     const report = await new Promise<HeadlessSheetsReport>((resolve) => {
@@ -2748,6 +2769,7 @@ export async function exportSheetsPdfHeadless(
     if (timer) clearTimeout(timer)
     headlessExportWaiters.delete(wcId)
     headlessExportTargets.delete(wcId)
+    setHiddenExport(wcId, false)
     if (!win.isDestroyed()) win.destroy()
   }
 }
@@ -3096,6 +3118,14 @@ export function registerSheetsIpc(): void {
   // shared with the other editor modules — last (identical) registration wins
   ipcMain.removeHandler('app:get-language')
   ipcMain.handle('app:get-language', () => getUiLang())
+  // number separators follow the OS region like Excel; a headless export is
+  // read by scripts, so it keeps canonical notation on every machine
+  ipcMain.removeHandler('sheets:get-number-locale')
+  ipcMain.handle(
+    'sheets:get-number-locale',
+    () =>
+      process.env.GENOFFICE_NUMBER_LOCALE ?? (isHeadlessMode() ? 'en-US' : app.getSystemLocale()),
+  )
 
   /** returns true once when shell opened this tab for a new blank workbook */
   ipcMain.handle('sheets:consume-new-blank', () => {
@@ -3340,6 +3370,9 @@ export function registerSheetsIpc(): void {
     const priorSession = [...sessionFor(event).sessions.values()].find(
       (session) => session.path === validated || session.restoreTarget === validated,
     )
+    // a crash re-open reopens THIS view's own workbook — the path was issued
+    // by main at open time; anything else is an arbitrary open attempt
+    if (!priorSession) throw new Error('Workbook is not open in this view.')
     return openSelectedWorkbook(event, validated, priorSession?.password)
   })
 
@@ -3421,6 +3454,13 @@ export function registerSheetsIpc(): void {
   const MERGE_SOURCE_EXTS = WORKBOOK_EXTS
   ipcMain.handle(IPC_CHANNELS.openWorkbooksForMerge, async (event, input: unknown) => {
     const paths = z.array(z.string().min(1)).min(1).max(20).parse(input)
+    // merge sources arrive as this view's chat attachments (pick/drop/paste —
+    // all ledger-recorded); a path outside the ledger is not a merge source
+    // this view's user put in front of the app
+    for (const path of paths) {
+      if (!sharedPathGrants().has(event.sender.id, path))
+        throw new Error('Merge source is not attached to this view.')
+    }
     for (const path of paths) {
       const ext = path.slice(path.lastIndexOf('.') + 1).toLowerCase()
       if (!MERGE_SOURCE_EXTS.has(ext)) throw new Error(`Unsupported merge source: ${ext}`)
@@ -3443,6 +3483,13 @@ export function registerSheetsIpc(): void {
     if (!entry.sessions.has(request.sessionId)) throw new Error('Unknown workbook session.')
     const result = await entry.client.readFormulaCells(request)
     return workbookFormulaCellsResultSchema.parse(result)
+  })
+
+  ipcMain.handle(IPC_CHANNELS.filterWorkbookRows, async (event, input: unknown) => {
+    const entry = sessionFor(event)
+    const request = workbookFilterRequestSchema.parse(input)
+    if (!entry.sessions.has(request.sessionId)) throw new Error('Unknown workbook session.')
+    return workbookFilterResultSchema.parse(await entry.client.filterRows(request))
   })
 
   ipcMain.handle(IPC_CHANNELS.findWorkbookCells, async (event, input: unknown) => {
@@ -3682,6 +3729,16 @@ export function registerSheetsIpc(): void {
       ? join(app.getPath('home'), request.path.slice(2))
       : request.path
     if (!isAbsolute(resolved)) throw new Error(tm('errImgAbsPath'))
+    // model-supplied add_image paths are bounded to this tab's own media
+    // roots (open workbook directories + the pasted-image store — the same
+    // roots the analyze/generate tools use) or to attachments the user
+    // actually attached; anything else is refused
+    if (
+      !isLocalMediaPathAllowed(resolved, sheetsMediaRoots(event.sender.id)) &&
+      !sharedPathGrants().has(event.sender.id, resolved)
+    ) {
+      throw new Error(tm('errImgNotFound', { path: request.path }))
+    }
     const info = await stat(resolved).catch(() => null)
     if (!info?.isFile()) throw new Error(tm('errImgNotFound', { path: request.path }))
     if (info.size > 20 * 1024 * 1024) throw new Error(tm('errImgTooLarge20'))
@@ -3695,76 +3752,16 @@ export function registerSheetsIpc(): void {
 
   ipcMain.handle(IPC_CHANNELS.captureScreenSources, async (event) => {
     sessionFor(event)
-    // macOS gates desktopCapturer behind the Screen Recording permission and
-    // returns black frames instead of failing; surface a real denied state.
-    if (process.platform === 'darwin') {
-      const status = systemPreferences.getMediaAccessStatus('screen')
-      if (status !== 'granted' && status !== 'not-determined') {
-        return screenSourcesResultSchema.parse({ status: 'denied', sources: [] })
-      }
-    }
-    const sources = await desktopCapturer.getSources({
-      types: ['screen', 'window'],
-      thumbnailSize: { width: 320, height: 200 },
-      fetchWindowIcons: false,
-    })
-    if (
-      process.platform === 'darwin' &&
-      systemPreferences.getMediaAccessStatus('screen') !== 'granted'
-    ) {
-      return screenSourcesResultSchema.parse({ status: 'denied', sources: [] })
-    }
-    const selfWindow = hostWindowFor(event.sender)
-    const selfId = selfWindow?.getMediaSourceId()
-    return screenSourcesResultSchema.parse({
-      status: 'ok',
-      sources: sources
-        .filter((source) => source.id !== selfId)
-        .map((source) => ({
-          id: source.id,
-          name: source.name,
-          kind: source.id.startsWith('screen') ? 'screen' : 'window',
-          thumbnail: source.thumbnail.isEmpty() ? '' : source.thumbnail.toDataURL(),
-        })),
-    })
+    return screenSourcesResultSchema.parse(
+      await listScreenSources(hostWindowFor(event.sender)?.getMediaSourceId()),
+    )
   })
 
   ipcMain.handle(IPC_CHANNELS.captureScreenSource, async (event, input: unknown) => {
     sessionFor(event)
     const request = screenCaptureRequestSchema.parse(input)
-    // desktopCapturer only ever returns thumbnails, so a full-res capture is
-    // a re-listing with the thumbnail sized to the largest physical display.
-    const displays = screen.getAllDisplays()
-    const captureSize = {
-      width: Math.min(
-        4096,
-        Math.max(1920, ...displays.map((d) => Math.ceil(d.size.width * d.scaleFactor))),
-      ),
-      height: Math.min(
-        4096,
-        Math.max(1080, ...displays.map((d) => Math.ceil(d.size.height * d.scaleFactor))),
-      ),
-    }
-    const sources = await desktopCapturer.getSources({
-      types: ['screen', 'window'],
-      thumbnailSize: captureSize,
-      fetchWindowIcons: false,
-    })
-    const source = sources.find((candidate) => candidate.id === request.id)
-    if (!source || source.thumbnail.isEmpty()) return null
-    let image = source.thumbnail
-    let png = image.toPNG()
-    if (png.length > 20 * 1024 * 1024) {
-      image = image.resize({ width: Math.round(image.getSize().width / 2) })
-      png = image.toPNG()
-    }
-    const { width, height } = image.getSize()
-    return screenCaptureResultSchema.parse({
-      mediaType: 'image/png',
-      base64: png.toString('base64'),
-      width,
-      height,
-    })
+    const captured = await captureScreenSource(request.id)
+    return captured && screenCaptureResultSchema.parse(captured)
   })
 
   ipcMain.handle(IPC_CHANNELS.readPivotDefinition, async (event, input: unknown) => {
@@ -4399,12 +4396,18 @@ export function registerSheetsIpc(): void {
       properties: ['openFile', 'multiSelections'],
     })
     if (selection.canceled || selection.filePaths.length === 0) return null
+    sharedPathGrants().grant(event.sender.id, selection.filePaths)
     return collectAttachments(selection.filePaths)
   })
 
   ipcMain.handle(IPC_CHANNELS.filesAdd, (event, paths: unknown): AttachmentAddResult => {
     sessionFor(event)
-    return collectAttachments(z.array(z.string().min(1).max(1024)).max(50).parse(paths))
+    const validated = z.array(z.string().min(1).max(1024)).max(50).parse(paths)
+    // panel drops and clipboard file pastes are recorded by the preload
+    // bridge before this runs, so the ledger already holds every path a
+    // real drop carried; minting a grant for renderer-named paths here
+    // would let a compromised renderer read whatever it names
+    return collectAttachments(validated)
   })
 
   ipcMain.handle(
@@ -4417,6 +4420,8 @@ export function registerSheetsIpc(): void {
     ): Promise<AttachmentReadResult> => {
       sessionFor(event)
       const validatedPath = z.string().min(1).max(1024).parse(filePath)
+      if (!canReadAttachment(event.sender.id, validatedPath))
+        return { ok: false, error: 'sheets: path not granted to this view' }
       const name = basename(validatedPath)
       const ext = name.split('.').pop()?.toLowerCase() ?? ''
       if (!ATTACHMENT_EXTS.has(ext)) return { ok: false, error: tm('errUnsupportedExt', { ext }) }
@@ -4445,6 +4450,8 @@ export function registerSheetsIpc(): void {
   ipcMain.handle(IPC_CHANNELS.filesReadImage, (event, filePath: unknown): AttachmentImageResult => {
     sessionFor(event)
     const validatedPath = z.string().min(1).max(1024).parse(filePath)
+    if (!canReadAttachment(event.sender.id, validatedPath))
+      return { ok: false, error: 'sheets: path not granted to this view' }
     const name = basename(validatedPath)
     const ext = name.split('.').pop()?.toLowerCase() ?? ''
     const mime = ATTACHMENT_IMAGE_MIME[ext]
@@ -4467,6 +4474,7 @@ export function registerSheetsIpc(): void {
     (event, data: unknown, ext: unknown): AttachmentAddResult => {
       sessionFor(event)
       const filePath = savePastedImage(data, ext)
+      if (filePath) sharedPathGrants().grant(event.sender.id, [filePath])
       return filePath
         ? collectAttachments([filePath])
         : { accepted: [], rejected: [tm('errNotImage')] }
@@ -5382,7 +5390,11 @@ async function openWorkbookSession(
       ...opened,
       // The renderer-facing path is what the user opened: for a restored
       // recovery copy that is the original file, not the copy under userData.
+      // The name mirrors it: the sidecar names the session after the private
+      // snapshot (a uuid under the session directory), which must not reach
+      // the status line, export base names or the skeleton header.
       path: restoreTarget ?? path,
+      name: basename(restoreTarget ?? path),
       sha256: digest,
       fileBytes,
       readOnly: false,

@@ -19,6 +19,7 @@ import {
 } from '../pagination-cuts'
 import { pageOfY as pageOfCut } from '../pagination-slices'
 import { TopLevelPositions } from './top-level-pos'
+import { sectionNoteSlot } from './section-endnotes'
 import { appliedFloatShift, floatShiftTarget, layoutHealth, writeFloatShift } from './layout-health'
 
 const anchorRange = rangeSlot()
@@ -201,12 +202,18 @@ export function rowFillAttrs(
   targetPx: number,
   extraPx = 0,
   gapPx = 0,
-): { style: string; 'data-split-extra'?: string } {
+): { style: string; 'data-row-fill': '1'; 'data-split-extra'?: string } {
   // the target is a row pitch (tr top to tr top, table edge for an edge row): the
   // part outside the tr box would otherwise be added once per pass
   const h = Math.round(targetPx - gapPx)
   const extra = extraPx > 0 ? h + gapPx - (targetPx - extraPx) : 0
-  return { style: `height:${h}px`, ...(extra > 0 ? { 'data-split-extra': extra.toFixed(1) } : {}) }
+  // data-row-fill: the fill belongs to the row's last fragment, so its cells
+  // align to the top (styles.css) instead of centering the whole row's content
+  return {
+    style: `height:${h}px`,
+    'data-row-fill': '1',
+    ...(extra > 0 ? { 'data-split-extra': extra.toFixed(1) } : {}),
+  }
 }
 
 /** the canvas zoom as applied to the `.doc-zoom` host (its inline `zoom`), not
@@ -669,6 +676,8 @@ export function makeGapEl(m: GapMetrics, kind: GapKind, cols?: number): HTMLElem
     // painting can leak the neighboring row's border/fill through a cell-less
     // display:table-row, leaving a colored remnant in the gray page gutter.
     gap.className = 'page-gap page-gap-inline page-gap-table'
+    // a row that is not a header row, for the table styles' header-run selector
+    gap.setAttribute('data-gap-row', '')
     const cell = document.createElement('td')
     // colSpan must equal the table's real column count: a larger span widens the
     // column grid, and in a fixed-layout table WITHOUT a <colgroup> (AI-inserted
@@ -743,6 +752,31 @@ export type PageGapSpec = {
   | { pos: number; kind?: Exclude<GapKind, 'block'> }
 )
 
+/** Everything baked into a gap's DOM: a gap under the same key can be reused as is */
+function gapContentKey(gap: PageGapSpec): string {
+  const m = gap.metrics
+  // boundaryY in the key: a reused widget must not keep a stale boundary
+  // (cols too: a table-structure edit must rebuild the spanning cell)
+  const mKey = `${m.marginTop},${m.marginBottom},${m.bodyMarginBottom ?? -1},${m.marginLeft},${m.marginRight},${Math.round(gap.pullUp ?? 0)},${Math.round(gap.boundaryY ?? -1)},${gap.cols ?? 0},${Math.round(m.pageLeft ?? -1)}`
+  return `${mKey}${gap.notesKey ? `-${gap.notesKey}` : ''}${gap.hfKey ? `-${gap.hfKey}` : ''}`
+}
+
+/** A gap's element: the band plus its footnote area and header/footer strips */
+function buildGapEl(gap: PageGapSpec, as: GapKind): HTMLElement {
+  const el = makeGapEl(gap.metrics, as, gap.cols)
+  // margins don't apply to table-rows and cuts are zero-height markers;
+  // tables inside mixed-column regions are out of scope anyway (v1)
+  if (gap.pullUp && as !== 'cut' && as !== 'table') el.style.marginTop = `-${gap.pullUp}px`
+  // notes and header/footer strips live on the gap's paper box; a zero-height
+  // cut marker has none and carries neither
+  const paper = el.classList.contains('page-gap-paper') ? el : el.querySelector('.page-gap-paper')
+  if (paper) {
+    if (gap.notes) paper.appendChild(gap.notes)
+    for (const hf of gap.hfEls ?? []) paper.appendChild(hf)
+  }
+  return el
+}
+
 /** Rebuild all page gaps (an empty list clears them); each gap carries its own margins (sections differ) */
 export function setPageGaps(
   view: EditorView,
@@ -773,10 +807,15 @@ export function setPageGaps(
   let ordinal = -1
   for (const gap of gaps) {
     ordinal++
-    const { metrics, notes, hfEls } = gap
     let pos: number
     let kind: GapKind
-    if ('el' in gap) {
+    let side = -1
+    const noteSlot = 'el' in gap ? sectionNoteSlot(view, gap.el) : null
+    if (noteSlot) {
+      // a page opening at a section-end endnote row: the gap goes right before that row's widget
+      kind = 'block'
+      ;({ pos, side } = noteSlot)
+    } else if ('el' in gap) {
       kind = 'block'
       try {
         let after: number
@@ -831,37 +870,18 @@ export function setPageGaps(
       pos = gap.pos
       kind = gap.kind ?? 'inline'
     }
-    // boundaryY in the key: a reused widget must not keep a stale boundary
-    // (cols too: a table-structure edit must rebuild the spanning cell)
-    const mKey = `${metrics.marginTop},${metrics.marginBottom},${metrics.bodyMarginBottom ?? -1},${metrics.marginLeft},${metrics.marginRight},${Math.round(gap.pullUp ?? 0)},${Math.round(gap.boundaryY ?? -1)},${gap.cols ?? 0},${Math.round(metrics.pageLeft ?? -1)}`
-    const build = (as: GapKind) => {
-      const el = makeGapEl(metrics, as, gap.cols)
-      // margins don't apply to table-rows and cuts are zero-height markers;
-      // tables inside mixed-column regions are out of scope anyway (v1)
-      if (gap.pullUp && as !== 'cut' && as !== 'table') el.style.marginTop = `-${gap.pullUp}px`
-      // notes and header/footer strips live on the gap's paper box; a zero-height
-      // cut marker has none and carries neither
-      const paper = el.classList.contains('page-gap-paper')
-        ? el
-        : el.querySelector('.page-gap-paper')
-      if (paper) {
-        if (notes) paper.appendChild(notes)
-        for (const hf of hfEls ?? []) paper.appendChild(hf)
-      }
-      return el
-    }
-    const toDOM = () => build(kind)
+    const toDOM = () => buildGapEl(gap, kind)
     const spec: GapWidgetSpec = {
-      side: -1,
+      side,
       // keyed by page ordinal, NOT pos: edits above a gap shift its mapped
       // position without changing the page, so an ordinal key lets sameGaps
       // skip the dispatch entirely and lets PM reuse the widget DOM when a
       // dispatch does happen
       // full kind, not kind[0]: 'cut' and 'cell' would collide and skip the rebuild
-      key: `page-gap-${kind}-${ordinal}-${mKey}${gap.notesKey ? `-${gap.notesKey}` : ''}${gap.hfKey ? `-${gap.hfKey}` : ''}`,
+      key: `page-gap-${kind}-${ordinal}-${gapContentKey(gap)}`,
       gapKind: kind,
       toDOM,
-      inlineDOM: kind === 'block' ? () => build('inline') : undefined,
+      inlineDOM: kind === 'block' ? () => buildGapEl(gap, 'inline') : undefined,
     }
     decos.push(Decoration.widget(pos, toDOM, spec))
     // repeated header rows (w:tblHeader) directly after the table gap: one widget per
@@ -941,6 +961,285 @@ export function syncCutOverlays(
     el.className = 'page-gap-cut page-cut-overlay'
     el.style.top = `${(top - wrapTop) / zoomFactor}px`
     layer.appendChild(el)
+  }
+}
+
+/**
+ * The nested-table row a page turn opens, when the turn falls between two of
+ * its rows: the anchor's line is the row's first, and no content of the row
+ * starts above it. Only rows of the nested view's own table qualify; a gap row
+ * deeper down would leave its neighbors' content running through the band.
+ * Null for a turn between a row's lines (Word splits the row there; that stays
+ * a cut marker).
+ */
+export function nestedRowAtCut(anchor: LineAnchor, tolPx: number): HTMLTableRowElement | null {
+  const el = anchor.node instanceof Element ? anchor.node : anchor.node.parentElement
+  const root = el?.closest('.doc-nested-table')?.querySelector('table')
+  if (!el || !root) return null
+  let row = el.closest('tr')
+  while (row && row.closest('table') !== root) row = row.parentElement?.closest('tr') ?? null
+  if (!row || row.classList.contains('page-gap')) return null
+  const top = anchorTop(anchor)
+  if (top == null) return null
+  const range = anchorRange()
+  const walk = document.createTreeWalker(row, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT)
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    let at: number | undefined
+    if (n instanceof Text) {
+      if (!n.data.trim()) continue
+      range.selectNodeContents(n)
+      at = range.getClientRects()[0]?.top
+    } else if (n instanceof Element && n.matches('img, svg, canvas')) {
+      at = n.getBoundingClientRect().top
+    }
+    if (at !== undefined && at < top - tolPx) return null
+  }
+  return row
+}
+
+/**
+ * A table's real column count, for the spanning cell of an in-table gap row: a
+ * wider colSpan adds phantom columns, which collapses colgroup-less fixed-layout
+ * tables to ~1px columns (makeGapEl). Gap rows and repeated headers don't count.
+ */
+export function tableGridCols(table: HTMLTableElement | null): number {
+  const rows = Array.from(
+    table?.querySelectorAll<HTMLTableRowElement>(':scope > tbody > tr') ?? [],
+  ).filter((r) => !r.classList.contains('page-gap') && !r.classList.contains('page-repeat-header'))
+  return Math.max(1, ...rows.map((r) => Array.from(r.cells).reduce((s, c) => s + c.colSpan, 0)))
+}
+
+/** How far (CSS px at zoom 1) a row's content may start above the page turn's
+ *  line and still count as the row's first line (mixed font sizes in one line) */
+export const NESTED_ROW_TOL_PX = 6
+
+/** Where a line starts inside a nested cell, independent of how the cell's text
+ *  nodes are split: the picture itself on a picture line, else the character
+ *  offset into the cell's text (gap widgets' own text excluded) */
+export type CellLineMark = { cell: HTMLTableCellElement } & ({ el: Element } | { text: number })
+
+function cellTextNodes(cell: HTMLElement): Text[] {
+  const out: Text[] = []
+  const walk = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT)
+  for (let n = walk.nextNode(); n; n = walk.nextNode())
+    if (!n.parentElement?.closest('.page-gap')) out.push(n as Text)
+  return out
+}
+
+function markOfLine(cell: HTMLTableCellElement, a: LineAnchor): CellLineMark | null {
+  if (a.node instanceof Element) return { cell, el: a.node }
+  let at = 0
+  for (const t of cellTextNodes(cell)) {
+    if (t === a.node) return { cell, text: at + a.charOffset }
+    at += t.length
+  }
+  return null
+}
+
+/** One cell's share of a nested-table row split across a page turn */
+export interface NestedCellCut {
+  /** first line of the cell's part on the next page */
+  mark: CellLineMark
+  /** how far (px at zoom 1) that line starts above the turn's own line: the
+   *  cell's gap is that much taller, so every cell resumes on the same line */
+  liftPx: number
+  /** the cell's block holding that line (the gap bleeds from its edges to the paper's) */
+  block: Element
+}
+
+/**
+ * A page turn between the lines of a nested-table row (Word splits the row:
+ * each cell carries on at the next page's top). The row must belong to the
+ * nested view's own table, as in nestedRowAtCut. Each cell whose content runs
+ * past the turn gets its first line at or below the turn's line (less tolPx);
+ * cells that end above the turn get nothing. With widow control (Word 2013+
+ * cells, as planRowSplit), a cell's paragraph keeps at least two lines on each
+ * side or moves whole: Word splits a 4-line cell 2+2 where 3 lines would fit.
+ * Null when the row can't be found.
+ */
+export function nestedRowSplit(
+  anchor: LineAnchor,
+  zoomFactor: number,
+  tolPx: number,
+  nextLine: (cell: HTMLElement, offsetInCell: number) => LineAnchor | null,
+  widow = false,
+): { row: HTMLTableRowElement; cells: NestedCellCut[] } | null {
+  const el = anchor.node instanceof Element ? anchor.node : anchor.node.parentElement
+  const root = el?.closest('.doc-nested-table')?.querySelector('table')
+  if (!el || !root) return null
+  let row = el.closest('tr')
+  while (row && row.closest('table') !== root) row = row.parentElement?.closest('tr') ?? null
+  const top = anchorTop(anchor)
+  if (!row || row.classList.contains('page-gap') || top == null) return null
+  const cells: NestedCellCut[] = []
+  for (const cell of Array.from(row.cells)) {
+    const cellTop = cell.getBoundingClientRect().top
+    let a = nextLine(cell, (top - cellTop) / zoomFactor - tolPx)
+    if (a && widow) {
+      const keep = widowLineTop(a)
+      if (keep !== null) a = nextLine(cell, (keep - cellTop) / zoomFactor)
+    }
+    const at = a ? anchorTop(a) : null
+    const mark = a ? markOfLine(cell, a) : null
+    if (!a || !mark || at == null) continue
+    const line = a.node instanceof Element ? a.node : a.node.parentElement
+    const block = line?.closest('td > *, th > *') ?? cell
+    cells.push({ mark, liftPx: Math.max(0, (top - at) / zoomFactor), block })
+  }
+  return cells.length > 0 ? { row, cells } : null
+}
+
+/** Text line tops (screen px) of the cell paragraph holding a line */
+function paragraphLineTops(para: Element): number[] {
+  const range = anchorRange()
+  const tops: number[] = []
+  const walk = document.createTreeWalker(para, NodeFilter.SHOW_TEXT)
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    if (!(n as Text).data.trim() || n.parentElement?.closest('.page-gap')) continue
+    range.selectNodeContents(n)
+    for (const r of Array.from(range.getClientRects())) {
+      if (r.height <= 0) continue
+      if (!tops.some((t) => Math.abs(t - r.top) < 3)) tops.push(r.top)
+    }
+  }
+  return tops.sort((x, y) => x - y)
+}
+
+/**
+ * Widow/orphan control for a cell paragraph a page turn splits: the top of the
+ * line the next page should start at instead, or null to keep the anchor's.
+ * A lone last line pulls one more along; a lone first line moves the whole
+ * paragraph.
+ */
+function widowLineTop(a: LineAnchor): number | null {
+  const line = a.node instanceof Element ? a.node : a.node.parentElement
+  const para = line?.closest('.doc-cell-para, p')
+  const top = anchorTop(a)
+  if (!para || top == null) return null
+  const tops = paragraphLineTops(para)
+  let k = tops.findIndex((t) => Math.abs(t - top) < 3)
+  if (k <= 0) return null
+  const was = k
+  if (tops.length - k < 2) k = tops.length - 2
+  if (k < 2) k = 0
+  return k === was ? null : tops[k]!
+}
+
+export interface NestedTableGap {
+  /** nested-table row the page turn opens, or the row it splits */
+  row: HTMLTableRowElement
+  /** the page turn as an in-table gap ('table' kind, cols = the row's grid);
+   *  for a split row, the ledger's view of it (the turn's own cell) */
+  gap: PageGapSpec
+  /** a split row: one in-cell gap per cell, at that cell's first line on the
+   *  next page (no gap row then) */
+  cells?: Array<{ mark: CellLineMark; gap: PageGapSpec; liftPx?: number }>
+}
+
+/** Put an in-cell gap at a marked line start, splitting the text node when the
+ *  line starts inside it (removeNestedGap rejoins it) */
+function insertAtMark(mark: CellLineMark, el: HTMLElement): boolean {
+  if ('el' in mark) {
+    if (!mark.el.isConnected) return false
+    mark.el.before(el)
+    return true
+  }
+  let at = 0
+  for (const t of cellTextNodes(mark.cell)) {
+    if (mark.text < at + t.length) {
+      const off = mark.text - at
+      if (off > 0) {
+        el.dataset.splitText = '1'
+        t.splitText(off).before(el)
+      } else t.before(el)
+      return true
+    }
+    at += t.length
+  }
+  return false
+}
+
+function removeNestedGap(el: Element): void {
+  const parent = el.parentElement
+  el.remove()
+  if ((el as HTMLElement).dataset.splitText) parent?.normalize()
+}
+
+/** Content signature of a nested gap: its widgets' keys plus where each goes */
+function nestedGapKey(g: NestedTableGap): string {
+  if (!g.cells) return `row:${gapContentKey(g.gap)}`
+  return g.cells
+    .map(({ mark, gap }) => {
+      const where =
+        'el' in mark
+          ? `el${Array.from(mark.cell.querySelectorAll('img, svg, canvas'))
+              // a gap's own header/footer pictures come and go with the gap
+              .filter((el) => !el.closest('.page-gap'))
+              .indexOf(mark.el)}`
+          : `t${mark.text}`
+      return `${mark.cell.cellIndex}:${where}:${gapContentKey(gap)}`
+    })
+    .join('|')
+}
+
+/**
+ * Page turns inside nested tables, as real page gaps. The nested table is one
+ * read-only PM node, so no decoration can reach inside it: the gaps go straight
+ * into the view's DOM (its NodeView ignores its own mutations and renders afresh
+ * whenever the node changes, which re-paginates). A turn between rows is an
+ * in-table gap row; a turn inside a row puts an in-cell gap at each cell's first
+ * line on the next page. Gaps already in place under the same key are kept, so
+ * a settled pass leaves the layout alone. Like every page-gap-inline, they
+ * collapse while measuring.
+ */
+export function syncNestedTableGaps(view: EditorView, gaps: readonly NestedTableGap[]): void {
+  const root = view.dom as HTMLElement
+  const obs = (view as unknown as { domObserver?: { stop(): void; start(): void } }).domObserver
+  obs?.stop()
+  try {
+    const existing = Array.from(root.querySelectorAll<HTMLElement>('.page-gap-nested'))
+    const keep = new Set<Element>()
+    const todo: Array<{ g: NestedTableGap; key: string }> = []
+    for (const g of gaps) {
+      if (!g.row.isConnected) continue
+      const key = nestedGapKey(g)
+      const mine = existing.filter(
+        (el) =>
+          el.dataset.gapKey === key &&
+          (g.cells ? el.closest('tr') === g.row : el.nextElementSibling === g.row),
+      )
+      if (mine.length === (g.cells?.length ?? 1)) mine.forEach((el) => keep.add(el))
+      else todo.push({ g, key })
+    }
+    // out first: rejoining split text must happen before new marks resolve
+    const stale = existing.filter((el) => !keep.has(el))
+    stale.forEach(removeNestedGap)
+    for (const { g, key } of todo) {
+      if (!g.cells) {
+        const el = buildGapEl(g.gap, 'table')
+        el.classList.add('page-gap-nested')
+        el.dataset.gapKey = key
+        g.row.before(el)
+        continue
+      }
+      for (const c of g.cells) {
+        const el = buildGapEl(c.gap, 'cell')
+        el.classList.add('page-gap-nested')
+        // a cell resuming a line higher than the turn: the gap's top part sits
+        // beside the other cells' last lines, so it stays see-through there
+        if (c.liftPx) {
+          el.style.setProperty('--gap-lift', `${c.liftPx.toFixed(1)}px`)
+          // its own column stays paper there (the gap bleeds to the paper edges)
+          el.style.setProperty('--gap-own-l', `${c.gap.metrics.marginLeft.toFixed(1)}px`)
+          el.style.setProperty('--gap-own-r', `${c.gap.metrics.marginRight.toFixed(1)}px`)
+        }
+        el.dataset.gapKey = key
+        insertAtMark(c.mark, el)
+      }
+    }
+    if (todo.length > 0 || stale.length > 0) syncPhantomRowspans(root)
+  } finally {
+    obs?.start()
   }
 }
 
@@ -1321,7 +1620,7 @@ export function pageFramesFromGaps(
         }
       })
       .sort((a, b) => a.top - b.top)
-  const pm = wrap.querySelector<HTMLElement>('.ProseMirror')
+  const pm = wrap.querySelector<HTMLElement>('.ProseMirror.doc-page')
   const fromCuts = (): GapGeom[] | null => {
     if (!cuts || !pm) return null
     const off = (pm.getBoundingClientRect().top - wr.top) / zoomFactor
@@ -1602,6 +1901,7 @@ export function syncPhantomRowspans(root: HTMLElement): void {
   const isPhantom = (tr: HTMLTableRowElement) =>
     tr.classList.contains('page-gap') || tr.classList.contains('page-repeat-header')
   const grown = new Set<HTMLTableCellElement>()
+  const cutSpans: Array<[HTMLTableCellElement, HTMLTableRowElement, HTMLTableRowElement]> = []
   const withPhantoms: HTMLTableElement[] = []
   for (const table of Array.from(root.querySelectorAll('table'))) {
     const real: HTMLTableRowElement[] = []
@@ -1626,9 +1926,13 @@ export function syncPhantomRowspans(root: HTMLElement): void {
         if (base <= 1) continue
         // phantoms strictly inside the span [start, start+base): each boundary counts once
         let extra = 0
-        for (let r = start + 1; r < Math.min(start + base, real.length); r++)
+        let resume = -1
+        for (let r = start + 1; r < Math.min(start + base, real.length); r++) {
+          if (resume < 0 && phantomsBefore[r] > 0 && hasGapBefore(real[r])) resume = r
           extra += phantomsBefore[r]
+        }
         if (extra === 0) continue
+        if (resume >= 0) cutSpans.push([td, tr, real[resume]])
         if (td.getAttribute('data-base-rowspan') !== String(base))
           td.setAttribute('data-base-rowspan', String(base))
         if (td.rowSpan !== base + extra) td.rowSpan = base + extra
@@ -1646,6 +1950,144 @@ export function syncPhantomRowspans(root: HTMLElement): void {
   }
   // after the restore: the occupancy below reads the final rowspans
   for (const table of withPhantoms) fitPhantomRows(table, isPhantom)
+  // collapsed gap rows have no height to read
+  if (root.classList.contains('measuring-natural')) return
+  const placed = new Set<HTMLTableCellElement>()
+  for (const [td, tr, resume] of cutSpans) if (placeCutSpan(td, tr, resume)) placed.add(td)
+  for (const td of Array.from(root.querySelectorAll<HTMLTableCellElement>('[data-vm-cut]')))
+    if (!placed.has(td)) clearCutSpan(td)
+}
+
+function hasGapBefore(tr: HTMLTableRowElement): boolean {
+  for (let p = tr.previousElementSibling; p; p = p.previousElementSibling) {
+    if (p.classList.contains('page-gap')) return true
+    if (!p.classList.contains('page-repeat-header')) return false
+  }
+  return false
+}
+
+/** Word aligns a merged cell inside its part above the page cut (`room`); blocks that do not fit open the next part */
+export function cutSpanPlacement(
+  align: 'top' | 'middle' | 'bottom',
+  room: number,
+  blocks: ReadonlyArray<{ top: number; bottom: number }>,
+): { fit: number; lead: number } {
+  let fit = 0
+  while (fit < blocks.length && blocks[fit].bottom <= room + 0.5) fit++
+  const slack = Math.max(0, room - (fit > 0 ? blocks[fit - 1].bottom : 0))
+  return { fit, lead: align === 'middle' ? slack / 2 : align === 'bottom' ? slack : 0 }
+}
+
+function clearCutSpan(td: HTMLElement): void {
+  td.removeAttribute('data-vm-cut')
+  for (const v of ['--vm-lead', '--vm-over', '--vm-gap']) td.style.removeProperty(v)
+  for (const el of Array.from(td.querySelectorAll(':scope > [data-vm-part]')))
+    el.removeAttribute('data-vm-part')
+}
+
+function placeCutSpan(
+  td: HTMLTableCellElement,
+  row: HTMLTableRowElement,
+  resume: HTMLTableRowElement,
+): boolean {
+  let gapTop: HTMLElement = resume
+  for (let p = resume.previousElementSibling; p instanceof HTMLTableRowElement;) {
+    if (!p.classList.contains('page-gap') && !p.classList.contains('page-repeat-header')) break
+    gapTop = p
+    p = p.previousElementSibling
+  }
+  const zoom = td.offsetHeight > 0 ? td.getBoundingClientRect().height / td.offsetHeight : 0
+  if (!(zoom > 0)) return false
+  const y = gapTop.getBoundingClientRect().top
+  return stampCutSpan(
+    td,
+    (y - row.getBoundingClientRect().top) / zoom,
+    (resume.getBoundingClientRect().top - y) / zoom,
+  )
+}
+
+/** `above`: cell top to the cut; `gap`: what the canvas draws between the two parts */
+function stampCutSpan(td: HTMLTableCellElement, above: number, gap: number): boolean {
+  const win = td.ownerDocument.defaultView
+  if (!win || above <= 0 || td.querySelector('.page-gap')) return false
+  const flow = Array.from(td.children).filter((el): el is HTMLElement => {
+    if (!(el instanceof HTMLElement) || el.offsetHeight <= 0) return false
+    const pos = win.getComputedStyle(el).position
+    return pos !== 'absolute' && pos !== 'fixed'
+  })
+  if (flow.length === 0) return false
+  const cs = win.getComputedStyle(td)
+  const origin = flow[0].offsetTop - (parseFloat(win.getComputedStyle(flow[0]).marginTop) || 0)
+  const blocks = flow.map((el) => ({
+    top: el.offsetTop - origin,
+    bottom: el.offsetTop - origin + el.offsetHeight,
+  }))
+  const va = td.style.verticalAlign
+  const align = va === 'middle' || va === 'bottom' ? va : 'top'
+  const room = above - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0)
+  const { fit, lead } = cutSpanPlacement(align, room, blocks)
+  if (fit === blocks.length && lead < 0.05) return false
+  const setVar = (name: string, px: number) => {
+    const v = `${px.toFixed(1)}px`
+    if (td.style.getPropertyValue(name) !== v) td.style.setProperty(name, v)
+  }
+  if (!td.hasAttribute('data-vm-cut')) td.setAttribute('data-vm-cut', '')
+  setVar('--vm-lead', lead)
+  setVar('--vm-over', fit < blocks.length ? above - blocks[fit].top : 0)
+  setVar('--vm-gap', gap)
+  for (const el of Array.from(td.querySelectorAll(':scope > [data-vm-part]')))
+    if (!flow.includes(el as HTMLElement)) el.removeAttribute('data-vm-part')
+  flow.forEach((el, i) => {
+    const part = i < fit ? 'fit' : 'over'
+    if (el.getAttribute('data-vm-part') !== part) el.setAttribute('data-vm-part', part)
+  })
+  return true
+}
+
+/** the print preview's canvas has no gap rows: cells a page start crosses between rows are stamped before cloning */
+export function stampCutSpansAt(
+  root: HTMLElement,
+  pageStarts: readonly number[],
+  yOf: (clientY: number) => number,
+): void {
+  // root is the live editor: unobserved, or ProseMirror re-parses the stamped cells
+  const obs = (root as { editor?: { view?: { domObserver?: { stop(): void; start(): void } } } })
+    .editor?.view?.domObserver
+  obs?.stop()
+  try {
+    stampCutSpans(root, pageStarts, yOf)
+  } finally {
+    obs?.start()
+  }
+}
+
+function stampCutSpans(
+  root: HTMLElement,
+  pageStarts: readonly number[],
+  yOf: (clientY: number) => number,
+): void {
+  const placed = new Set<HTMLElement>()
+  const cells = pageStarts.length
+    ? Array.from(root.querySelectorAll<HTMLTableCellElement>('td[rowspan], th[rowspan]'))
+    : []
+  for (const td of cells) {
+    const tr = td.parentElement
+    if (td.rowSpan <= 1 || !(tr instanceof HTMLTableRowElement)) continue
+    const rect = td.getBoundingClientRect()
+    const top = yOf(rect.top)
+    const bottom = yOf(rect.bottom)
+    const cut = pageStarts.find((y) => y > top + 1 && y < bottom - 1)
+    if (cut === undefined) continue
+    let row: Element | null = tr.nextElementSibling
+    for (let n = 1; n < td.rowSpan && row; n++, row = row.nextElementSibling) {
+      const rowTop = yOf(row.getBoundingClientRect().top)
+      if (Math.abs(rowTop - cut) > 2) continue
+      if (stampCutSpan(td, rowTop - top, 0)) placed.add(td)
+      break
+    }
+  }
+  for (const td of Array.from(root.querySelectorAll<HTMLTableCellElement>('[data-vm-cut]')))
+    if (!placed.has(td)) clearCutSpan(td)
 }
 
 const decoKey = (d: Decoration) => `${d.from}:${(d.spec as { key?: string }).key ?? ''}`

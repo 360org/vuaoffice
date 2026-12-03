@@ -5,9 +5,9 @@
  * atom nodes showing the live number; layout-table rows and floating boxes
  * stay display-only and are spliced back around the edited paragraphs.
  */
-import { Editor, Extension, Node } from '@tiptap/core'
-import { Plugin, PluginKey, TextSelection, type EditorState } from '@tiptap/pm/state'
-import type { ResolvedPos } from '@tiptap/pm/model'
+import { Editor, Extension, Node, getSchema } from '@tiptap/core'
+import { Plugin, TextSelection, type EditorState } from '@tiptap/pm/state'
+import type { Node as ProseMirrorNode, ResolvedPos, Schema } from '@tiptap/pm/model'
 import type { EditorView } from '@tiptap/pm/view'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import {
@@ -18,25 +18,30 @@ import {
   type HeaderFooter,
   type HfCellParaProps,
   type HfParagraph,
+  type TabStop,
   type HfTableCell,
   type HfTableRow,
   type Run,
 } from '@genoffice/docx-engine'
+import { subEditorClosing } from '../commands/repeat'
 import { dropActiveSubEditor, notifySubEditorState, setActiveSubEditor } from './active-editor'
+import { pictureVectorOf } from './picture-vectors'
 import { inlineToRuns, runsToInline, type PmNode } from './convert'
 import { setDkBackground, setDkBackgroundImage, setDkBorder } from './dark-page'
 import { TextboxParagraph, textboxSubExtensions } from './extensions'
+import { TWIPS_PER_PX } from './anchor-geometry'
+import {
+  hfFieldNumbersKey,
+  liveHfFieldOf,
+  type HfFieldKind,
+  type HfFieldNumbers,
+} from './hf-field-lock'
+import { typedFieldCode } from './field-codes'
 import { hfCellGeometry, hfRowStyle } from './hf-dom'
-import { hfParasOf } from './hf-text'
-
-export type HfFieldKind = 'PAGE' | 'NUMPAGES' | 'SECTIONPAGES'
-
-interface HfFieldNumbers {
-  page: string
-  total: string
-  /** page count of the edited page's section (SECTIONPAGES) */
-  section: string
-}
+import { SpellMarksExtension, setSpellMarksActive } from './spell-marks'
+import { keepIgnoredOnce, restoreIgnoredOnce } from './spell-menu'
+import { keepStoryGrammar, restoreStoryGrammar } from './grammar-stories'
+import { hfIsBlank, hfParasOf } from './hf-text'
 
 const FIELD_MARKS: Record<HfFieldKind, string> = {
   PAGE: PAGE_MARK,
@@ -70,8 +75,6 @@ const HfFieldNode = Node.create({
     ]
   },
 })
-
-const hfFieldNumbersKey = new PluginKey<HfFieldNumbers>('hfFieldNumbers')
 
 /** live page / total numbers on the field atoms (set per mount through a transaction meta) */
 const HfFieldNumbersExtension = Extension.create({
@@ -130,6 +133,27 @@ const HF_PARA_KEYS = [
   'bidi',
 ] as const
 
+/**
+ * Word sets a segment at a stop past the right margin (the built-in Header
+ * style's right stop at 6.5" on a narrower column, probe 2026-11-20), as the
+ * strip draws it: the editor line reaches out to its farthest stop instead of
+ * the tab pinning the segment to the column edge. `tabStops` is the node's
+ * JSON attribute; null when nothing reaches past the column.
+ */
+export function hfStopReachCss(tabStops: unknown, indentRight: unknown): string | null {
+  if (typeof tabStops !== 'string' || indentRight) return null
+  let stops: TabStop[]
+  try {
+    stops = JSON.parse(tabStops) as TabStop[]
+  } catch {
+    return null
+  }
+  const set = stops.filter((s) => s.val !== 'clear' && !s.rel).map((s) => s.pos)
+  if (set.length === 0) return null
+  const reach = Math.max(...set) / TWIPS_PER_PX
+  return `margin-right:min(0px, calc(100% - ${reach.toFixed(1)}px))`
+}
+
 const HfParagraphNode = TextboxParagraph.extend({
   addAttributes() {
     return {
@@ -145,6 +169,8 @@ const HfParagraphNode = TextboxParagraph.extend({
     const attrs = spec[1]
     if (props.node.attrs.tabStops) attrs['data-tab-stops'] = String(props.node.attrs.tabStops)
     if (props.node.attrs.bidi) attrs.dir = 'rtl'
+    const reach = hfStopReachCss(props.node.attrs.tabStops, props.node.attrs.indentRight)
+    if (reach) attrs.style = attrs.style ? `${attrs.style};${reach}` : reach
     return spec
   },
 })
@@ -333,16 +359,32 @@ function fieldSplit(nodes: PmNode[]): PmNode[] {
   return out
 }
 
+const openCodeOf = (node: PmNode | undefined) =>
+  node?.type === 'text'
+    ? node.marks?.find((m) => m.type === 'instrField' && m.attrs?.codeEdit === true)
+    : undefined
+
+/** a page code still between its braces is committed as the live field it spells */
+function typedLiveField(nodes: PmNode[], i: number): HfFieldKind | null {
+  const open = openCodeOf(nodes[i])
+  const id = open?.attrs?.fieldId
+  if (!open || [nodes[i - 1], nodes[i + 1]].some((n) => openCodeOf(n)?.attrs?.fieldId === id))
+    return null
+  return liveHfFieldOf(typedFieldCode(nodes[i].text ?? ''))
+}
+
 function fieldJoin(nodes: PmNode[]): PmNode[] {
-  return nodes.map((node) =>
-    node.type === 'hfField'
-      ? {
-          type: 'text',
-          text: FIELD_MARKS[node.attrs?.kind as HfFieldKind] ?? PAGE_MARK,
-          ...(node.marks ? { marks: node.marks } : {}),
-        }
-      : node,
-  )
+  return nodes.map((node, i) => {
+    const typed = typedLiveField(nodes, i)
+    const kind = typed ?? (node.type === 'hfField' ? (node.attrs?.kind as HfFieldKind) : null)
+    if (!kind) return node
+    const marks = typed ? node.marks?.filter((m) => m.type !== 'instrField') : node.marks
+    return {
+      type: 'text',
+      text: FIELD_MARKS[kind] ?? PAGE_MARK,
+      ...(marks?.length ? { marks } : {}),
+    }
+  })
 }
 
 function cellParaNode(runs: Run[], props: HfCellParaProps | undefined): PmNode {
@@ -395,6 +437,27 @@ export function hfDocJson(value: HeaderFooter): PmNode {
   })
   if (content.length === 0) content.push({ type: 'docParagraph', attrs: { hfIndex: null } })
   return { type: 'doc', content }
+}
+
+let hfSchema: Schema | undefined
+const hfStoryDocs = new WeakMap<object, ProseMirrorNode | null>()
+
+/** a part's text as its editor holds it, read without opening one: positions are the editor's */
+export function hfStoryDoc(value: HeaderFooter | null | undefined): ProseMirrorNode | null {
+  if (!value) return null
+  // a part read from the file is wrapped anew on every resolve; its paragraphs are the same list
+  const key = value.paras?.length ? value.paras : value
+  let doc = hfStoryDocs.get(key)
+  if (doc === undefined) {
+    try {
+      hfSchema ??= getSchema(hfSubExtensions)
+      doc = hfSchema.nodeFromJSON(hfDocJson(value))
+    } catch {
+      doc = null
+    }
+    hfStoryDocs.set(key, doc)
+  }
+  return doc
 }
 
 /** node JSON with the schema's null defaults dropped, so an untouched cell compares equal */
@@ -471,7 +534,13 @@ function newPicturesOf(paras: HfParagraph[], prev?: HeaderFooter['newPictures'])
     const token = new RegExp(`r:embed="(${NEW_PICTURE_TOKEN_PREFIX}[0-9]+)"`).exec(xml)?.[1]
     if (!token) continue
     const bytes = /^data:(image\/(?:png|jpeg|gif));base64,(.+)$/s.exec(run.image?.dataUrl ?? '')
-    if (bytes) out[token] = { base64: bytes[2], mime: bytes[1] as 'image/png' }
+    const svgBase64 = bytes ? pictureVectorOf(bytes[2]) : undefined
+    if (bytes)
+      out[token] = {
+        base64: bytes[2],
+        mime: bytes[1] as 'image/png',
+        ...(svgBase64 ? { svgBase64 } : {}),
+      }
     else if (prev?.[token]) out[token] = prev[token]
   }
   return Object.keys(out).length > 0 ? out : undefined
@@ -597,6 +666,9 @@ export function insertHfInstrField(editor: Editor, instr: string, value: string)
 
 export const HF_COMMIT_EVENT = 'ai-docs-commit-tables'
 
+/** pause in typing after which an open strip commits what it holds (a re-pagination per pause) */
+export const HF_LIVE_COMMIT_MS = 250
+
 /** focus moving here keeps the header editor open (ribbon formatting acts on it, Word-style) */
 const KEEP_OPEN_SELECTOR = '.ribbon, [data-rb-panel], .modal, .modal-backdrop, .ctx-menu'
 
@@ -619,16 +691,24 @@ export function mountHfEditor(
     /** the edited page's section page count (SECTIONPAGES); defaults to pageTotal */
     sectionPages?: string
     spellcheck: boolean
+    /** the part being edited: its Ignore Once words outlive the editor under this name */
+    storyKey?: string
+    /** the paragraph a blank part starts with (Word: the Header / Footer style, hfBlankPara) */
+    blank?: HfParagraph
     onCommit: (next: HeaderFooter) => void
     onExit: () => void
   },
 ): HfEditorHandle {
+  const value =
+    opts.blank && hfIsBlank(opts.value) ? { ...opts.value, paras: [opts.blank] } : opts.value
+  let scheduleLive = () => {}
   const editor: Editor = new Editor({
     element: host,
-    extensions: hfSubExtensions,
-    content: hfDocJson(opts.value),
+    extensions: [...hfSubExtensions, SpellMarksExtension],
+    content: hfDocJson(value),
     editorProps: {
-      attributes: { class: 'page-hf-editor', spellcheck: opts.spellcheck ? 'true' : 'false' },
+      // the red lines are the page's own here too, not the browser's
+      attributes: { class: 'page-hf-editor', spellcheck: 'false' },
       handleKeyDown: (view, event) => {
         if (
           (event.key === 'End' || event.key === 'Home') &&
@@ -654,8 +734,16 @@ export function mountHfEditor(
       },
     },
     onFocus: () => setActiveSubEditor(editor),
-    onTransaction: ({ transaction }) => notifySubEditorState(transaction.docChanged),
+    onTransaction: ({ transaction }) => {
+      notifySubEditorState(transaction.docChanged)
+      if (transaction.docChanged) scheduleLive()
+    },
   })
+  if (opts.storyKey) {
+    restoreIgnoredOnce(opts.storyKey, editor)
+    restoreStoryGrammar(opts.storyKey, editor)
+  }
+  setSpellMarksActive(editor, opts.spellcheck)
   editor.view.dispatch(
     editor.state.tr.setMeta(hfFieldNumbersKey, {
       page: opts.pageNo,
@@ -669,9 +757,22 @@ export function mountHfEditor(
 
   const changed = (): HeaderFooter | null => {
     const doc = editor.getJSON() as PmNode
-    return JSON.stringify(doc) === initialSig ? null : hfValueFromDoc(doc, opts.value, initialDoc)
+    return JSON.stringify(doc) === initialSig ? null : hfValueFromDoc(doc, value, initialDoc)
   }
   let exited = false
+  // Word lays the page out again as the part grows: a pause in typing commits
+  // what is there, so the body moves below a taller header while it is open
+  let liveTimer: ReturnType<typeof setTimeout> | null = null
+  const commitLive = () => {
+    liveTimer = null
+    if (exited) return
+    const next = changed()
+    if (next) opts.onCommit(next)
+  }
+  scheduleLive = () => {
+    if (liveTimer) clearTimeout(liveTimer)
+    liveTimer = setTimeout(commitLive, HF_LIVE_COMMIT_MS)
+  }
   const onCommitEvent = () => {
     const next = changed()
     if (next) opts.onCommit(next)
@@ -694,9 +795,17 @@ export function mountHfEditor(
   const close = (commit: boolean) => {
     if (exited) return
     exited = true
+    if (liveTimer) clearTimeout(liveTimer)
     host.removeEventListener('focusout', onFocusOut)
     window.removeEventListener(HF_COMMIT_EVENT, onCommitEvent)
-    const next = commit ? changed() : null
+    const edited = changed()
+    const next = commit ? edited : null
+    // a discarded strip still counts: its owner drained or replaced what it held
+    if (opts.storyKey) {
+      keepIgnoredOnce(opts.storyKey, editor.state)
+      keepStoryGrammar(opts.storyKey, editor.state)
+    }
+    subEditorClosing(editor, edited !== null)
     dropActiveSubEditor(editor)
     editor.destroy()
     if (next) opts.onCommit(next)
@@ -708,3 +817,5 @@ export function mountHfEditor(
   editor.commands.focus('end')
   return { editor, changed, exit, discard: () => close(false) }
 }
+
+export { liveHfFieldOf, type HfFieldKind }

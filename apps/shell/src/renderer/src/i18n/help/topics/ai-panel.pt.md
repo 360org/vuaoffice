@@ -20,6 +20,7 @@ Todos os editores podem chamar o painel de IA: selecione algo, dê uma instruç�
 - **PDF**: perguntas e respostas e resumos com base no texto ou nas páginas selecionadas.
 - **Markdown / HTML**: reescrever, desenvolver, traduzir.
 - **Início ▸ Ask AI** responde a partir dos seus arquivos favoritados e os cita — o painel de base de conhecimento tem a própria seção no capítulo Início, e o painel de IA do Docs carrega a mesma capacidade.
+- Na caixa de pergunta, digitar **@** abre o seletor de arquivos da base de conhecimento para referenciar um arquivo na pergunta.
 
 ## Reversão e segurança
 
@@ -37,4 +38,4 @@ Todos os editores podem chamar o painel de IA: selecione algo, dê uma instruç�
 ## Privacidade
 
 - As instruções e o conteúdo relevante do documento vão para **o serviço de modelo que configurou** (Genspark ou um endpoint personalizado, ver o capítulo seguinte); sem configuração, nada é enviado.
-- Os arquivos locais não são carregados para lado nenhum; as chaves BYOK ficam salvas no arquivo de configurações do aplicativo nesta máquina e são enviadas apenas nos cabeçalhos dos pedidos.
+- Os arquivos locais não são enviados para lugar nenhum; as chaves BYOK ficam salvas no arquivo de configurações do aplicativo nesta máquina e são enviadas apenas nos cabeçalhos dos pedidos.

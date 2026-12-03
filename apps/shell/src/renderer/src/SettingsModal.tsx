@@ -31,6 +31,21 @@ import type {
 import { useI18n } from './locale'
 import type { StringKey, TFunc } from './locale'
 import { FoundSkills } from './FoundSkills'
+import { CountUp, useSlidingIndicator } from './settings-fx'
+import {
+  MEASUREMENT_UNITS,
+  isMeasurementUnit,
+  type MeasurementUnit,
+  type MeasurementUnitState,
+} from '@genoffice/ui/measurement'
+
+const UNIT_LABEL_KEYS = {
+  in: 'setUnitIn',
+  cm: 'setUnitCm',
+  mm: 'setUnitMm',
+  pt: 'setUnitPt',
+  pi: 'setUnitPi',
+} as const satisfies Record<MeasurementUnit, string>
 import './settings.css'
 
 // ── Settings modal (opened from the account menu) ─────────
@@ -842,12 +857,18 @@ export function SettingsModal({
 
   const [theme, setTheme] = useState<UiTheme>('system')
   const [docTheme, setDocTheme] = useState<DocTheme>('follow')
+  /** app-wide measurement unit; null until the shell answers */
+  const [unitState, setUnitState] = useState<MeasurementUnitState | null>(null)
+  const [csvLimitMb, setCsvLimitMb] = useState(CSV_IMPORT_DEFAULT_LIMIT_MB)
   const [saveDir, setSaveDir] = useState('')
   const [analyticsOn, setAnalyticsOn] = useState(true)
   const [analyticsSaving, setAnalyticsSaving] = useState(false)
   const [autoSaveOn, setAutoSaveOn] = useState(false)
   const [tabSleepOn, setTabSleepOn] = useState(true)
-  const [restoreSessionOn, setRestoreSessionOn] = useState(false)
+  const [restoreSessionOn, setRestoreSessionOn] = useState(true)
+  const [excludedFolders, setExcludedFoldersList] = useState<string[]>([])
+  const [autoUpdateCheckOn, setAutoUpdateCheckOn] = useState(true)
+  const [silentInstallOn, setSilentInstallOn] = useState(false)
   const [defaultApp, setDefaultApp] = useState<DefaultAppStatus | null>(null)
   const [defaultAppBusy, setDefaultAppBusy] = useState(false)
   const [defaultAppFailed, setDefaultAppFailed] = useState(false)
@@ -877,6 +898,12 @@ export function SettingsModal({
     void window.aiOffice.getDocumentTheme?.().then((th) => {
       if (alive && th) setDocTheme(th)
     })
+    void window.aiOffice
+      .getMeasurementUnit?.()
+      .then((state) => {
+        if (alive) setUnitState(state)
+      })
+      .catch(() => undefined)
     void window.aiOffice.getDefaultSaveDir?.().then((dir) => {
       if (alive && dir) setSaveDir(dir)
     })
@@ -891,6 +918,9 @@ export function SettingsModal({
     })
     void window.aiOffice.getRestoreLastSession?.().then((on) => {
       if (alive && on !== undefined) setRestoreSessionOn(on)
+    })
+    void window.aiOffice.getExcludedFolders?.().then((list) => {
+      if (alive) setExcludedFoldersList(list ?? [])
     })
     void window.aiOffice.getDefaultAppStatus?.().then((st) => {
       if (alive && st) setDefaultApp(st)
@@ -935,9 +965,32 @@ export function SettingsModal({
     void window.aiOffice.setTheme(next)
   }
 
-  const applyDocTheme = (next: DocTheme) => {
+  const applyMeasurementUnit = (next: MeasurementUnit | null) => {
+    void window.aiOffice
+      .setMeasurementUnit?.(next)
+      .then(setUnitState)
+      .catch(() => undefined)
+  }
+
+  const applyDocumentTheme = (next: DocTheme) => {
     setDocTheme(next)
     void window.aiOffice.setDocumentTheme(next)
+  }
+
+  const addExcludedFolder = async (): Promise<void> => {
+    const picked = await window.aiOffice.pickExcludedFolder?.()
+    if (!picked) return
+    const next = await window.aiOffice.setExcludedFolders?.([...excludedFolders, picked])
+    setExcludedFoldersList(next ?? [])
+  }
+  const removeExcludedFolder = async (folder: string): Promise<void> => {
+    const next = await window.aiOffice.setExcludedFolders?.(
+      excludedFolders.filter((p) => p !== folder),
+    )
+    setExcludedFoldersList(next ?? [])
+  }
+  const commitAuthorName = () => {
+    void window.aiOffice.setAuthorName?.(authorName.value).then(setAuthorName)
   }
 
   const updateAiPrefs = (patch: Partial<AiPanelPrefs>) => {
@@ -1209,9 +1262,28 @@ export function SettingsModal({
                       value: opt.value,
                       label: t(opt.labelKey),
                     }))}
-                    onPick={(v) => applyDocTheme(v as DocTheme)}
+                    onPick={(v) => applyDocumentTheme(v as DocTheme)}
                   />
                 </div>
+                <div className="set-field">
+                  <div className="set-field-text">
+                    <label className="set-field-label">{t('setMeasureUnits')}</label>
+                  </div>
+                  <Dropdown
+                    className="set-dd"
+                    value={unitState?.explicit ? unitState.unit : 'auto'}
+                    ariaLabel={t('setMeasureUnits')}
+                    options={[
+                      { value: 'auto', label: t('setUnitAuto') },
+                      ...MEASUREMENT_UNITS.map((unit) => ({
+                        value: unit,
+                        label: t(UNIT_LABEL_KEYS[unit]),
+                      })),
+                    ]}
+                    onPick={(v) => applyMeasurementUnit(isMeasurementUnit(v) ? v : null)}
+                  />
+                </div>
+                <h4 className="set-pane-subtitle">{t('setGrpAi')}</h4>
                 <div className="set-field">
                   <div className="set-field-text">
                     <label className="set-field-label">{t('setAiPanelSide')}</label>
@@ -1349,6 +1421,39 @@ export function SettingsModal({
                         : t('setDefaultAppSet')}
                     </button>
                   </div>
+                )}
+                <div className="set-field">
+                  <div className="set-field-text">
+                    <div className="set-field-stack">
+                      <div className="set-field-label">{t('setExcludedFolders')}</div>
+                      <div className="set-field-desc">{t('setExcludedFoldersDesc')}</div>
+                    </div>
+                  </div>
+                  <button className="set-btn" onClick={() => void addExcludedFolder()}>
+                    {t('setExcludedFoldersAdd')}
+                  </button>
+                </div>
+                {excludedFolders.length === 0 ? (
+                  <div className="set-field-desc">{t('setExcludedFoldersEmpty')}</div>
+                ) : (
+                  excludedFolders.map((folder) => (
+                    <div key={folder} className="set-field">
+                      <div className="set-field-text">
+                        <div className="set-field-stack">
+                          <div className="set-field-label" title={folder}>
+                            {folder}
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        className="set-btn"
+                        aria-label={t('setAiEndpointRemove')}
+                        onClick={() => void removeExcludedFolder(folder)}
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  ))
                 )}
                 <div className="set-field">
                   <div className="set-field-text">

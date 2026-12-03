@@ -44,6 +44,8 @@ import {
 } from '@genoffice/ui'
 import type { PmNode } from '../editor/convert'
 import { TABLE_TRAILING_SKIP } from '../editor/extensions'
+import { PERM_REGIONS_LOAD } from '../editor/perm-regions'
+import { SECTION_GUARD_PASS } from '../editor/section-edit-guard'
 import { countWords, findNumId, type NumIds } from './protocol'
 import { DOC_NAV_SCHEME, navigateToBlock, parseDocNavHref } from './doc-nav'
 import {
@@ -94,6 +96,21 @@ import sendEnterOn from '../assets/send-enter-on.png'
 import sendEnterOff from '../assets/send-enter-off.png'
 import sendStop from '../assets/send-stop.png'
 import { IconNewChat, IconSidebarCollapse } from '../components/icons'
+
+const jsonByDoc = new WeakMap<object, RedactableNode>()
+
+/** The document as JSON, once per document: the scope chip asks on every
+ *  selection change, and serialising a long document each time made a drag
+ *  across text stutter. */
+function redactableDoc(editor: Editor): RedactableNode {
+  const { doc } = editor.state
+  let json = jsonByDoc.get(doc)
+  if (!json) {
+    json = doc.toJSON() as RedactableNode
+    jsonByDoc.set(doc, json)
+  }
+  return json
+}
 
 interface ToolActivity {
   name: string
@@ -426,6 +443,23 @@ export function AiPanel({
   useEffect(() => {
     void refreshKbFiles()
   }, [])
+
+  // A browser-approved Genspark login landed (from this panel's sign-in button
+  // or any other surface): confirm it where the user is and retire the inline
+  // sign-in buttons — nothing else in an editor view changes visibly on login.
+  useEffect(
+    () =>
+      window.desktop?.onGskLoginLanded?.(() => {
+        gskLoggedInRef.current = true
+        setChat((prev) =>
+          prev.some((e) => e.loginRequired)
+            ? prev.map((e) => (e.loginRequired ? { ...e, loginRequired: false } : e))
+            : prev,
+        )
+        showToast(tModule('aiGskLoginOk'), 'success')
+      }),
+    [],
+  )
 
   useEffect(() => {
     // previews cover the composer plus every image echoed on a sent/history message
@@ -1000,12 +1034,7 @@ export function AiPanel({
   const liveSelection = editor.state.selection
   const selectionText = liveSelection.empty
     ? ''
-    : redactTextBetween(
-        editor.getJSON() as RedactableNode,
-        liveSelection.from,
-        liveSelection.to,
-        '\n',
-      )
+    : redactTextBetween(redactableDoc(editor), liveSelection.from, liveSelection.to, '\n')
         .replace(/\s+/g, ' ')
         .trim()
   const hasScopeSelection = selectionText.length > 0
@@ -1018,9 +1047,7 @@ export function AiPanel({
   const selectionScopeQuote = (): AiScopeQuoteData | undefined => {
     const { from, to, empty } = editor.state.selection
     if (empty) return undefined
-    const text = redactTextBetween(editor.getJSON() as RedactableNode, from, to, ' ')
-      .replace(/\s+/g, ' ')
-      .trim()
+    const text = redactTextBetween(redactableDoc(editor), from, to, ' ').replace(/\s+/g, ' ').trim()
     if (!text) return undefined
     return {
       label: t('aiScopeSelection', { words: countWords(text) }),
@@ -1343,6 +1370,8 @@ export function AiPanel({
     editor
       .chain()
       .setMeta(TABLE_TRAILING_SKIP, true)
+      .setMeta(PERM_REGIONS_LOAD, true)
+      .setMeta(SECTION_GUARD_PASS, true)
       .setContent(snapshot as never)
       .run()
     // The document rewound to before this turn, so this and every later
@@ -1402,6 +1431,7 @@ export function AiPanel({
         onClick={onExpand}
       >
         <GensparkMark size={22} />
+        <span className="ai-rail-text">{t('appExpandAiPanel')}</span>
       </button>
     )
   }

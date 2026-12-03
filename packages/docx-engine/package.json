@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./math": "./src/math.ts",
+    "./doc-properties": "./src/doc-properties.ts",
     "./metafile": "./src/metafile.ts",
     "./zip-splice": "./src/zip-splice.ts",
     "./lazy-media": "./src/lazy-media.ts"
@@ -28,6 +29,7 @@
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
+    "saxes": "^6.0.0",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12"

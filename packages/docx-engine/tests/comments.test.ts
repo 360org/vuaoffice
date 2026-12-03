@@ -1,6 +1,6 @@
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
-import { parseDocx, saveDocx, type SaveBlock } from '../src/index'
+import { generateTableModelXml, parseDocx, saveDocx, type SaveBlock } from '../src/index'
 import { buildDocx, TINY_PNG_BASE64 } from './helpers/build-docx'
 
 const XML_DECL = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'
@@ -91,6 +91,43 @@ describe('comment parsing', () => {
     expect(doc.blocks[0].commentEnds).toBeUndefined()
   })
 
+  it('reads a range around nothing in a cell paragraph, and writes it back with the cell', async () => {
+    const doc = await parseDocx(
+      await buildDocx({
+        bodyXml:
+          '<w:tbl><w:tblGrid><w:gridCol w:w="4000"/></w:tblGrid><w:tr><w:tc>' +
+          '<w:p><w:r><w:t>text</w:t></w:r></w:p>' +
+          '<w:p><w:commentRangeStart w:id="2"/><w:commentRangeEnd w:id="2"/>' +
+          '<w:r><w:commentReference w:id="2"/></w:r></w:p>' +
+          '</w:tc></w:tr></w:tbl><w:p/>',
+        extraParts: [
+          {
+            path: 'word/comments.xml',
+            xml: COMMENTS_XML,
+            contentType:
+              'application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml',
+          },
+        ],
+      }),
+    )
+    const table = doc.blocks.find((b) => b.table)!.table!
+    const [first, held] = table.rows[0]![0]!.richParas!
+    expect(first!.commentStarts).toBeUndefined()
+    expect(held!.commentStarts).toEqual(['2'])
+    expect(held!.commentEnds).toEqual(['2'])
+    expect(generateTableModelXml(table)).toContain(
+      '<w:commentRangeStart w:id="2"/><w:commentRangeEnd w:id="2"/>' +
+        '<w:r><w:commentReference w:id="2"/></w:r></w:p>',
+    )
+    // a range that only closes in a cell paragraph keeps its end too
+    delete held!.commentStarts
+    const closing = generateTableModelXml(table)
+    expect(closing).not.toContain('w:commentRangeStart')
+    expect(closing).toContain(
+      '<w:commentRangeEnd w:id="2"/><w:r><w:commentReference w:id="2"/></w:r></w:p>',
+    )
+  })
+
   it('tracks a cross-paragraph range spelled with single quotes', async () => {
     const doc = await parseDocx(
       await buildDocx({
@@ -177,6 +214,57 @@ describe('comment parsing', () => {
     expect(docXml).not.toContain('w:id="2"')
     expect(docXml).not.toMatch(/<w:comment(?:RangeStart|RangeEnd|Reference)\b[^>]*w:id="2"/)
     expect(docXml).toContain('<w:commentRangeStart w:id="1"/>')
+  })
+})
+
+describe('a comment on an empty paragraph', () => {
+  const EMPTY_COMMENTED_P =
+    '<w:p><w:commentRangeStart w:id="1"/><w:commentRangeEnd w:id="1"/>' +
+    '<w:r><w:commentReference w:id="1"/></w:r></w:p>'
+  const build = () =>
+    buildDocx({
+      bodyXml: '<w:p><w:r><w:t>above</w:t></w:r></w:p>' + EMPTY_COMMENTED_P,
+      extraParts: [
+        {
+          path: 'word/comments.xml',
+          xml: COMMENTS_XML,
+          contentType:
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml',
+        },
+      ],
+    })
+
+  it('is read as a range the paragraph holds, since no run can carry it', async () => {
+    const doc = await parseDocx(await build())
+    expect(doc.blocks[1].runs ?? []).toEqual([])
+    expect(doc.blocks[1].commentStarts).toEqual(['1'])
+    expect(doc.blocks[1].commentEnds).toEqual(['1'])
+    // a range around text still rides on its runs
+    const marked = await parseDocx(await buildCommentedDocx())
+    expect(marked.blocks[0].commentStarts).toBeUndefined()
+    expect(marked.blocks[0].commentEnds).toBeUndefined()
+  })
+
+  it('a new one is written as a range around nothing with its reference, and read back', async () => {
+    const doc = await parseDocx(await build())
+    const finalBlocks: SaveBlock[] = [
+      { kind: 'original', docxIndex: doc.blocks[0].docxIndex! },
+      { kind: 'original', docxIndex: doc.blocks[1].docxIndex! },
+      {
+        kind: 'generated',
+        block: { type: 'paragraph', commentStarts: ['2'], commentEnds: ['2'], runs: [] },
+      },
+    ]
+    const saved = await saveDocx(doc, finalBlocks)
+    const docXml = await (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
+    expect(docXml).toContain(
+      '<w:commentRangeStart w:id="2"/><w:commentRangeEnd w:id="2"/>' +
+        '<w:r><w:commentReference w:id="2"/></w:r>',
+    )
+    const again = await parseDocx(saved)
+    expect(again.blocks[2].commentStarts).toEqual(['2'])
+    expect(again.blocks[2].commentEnds).toEqual(['2'])
+    expect(again.comments.map((c) => c.id)).toEqual(['1', '2'])
   })
 })
 

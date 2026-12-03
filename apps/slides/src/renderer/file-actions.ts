@@ -4,6 +4,7 @@
  * (Printing lives in components/PrintDialog.tsx — preview + options dialog.)
  */
 import type { RenderSlide } from '@genoffice/pptx-render'
+import { shortFileError } from '@genoffice/ui'
 import type { ExportPdfLink } from '../shared/ipc'
 import { baseName } from '../shared/base-name'
 import { modelSaveAsName } from './file-naming'
@@ -18,20 +19,9 @@ import {
 } from './video-export/export-video'
 import { t } from './i18n/locale'
 import { showToast } from './components/toast-bus'
+import { flushActiveEdit } from './active-edit'
 
-/**
- * If a text box/table is still being edited on ⌘S/close-save, blur first so the
- * overlay commits (blur→commitEdit), and save only after the commit lands —
- * otherwise we save pre-edit content and get a dirty-close prompt again.
- */
-export async function flushActiveEdit(ctx: ActionCtx): Promise<void> {
-  const active = document.activeElement as HTMLElement | null
-  if (!active?.isContentEditable) return
-  active.blur()
-  for (let i = 0; i < 40 && ctx.editingActiveRef.current; i++) {
-    await new Promise((r) => setTimeout(r, 50))
-  }
-}
+export { flushActiveEdit }
 
 /**
  * After save, the main process reopens the file with all-new element ids: swap
@@ -111,7 +101,10 @@ export async function save(getCtx: () => ActionCtx, quiet = false): Promise<bool
       ctx.setStatus(saved)
       if (!quiet) showToast(saved)
     } else {
-      const failed = t('appStatusSaveFailed', { error: r.error ?? t('appErrorCanceled') })
+      if (r.error) console.error('[slides] save failed', r.error)
+      const failed = t('appStatusSaveFailed', {
+        error: shortFileError(r.error ?? t('appErrorCanceled')),
+      })
       ctx.setStatus(failed)
       // quiet suppresses the success toast only — a failed save (incl. the 30s
       // auto-save) must surface, or edits silently stop reaching disk
@@ -121,8 +114,31 @@ export async function save(getCtx: () => ActionCtx, quiet = false): Promise<bool
   })
 }
 
+/** File > Rename… and Move… wait for a save in flight: its write still names the old path */
+export const afterSaves = <T>(pass: () => Promise<T>): Promise<T> => runSerialized(pass)
+
 export async function saveAs(getCtx: () => ActionCtx): Promise<void> {
   await saveAsWithName(getCtx, null)
+}
+
+/** File > Save as Template…: a .potx copy; the deck keeps its own file and its unsaved state */
+export async function saveAsTemplate(getCtx: () => ActionCtx): Promise<void> {
+  await runSerialized(async () => {
+    const ctx = getCtx()
+    await flushActiveEdit(ctx)
+    await ctx.flushNotes()
+    // the first slide becomes the preview picture of a template that carries none
+    const now = getCtx()
+    const preview = now.slides[0]
+      ? await renderSlidesToImageBase64([now.slides[0]], now.images, {
+          format: 'png',
+          pixelRatio: 0.5,
+        }).catch((): string[] => [])
+      : []
+    const r = await window.slidesApi.saveAsTemplate(exportBaseName(now), preview[0])
+    if (r.ok && r.path) ctx.setStatus(t('appStatusTemplateSaved', { path: r.path }))
+    else if (r.error) ctx.setStatus(t('appStatusSaveFailed', { error: r.error }))
+  })
 }
 
 /**
@@ -173,7 +189,8 @@ export async function saveAsWithName(getCtx: () => ActionCtx, name: string | nul
     } else if (r.error) {
       // a canceled dialog returns ok:false without error — only real write
       // failures surface, matching the docs/sheets save-as feedback
-      const failed = t('appStatusSaveFailed', { error: r.error })
+      console.error('[slides] save failed', r.error)
+      const failed = t('appStatusSaveFailed', { error: shortFileError(r.error) })
       ctx.setStatus(failed)
       showToast(failed, 'error')
     }
