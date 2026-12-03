@@ -4,8 +4,8 @@ import qrFacebookGroup from './assets/qr-facebook-group.svg'
 
 const LOCAL_STRINGS: Record<string, Record<string, string>> = {
   zh: {
-    aboutTitle: '关于 VuaOffice',
-    appName: 'VuaOffice Suite',
+    aboutTitle: '关于 GenOffice',
+    appName: 'GenOffice Suite',
     copyright: '© 2026 360 CORP. 保留所有权利。',
     licenseTitle: '软件许可与说明',
     licenseNotice: 'VuaOffice 是由 360 CORP 开发的企业级办公套件，集成了第三方开源组件，并作为专有免费软件（Proprietary Freeware）向最终用户免费分发。',
@@ -19,8 +19,8 @@ const LOCAL_STRINGS: Record<string, Record<string, string>> = {
     close: '关闭',
   },
   'zh-TW': {
-    aboutTitle: '關於 VuaOffice',
-    appName: 'VuaOffice Suite',
+    aboutTitle: '關於 GenOffice',
+    appName: 'GenOffice Suite',
     copyright: '© 2026 360 CORP. 保留所有權利。',
     licenseTitle: '軟體許可與說明',
     licenseNotice: 'VuaOffice 是由 360 CORP 開發的企業級辦公軟體，整合了第三方開源組件，並作為專有免費軟體（Proprietary Freeware）向最終用戶免費分發。',
@@ -34,8 +34,8 @@ const LOCAL_STRINGS: Record<string, Record<string, string>> = {
     close: '關閉',
   },
   vi: {
-    aboutTitle: 'Về VuaOffice',
-    appName: 'Bộ ứng dụng văn phòng VuaOffice',
+    aboutTitle: 'Về GenOffice',
+    appName: 'Bộ ứng dụng văn phòng GenOffice',
     copyright: '© 2026 360 CORP. Bảo lưu mọi quyền (All rights reserved).',
     licenseTitle: 'Giấy phép sử dụng & Bản quyền',
     licenseNotice: 'VuaOffice là bộ ứng dụng văn phòng được phát triển bởi 360 CORP, tích hợp các thành phần mã nguồn mở bên thứ ba và được phát hành dưới dạng Phần mềm độc quyền miễn phí (Proprietary Freeware) cho người dùng cuối.',
@@ -44,13 +44,13 @@ const LOCAL_STRINGS: Record<string, Record<string, string>> = {
     supportDesc: 'Quét mã QR hoặc bấm nút bên dưới để tham gia Nhóm Facebook hỗ trợ kỹ thuật 24/7, theo dõi kênh YouTube và Fanpage chính thức:',
     btnFbGroup: 'Nhóm Facebook Hỗ Trợ ↗',
     btnYouTube: 'Kênh YouTube (@vuahethong) ↗',
-    btnFbPage: 'Fanpage VuaOffice ↗',
+    btnFbPage: 'Fanpage GenOffice ↗',
     scanQr: 'Quét QR tham gia',
     close: 'Đóng',
   },
   en: {
-    aboutTitle: 'About VuaOffice',
-    appName: 'VuaOffice Suite',
+    aboutTitle: 'About GenOffice',
+    appName: 'GenOffice Suite',
     copyright: '© 2026 360 CORP. All rights reserved.',
     licenseTitle: 'License & Legal Notices',
     licenseNotice: 'VuaOffice is developed by 360 CORP, incorporating third-party open-source components and distributed as Proprietary Freeware for end users.',

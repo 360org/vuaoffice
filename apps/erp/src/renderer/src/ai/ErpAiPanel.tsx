@@ -43,7 +43,7 @@ export function VuaAiMark({ size = 22 }: { size?: number }): React.ReactElement 
       src={iconUrl}
       width={size}
       height={size}
-      alt="VuaAI Pro"
+      alt="Genspark AI"
       style={{
         width: size,
         height: size,
@@ -643,7 +643,7 @@ export const ErpAiPanel: React.FC<ErpAiPanelProps> = ({
       <header className="ai-panel-header">
         <span className="ai-panel-title">
           <VuaAiMark size={22} />
-          VuaAI Pro
+          Genspark
         </span>
         <div className="ai-panel-header-actions">
           <AiPanelSideButton
@@ -680,7 +680,7 @@ export const ErpAiPanel: React.FC<ErpAiPanelProps> = ({
       <div className="ai-chat" ref={logRef}>
         {chat.length === 0 ? (
           <div className="ai-chat-empty">
-            <div className="ai-chat-empty-title">Trợ lý VuaAI Pro · Enterprise</div>
+            <div className="ai-chat-empty-title">Trợ lý Genspark AI · Enterprise</div>
             <div className="ai-chat-empty-body">
               Hỏi dữ liệu đang mở trên hệ thống hoặc yêu cầu AI điều hướng và đồng bộ hệ thống.
             </div>
