@@ -3,28 +3,20 @@
 Tất cả các thay đổi đáng chú ý đối với dự án whitelabel VuaOffice sẽ được ghi lại trong tài liệu này.
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/) và dự án này tuân thủ [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Chưa phát hành] - 2026-12-03
+## [1.0.66] - 2026-12-03
 
-### [NEW] VuaHeThong Pro: Menu hệ thống ngay trên thanh công cụ
+### [NEW] VuaHeThong Pro trên thanh công cụ, Tối ưu Bộ đệm AI & Nâng cấp Soạn thảo Tài liệu
 
-- **[NEW] Toàn bộ menu của hệ thống hiện trên thanh công cụ VuaOffice**: chọn ứng dụng nào, các mục menu của ứng dụng đó hiện ngay trên ribbon, kèm icon đúng nghĩa (kể cả ứng dụng mới cài thêm). Thanh menu cũ được ẩn để có thêm không gian làm việc.
-- **[IMPROVE] Menu con gọn gàng, chuyên nghiệp**: chia cột theo nhóm, có tiêu đề nhóm và icon cho từng mục.
-- **[IMPROVE] Thông báo, tin nhắn, hoạt động và tài khoản nằm gọn bên phải** thanh công cụ, cùng kiểu icon với VuaOffice.
-- **[IMPROVE] Trợ lý VuaAI Pro đặt trái hoặc phải đều không che nội dung**; câu trả lời trình bày rõ ràng, danh sách đánh số đúng thứ tự.
-- **[IMPROVE] Nút Đồng bộ** lấy dữ liệu mới nhất và tự tải lại màn hình.
-
-## [Chưa phát hành] - 2026-11-29
-
-### [FIX] AI Prompt Caching & Token Usage Tracker
-
-- **[IMPROVE] Kích hoạt Prompt Caching đa giao thức (chuẩn Claude Desktop / Anthropic / OpenAI / OpenRouter)**:
-  - Bổ sung `cache_control: { type: 'ephemeral' }` lên phần tử tool cuối cùng trong giao thức Anthropic (`tools → system → messages[-2..]`).
-  - Gửi `prompt_cache_key` theo `sessionId` ổn định trên `openai-compatible` (kèm fallback tự động nếu gateway strict từ chối) và `openai-responses`; bật `cache_control` cho Claude chạy qua OpenRouter.
-  - Mở rộng bộ phân tích usage OpenAI-compatible nhận diện đầy đủ `prompt_tokens_details.cached_tokens`, `prompt_cache_hit_tokens` (DeepSeek), `cache_read_input_tokens`, `cached_tokens` và `cache_creation_input_tokens`.
-- **[FIX] Sửa lỗi đếm `Cached (Bộ đệm): 0` và đồng bộ theo dõi Token Usage**:
-  - Sửa `recordAiTokenUsage()` đọc đúng `cacheReadTokens` từ `AiTokenUsage` (giữ tương thích ngược `cachedTokens`), kiểm tra `mtimeMs` chống stale cache, và khấu trừ đúng chiết khấu 90% chi phí cached input.
-  - Bổ sung ghi nhận `recordAiTokenUsage(usage)` trong `sheets-main.ts` và `slides/ai-ipc.ts`.
-  - Sửa công thức **% Tiết kiệm** (`cachedTokens / inputTokens`) và biểu đồ cột xếp chồng trong `SettingsModal.tsx` không còn đếm trùng `cachedTokens`.
+- **[NEW] VuaHeThong Pro: Menu hệ thống ngay trên thanh công cụ VuaOffice**:
+  - Chọn ứng dụng nào, các mục menu của ứng dụng đó hiển thị ngay trên ribbon kèm icon trực quan (kể cả ứng dụng cài thêm), ẩn thanh menu cũ để mở rộng không gian làm việc.
+  - Menu con chia cột theo nhóm gọn gàng, thông báo/hoạt động/tài khoản nằm gọn bên phải thanh công cụ, trợ lý VuaAI Pro đặt trái hoặc phải đều không che nội dung, nút Đồng bộ tải mới dữ liệu tức thì.
+- **[IMPROVE] Tối ưu Bộ đệm AI thông minh & Thống kê mức sử dụng**:
+  - Kích hoạt bộ đệm ngữ cảnh AI giúp phản hồi nhanh hơn và tiết kiệm chi phí cho các phiên hội thoại dài.
+  - Thống kê chính xác số liệu tiết kiệm và biểu đồ mức sử dụng AI trong phần Cài đặt.
+- **[IMPROVE] Nâng cấp Soạn thảo Docs, Bảng tính & Độ ổn định**:
+  - Giữ nguyên công thức toán học và số thứ tự tham chiếu khi mở và chỉnh sửa tài liệu Word.
+  - Tuỳ chỉnh giao diện hiển thị trong chế độ tập trung viết, giữ nguyên vị trí cuộn trang sau khi lưu tài liệu và bảo vệ danh sách khôi phục phiên làm việc an toàn hơn khi khởi động lại.
+  - Gia tăng tốc độ mở, xử lý tài liệu lớn và độ ổn định trên toàn bộ bộ ứng dụng văn phòng.
 
 ## [1.0.65] - 2026-11-18
 
@@ -301,7 +293,7 @@ Tất cả các thay đổi đáng chú ý đối với dự án whitelabel VuaO
   - Sửa xung đột trùng tên tệp `latest-mac.yml` giữa artifact đơn lẻ (arm64, x64) và `merged-feed` trong `.github/workflows/release.yml`.
   - Chỉ định đích danh danh sách file feed duy nhất (`merged-feed/latest-mac.yml`, `windows-x64/latest.yml`, `linux-x64/latest-linux.yml`) khi tải lên GitHub Release, tránh lỗi 404 update-a-release-asset.
 - **[UPDATE] Cập nhật Feed tự động cho App Desktop**:
-  - Bảo đảm tệp `latest-mac.yml` trên GitHub CDN phản ánh chính xác bản phát hành mới để người dùng bấm *Check for Updates* nhận diện ngay bản nâng cấp.
+  - Bảo đảm tệp `latest-mac.yml` trên GitHub CDN phản ánh chính xác bản phát hành mới để người dùng bấm _Check for Updates_ nhận diện ngay bản nâng cấp.
 - **[REVISE] Chuẩn hóa toàn bộ liên kết tải về**:
   - Khóa chặt trang tải về thủ công về cổng chính thức `https://vuahethong.net/#download-desktop-app`.
 
@@ -332,7 +324,7 @@ Tất cả các thay đổi đáng chú ý đối với dự án whitelabel VuaO
 
 - **[LEGAL] Chuẩn hóa bản quyền & Giấy phép trong Hộp thoại Giới thiệu (AboutModal)**:
   - Khẳng định quyền sở hữu thương hiệu độc quyền của 360 CORP trên giao diện chính: VuaOffice được phân phối dưới dạng Phần mềm độc quyền miễn phí (Proprietary Freeware).
-  - Chuyển toàn bộ ghi công tác giả gốc (GenOffice / Mainfunc, Inc.) và các giấy phép bên thứ ba vào khu vực chi tiết của mục *Third-Party Notices*, tuân thủ tuyệt đối Điều 4(d) của Apache License 2.0.
+  - Chuyển toàn bộ ghi công tác giả gốc (GenOffice / Mainfunc, Inc.) và các giấy phép bên thứ ba vào khu vực chi tiết của mục _Third-Party Notices_, tuân thủ tuyệt đối Điều 4(d) của Apache License 2.0.
 - **[IMPROVE] Khôi phục và nâng cấp tính năng sửa tiêu đề Tab (Inline Tab Title Rename)**:
   - Cho phép người dùng chỉnh sửa tên tab nhanh chóng bằng cả hai cách: nhấp chuột vào tiêu đề tab đang mở (active) hoặc nhấp đúp chuột (double-click).
   - Tự động bôi đen tên tệp bỏ qua phần mở rộng khi bắt đầu chỉnh sửa.
@@ -380,14 +372,13 @@ Tất cả các thay đổi đáng chú ý đối với dự án whitelabel VuaO
 - **[I18N] Đồng bộ 100% từ điển tiếng Việt**:
   - Hoàn thiện bản dịch tiếng Việt cho toàn bộ 7 ứng dụng văn phòng.
 
-
 ## [1.0.46] - 2026-09-24
 
 ### Sửa triệt để lỗi màn hình trắng & Kiểm tra cập nhật trên menu
 
 - **[LEGAL] Chuẩn hóa bản quyền & Giấy phép trong Hộp thoại Giới thiệu (AboutModal)**:
   - Khẳng định quyền sở hữu thương hiệu độc quyền của 360 CORP trên giao diện chính: VuaOffice được phân phối dưới dạng Phần mềm độc quyền miễn phí (Proprietary Freeware).
-  - Chuyển toàn bộ ghi công tác giả gốc (GenOffice / Mainfunc, Inc.) và các giấy phép bên thứ ba vào khu vực chi tiết của mục *Third-Party Notices*, tuân thủ tuyệt đối Điều 4(d) của Apache License 2.0.
+  - Chuyển toàn bộ ghi công tác giả gốc (GenOffice / Mainfunc, Inc.) và các giấy phép bên thứ ba vào khu vực chi tiết của mục _Third-Party Notices_, tuân thủ tuyệt đối Điều 4(d) của Apache License 2.0.
 - **[IMPROVE] Khôi phục và nâng cấp tính năng sửa tiêu đề Tab (Inline Tab Title Rename)**:
   - Cho phép người dùng chỉnh sửa tên tab nhanh chóng bằng cả hai cách: nhấp chuột vào tiêu đề tab đang mở (active) hoặc nhấp đúp chuột (double-click).
   - Tự động bôi đen tên tệp bỏ qua phần mở rộng khi bắt đầu chỉnh sửa.
@@ -396,7 +387,6 @@ Tất cả các thay đổi đáng chú ý đối với dự án whitelabel VuaO
 - **[FIX] Sửa lỗi `checkForUpdatesManual is not defined` trên thanh menu**: Đồng bộ lệnh gọi kiểm tra bản cập nhật trên menu hệ điều hành và hộp thoại cài đặt sang `checkForUpdatesNow()`, kèm thông báo tiến trình và kết quả rõ ràng.
 - **[I18N] Hoàn tất 100% bản dịch tiếng Việt**: Bổ sung đầy đủ các khóa tiếng Việt bị thiếu trong toàn bộ 23 workspace (Docs Zotero, Sheets App/Dialogs, Slides App/Panes/Ribbon, PDF outline, Markdown và Shell).
 - **[GATE] Đạt 100% toàn bộ 5 cổng kiểm tra 360**: Vượt qua `npm run typecheck` trên toàn bộ 23 workspace, 54/54 tệp test của Shell (544 bài test) và `npm run brand:gate`.
-
 
 ## [1.0.45] - 2026-09-24
 
@@ -426,7 +416,6 @@ Tất cả các thay đổi đáng chú ý đối với dự án whitelabel VuaO
 - **[GATE] Đạt 100% 5 cổng kiểm tra 360**: Cổng thương hiệu và kiểm toán (`npm run brand:gate`) đạt chuẩn: selftest song ánh 1154 tệp, trạng thái whitelabel sạch, không rò rỉ chuỗi upstream, bản ghi kiểm toán bất biến và website đồng bộ.
 - **[TEST] Kiểm thử đơn vị toàn diện**: Vượt qua 54/54 tệp kiểm thử của Shell (544 bài test) và các bộ kiểm thử lõi `i18n`, `electron-utils`, `docx-engine`, `pptx-engine`.
 - **[SYNC] Đồng bộ website chính thức**: Tự động sinh lại giao diện trang chủ `docs/index.html`, lịch sử phiên bản `docs/changelog.html` và sơ đồ trang `sitemap.xml` phản ánh chính xác phiên bản v1.0.41.
-
 
 ## [1.0.40] - 2026-09-13
 

@@ -1,5 +1,24 @@
 [
   {
+    "version": "1.0.66",
+    "date": "03/12/2026",
+    "highlight": "Tích hợp thanh menu hệ thống VuaHeThong Pro ngay trên thanh công cụ VuaOffice, tối ưu bộ đệm AI tiết kiệm chi phí, bảo toàn công thức toán học và vị trí đọc khi lưu tài liệu Docs cùng hàng loạt cải tiến hiệu năng toàn diện.",
+    "features": [
+      {
+        "title": "VuaHeThong Pro: Menu hệ thống ngay trên thanh công cụ",
+        "desc": "Hiển thị trực tiếp các mục menu của từng ứng dụng kèm biểu tượng trực quan trên ribbon, gom gọn thông báo và tài khoản ở góc phải, tối ưu bảng trợ lý VuaAI Pro không che khuất nội dung làm việc."
+      },
+      {
+        "title": "Tối ưu Bộ đệm AI thông minh & Thống kê chi phí chính xác",
+        "desc": "Giảm đáng kể chi phí và tăng tốc độ phản hồi khi làm việc với ngữ cảnh dài, đồng thời hiển thị chính xác tỷ lệ tiết kiệm và lưu lượng sử dụng trong phần Cài đặt."
+      },
+      {
+        "title": "Nâng cấp Soạn thảo Docs, Bảng tính & Khôi phục phiên an toàn",
+        "desc": "Giữ nguyên công thức toán học để tiếp tục chỉnh sửa, bảo toàn vị trí đang đọc sau khi lưu tài liệu, hỗ trợ tuỳ chọn giao diện chế độ tập trung viết và bảo vệ danh sách phiên mở lại an toàn hơn."
+      }
+    ]
+  },
+  {
     "version": "1.0.65",
     "date": "18/11/2026",
     "highlight": "Tối ưu hoá toàn diện giao diện Hộp thoại In (Print Dialog) trong PDF, hoàn thiện bố cục lưới thẻ Kỹ năng AI, chuẩn hoá nhận diện tài khoản trong Dự án VuaOffice và nâng cao độ mượt mà khi xử lý tài liệu.",
