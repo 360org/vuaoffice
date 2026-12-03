@@ -110,3 +110,13 @@ describe('Markdown multi-scheme navs', () => {
     expect(openFile).toHaveBeenCalledWith('/a/b.md')
   })
 })
+
+describe('ordered list numbering', () => {
+  it('continues the author numbering when bullets split an ordered list', () => {
+    render('1. Tổng quan\n- a\n- b\n2. Chế độ\n- c\n3. Liên hệ')
+    const ols = [...host.querySelectorAll('ol')]
+    expect(ols.map((ol) => ol.start)).toEqual([1, 2, 3])
+    expect(ols[1]!.hasAttribute('start')).toBe(true)
+    expect(ols[0]!.hasAttribute('start')).toBe(false)
+  })
+})

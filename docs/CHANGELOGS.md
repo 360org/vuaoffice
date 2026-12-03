@@ -3,6 +3,16 @@
 Tất cả các thay đổi đáng chú ý đối với dự án whitelabel VuaOffice sẽ được ghi lại trong tài liệu này.
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/) và dự án này tuân thủ [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Chưa phát hành] - 2026-12-03
+
+### [NEW] VuaHeThong Pro: Menu hệ thống ngay trên thanh công cụ
+
+- **[NEW] Toàn bộ menu của hệ thống hiện trên thanh công cụ VuaOffice**: chọn ứng dụng nào, các mục menu của ứng dụng đó hiện ngay trên ribbon, kèm icon đúng nghĩa (kể cả ứng dụng mới cài thêm). Thanh menu cũ được ẩn để có thêm không gian làm việc.
+- **[IMPROVE] Menu con gọn gàng, chuyên nghiệp**: chia cột theo nhóm, có tiêu đề nhóm và icon cho từng mục.
+- **[IMPROVE] Thông báo, tin nhắn, hoạt động và tài khoản nằm gọn bên phải** thanh công cụ, cùng kiểu icon với VuaOffice.
+- **[IMPROVE] Trợ lý VuaAI Pro đặt trái hoặc phải đều không che nội dung**; câu trả lời trình bày rõ ràng, danh sách đánh số đúng thứ tự.
+- **[IMPROVE] Nút Đồng bộ** lấy dữ liệu mới nhất và tự tải lại màn hình.
+
 ## [Chưa phát hành] - 2026-11-29
 
 ### [FIX] AI Prompt Caching & Token Usage Tracker

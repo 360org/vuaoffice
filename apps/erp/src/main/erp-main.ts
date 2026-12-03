@@ -10,6 +10,7 @@ import type {
   SystemRpcResponse,
 } from '../shared/types'
 import { buildAutoLoginBrowserUrl, resolveSystemBackendUrl } from '../shared/url'
+import type { SystemMenuNode, SystemMenusResult } from '../shared/menus'
 import { callSystemKw } from './system-rpc'
 import { SystemStore } from './system-store'
 import {
@@ -105,6 +106,11 @@ function resolveErpAuth() {
     name: auth?.name,
     token: auth?.accessToken || auth?.apiKey,
   }
+}
+
+/** per instance + user: menus are filtered by the user's access rights */
+function menusCacheKey(instanceUrl: string, email?: string): string {
+  return `menus:${instanceUrl}:${email ?? ''}`
 }
 
 const ssoLastAttempt = new Map<string, number>()
@@ -312,6 +318,20 @@ export function initErpBackend(): void {
 
   ipcMain.handle(VUA_ERP_IPC.SYNC_OFFLINE, async (): Promise<ErpSyncResult> => {
     return runFullSync()
+  })
+
+  ipcMain.handle(VUA_ERP_IPC.CACHE_MENUS, async (_event, apps: unknown): Promise<void> => {
+    const { hasInstance, instanceUrl, email } = resolveErpAuth()
+    if (!hasInstance || !instanceUrl || !Array.isArray(apps) || apps.length === 0) return
+    getSystemStore()?.setJson(menusCacheKey(instanceUrl, email), apps)
+  })
+
+  // Cache only: the live tree comes from the webview's own menu service (translated, access-filtered)
+  ipcMain.handle(VUA_ERP_IPC.LOAD_MENUS, async (): Promise<SystemMenusResult> => {
+    const { hasInstance, instanceUrl, email } = resolveErpAuth()
+    if (!hasInstance || !instanceUrl) return { ok: false, apps: [] }
+    const cached = getSystemStore()?.getJson<SystemMenuNode[]>(menusCacheKey(instanceUrl, email))
+    return cached?.length ? { ok: true, apps: cached, fromCache: true } : { ok: false, apps: [] }
   })
 
   ipcMain.handle(

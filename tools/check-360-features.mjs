@@ -114,7 +114,13 @@ const checks = [
       const erpApp = fs.existsSync(path.join(ROOT, 'apps/erp/src/renderer/src/ErpApp.tsx'));
       const homeCode = fs.readFileSync(path.join(ROOT, 'apps/shell/src/renderer/src/Home.tsx'), 'utf8');
       const tabMgr = fs.readFileSync(path.join(ROOT, 'apps/shell/src/main/tab-manager.ts'), 'utf8');
-      return erpMain && erpApp && homeCode.includes('VuaHeThong Pro') && tabMgr.includes('openErpTab');
+      const menus = fs.readFileSync(path.join(ROOT, 'apps/erp/src/shared/menus.ts'), 'utf8');
+      const erpUi = fs.readFileSync(path.join(ROOT, 'apps/erp/src/renderer/src/ErpApp.tsx'), 'utf8');
+      // dynamic header menu: read from the instance's own menu service, icons derived by meaning
+      const dynamicMenu = menus.includes('buildMenuTreeFromWebclient') && menus.includes('menuIconKey') &&
+        fs.existsSync(path.join(ROOT, 'apps/erp/src/renderer/src/SystemMenuBar.tsx')) &&
+        erpUi.includes('o_menu_systray') && erpUi.includes('getMenuAsTree');
+      return erpMain && erpApp && dynamicMenu && homeCode.includes('VuaHeThong Pro') && tabMgr.includes('openErpTab');
     }
   }
 ];

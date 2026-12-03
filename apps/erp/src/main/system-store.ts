@@ -59,6 +59,12 @@ CREATE TABLE IF NOT EXISTS sync_meta (
   record_count INTEGER NOT NULL DEFAULT 0
 );
 
+CREATE TABLE IF NOT EXISTS kv_cache (
+  key TEXT PRIMARY KEY,
+  value_json TEXT NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS outbox_staging (
   client_uuid TEXT PRIMARY KEY,
   model TEXT NOT NULL,
@@ -122,6 +128,21 @@ export class SystemStore {
 
   close(): void {
     this.db.close()
+  }
+
+  setJson(key: string, value: unknown): void {
+    this.db
+      .prepare(
+        'INSERT INTO kv_cache (key, value_json, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at',
+      )
+      .run(key, JSON.stringify(value), Date.now())
+  }
+
+  getJson<T>(key: string): T | undefined {
+    const row = this.db.prepare('SELECT value_json FROM kv_cache WHERE key = ?').get(key) as
+      | { value_json: string }
+      | undefined
+    return row ? (JSON.parse(row.value_json) as T) : undefined
   }
 
   upsertRecords(model: string, records: readonly Record<string, unknown>[]): number {

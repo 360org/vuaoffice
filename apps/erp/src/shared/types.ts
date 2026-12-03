@@ -49,12 +49,16 @@ export interface ErpSyncResult {
   errors?: string[]
 }
 
+import type { SystemMenusResult } from './menus'
+
 export interface VuaErpApi {
   getStatus(): Promise<ErpAccountStatus>
   openInBrowser(currentUrl?: string): Promise<void>
   reload(): Promise<void>
   syncOffline(): Promise<ErpSyncResult>
   callSystemRpc?<T = unknown>(req: SystemRpcRequest): Promise<SystemRpcResponse<T>>
+  loadMenus?(): Promise<SystemMenusResult>
+  cacheMenus?(apps: SystemMenusResult['apps']): Promise<void>
   getAiSettings?: () => Promise<any>
   setAiSettings?: (settings: unknown) => Promise<void>
   onAiSettingsChanged?: (handler: () => void) => () => void

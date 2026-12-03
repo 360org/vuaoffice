@@ -13,6 +13,8 @@ const api: VuaErpApi = {
   openInBrowser: (currentUrl?: string) => ipcRenderer.invoke(VUA_ERP_IPC.OPEN_BROWSER, currentUrl),
   reload: () => ipcRenderer.invoke(VUA_ERP_IPC.RELOAD_INSTANCE),
   syncOffline: () => ipcRenderer.invoke(VUA_ERP_IPC.SYNC_OFFLINE),
+  loadMenus: () => ipcRenderer.invoke(VUA_ERP_IPC.LOAD_MENUS),
+  cacheMenus: (apps) => ipcRenderer.invoke(VUA_ERP_IPC.CACHE_MENUS, apps),
   callSystemRpc: <T = unknown>(req: SystemRpcRequest) =>
     ipcRenderer.invoke(VUA_ERP_IPC.SYSTEM_RPC, req) as Promise<any>,
   getAiSettings: () => ipcRenderer.invoke('ai:get-settings'),

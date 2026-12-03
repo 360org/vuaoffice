@@ -102,7 +102,7 @@ type CellAlign = 'left' | 'center' | 'right' | undefined
 type MdBlock =
   | { kind: 'p'; lines: string[] }
   | { kind: 'ul'; items: string[] }
-  | { kind: 'ol'; items: string[] }
+  | { kind: 'ol'; items: string[]; start: number }
   | { kind: 'h'; text: string; level: number }
   | { kind: 'table'; align: CellAlign[]; head: string[]; rows: string[][] }
   | { kind: 'code'; lines: string[] }
@@ -223,13 +223,14 @@ function parseBlocks(text: string): MdBlock[] {
       cur.items.push(ul[1] ?? '')
       continue
     }
-    const ol = /^\s*\d+[.、)]\s+(.*)$/.exec(line)
+    const ol = /^\s*(\d+)[.、)]\s+(.*)$/.exec(line)
     if (ol) {
       if (cur?.kind !== 'ol') {
         flush()
-        cur = { kind: 'ol', items: [] }
+        // keep the author's number: a list split by nested bullets continues 2., 3. instead of restarting at 1.
+        cur = { kind: 'ol', items: [], start: Number(ol[1]) || 1 }
       }
-      cur.items.push(ol[1] ?? '')
+      cur.items.push(ol[2] ?? '')
       continue
     }
     if (cur?.kind !== 'p') {
@@ -293,7 +294,13 @@ export function Markdown({
             }
             return <li key={j}>{renderInline(it, navList, images)}</li>
           })
-          return b.kind === 'ul' ? <ul key={i}>{items}</ul> : <ol key={i}>{items}</ol>
+          return b.kind === 'ul' ? (
+            <ul key={i}>{items}</ul>
+          ) : (
+            <ol key={i} start={b.start > 1 ? b.start : undefined}>
+              {items}
+            </ol>
+          )
         }
         if (b.kind === 'code') {
           return (

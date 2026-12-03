@@ -528,3 +528,92 @@ describe('SystemStore SQLite FTS5 cache & Outbox', () => {
     expect(createRes.output).toContain('c-crm-lead-1234')
   })
 })
+
+import { buildMenuTreeFromWebclient, firstActionable, menuIconKey, menuTargetHash, type SystemMenuNode } from '../src/shared/menus'
+
+describe('Dynamic system menus from the webclient menu service', () => {
+  const tree = {
+    id: 'root',
+    childrenTree: [
+      {
+        id: 286, name: 'CRM', actionID: 441, actionModel: 'ir.actions.server', actionPath: 'crm',
+        webIconData: 'AAAA', webIconDataMimetype: 'image/png',
+        childrenTree: [
+          { id: 295, name: 'Bán hàng', actionID: false, childrenTree: [
+            { id: 301, name: 'Chu trình', actionID: 500, actionPath: 'pipeline', childrenTree: [] },
+          ] },
+          { id: 298, name: 'Lead', actionID: 502, childrenTree: [] },
+        ],
+      },
+      { id: 99, name: 'Danh bạ', actionID: false, webIconData: 'data:image/svg+xml;base64,BBBB', childrenTree: [
+        { id: 100, name: 'Danh bạ', actionID: 600, childrenTree: [] },
+      ] },
+      { id: 'bad', name: 'x', childrenTree: [] },
+    ],
+  }
+
+  it('normalises the translated, access-filtered tree with icons and actions', () => {
+    const apps = buildMenuTreeFromWebclient(tree)
+    expect(apps.map((a) => a.name)).toEqual(['CRM', 'Danh bạ'])
+    expect(apps[0]?.iconUrl).toBe('data:image/png;base64,AAAA')
+    expect(apps[1]?.iconUrl).toBe('data:image/svg+xml;base64,BBBB')
+    expect(apps[0]?.children.map((c) => c.name)).toEqual(['Bán hàng', 'Lead'])
+    expect(apps[0]?.children[0]?.children[0]).toMatchObject({ id: 301, appId: 286, actionId: 500 })
+    expect(apps[0]?.children[0]?.actionId).toBeUndefined()
+  })
+
+  it('opens an app or section at its first actionable menu (fallback route)', () => {
+    const apps = buildMenuTreeFromWebclient(tree)
+    expect(firstActionable(apps[0]!.children[0]!)?.id).toBe(301)
+    expect(menuTargetHash(apps[0]!)).toBe('#menu_id=286&action=441')
+    expect(menuTargetHash(apps[1]!)).toBe('#menu_id=99&action=600')
+    expect(menuTargetHash({ id: 1, name: 'x', appId: 1, children: [] })).toBeUndefined()
+  })
+
+  it('returns nothing for a missing or malformed tree', () => {
+    expect(buildMenuTreeFromWebclient(undefined)).toEqual([])
+    expect(buildMenuTreeFromWebclient({ id: 'root' } as any)).toEqual([])
+  })
+
+  it('caches the menu tree per user in the local store', () => {
+    const store = new SystemStore(':memory:')
+    try {
+      const apps = buildMenuTreeFromWebclient(tree)
+      store.setJson('menus:https://x.net:a@b.c', apps)
+      expect(store.getJson<typeof apps>('menus:https://x.net:a@b.c')?.[0]?.name).toBe('CRM')
+      expect(store.getJson('menus:https://x.net:other')).toBeUndefined()
+    } finally {
+      store.close()
+    }
+  })
+})
+
+describe('menuIconKey', () => {
+  const node = (name: string, actionModel?: string) =>
+    ({ id: 1, name, appId: 1, ...(actionModel ? { actionModel } : {}), children: [] }) as SystemMenuNode
+  it('maps menu names to icons by meaning, any language/accent', () => {
+    expect(menuIconKey(node('Tổng quan'))).toBe('dashboard')
+    expect(menuIconKey(node('Phiếu hỗ trợ'))).toBe('ticket')
+    expect(menuIconKey(node('Báo cáo'))).toBe('chart')
+    expect(menuIconKey(node('Báo cáo bán hàng'))).toBe('chart')
+    expect(menuIconKey(node('Cấu hình'))).toBe('gear')
+    expect(menuIconKey(node('Thảo luận'))).toBe('chat')
+    expect(menuIconKey(node('Kênh'))).toBe('chat')
+    expect(menuIconKey(node('Lịch sử'))).toBe('history')
+    expect(menuIconKey(node('Lịch'))).toBe('calendar')
+    expect(menuIconKey(node('Bảng chấm công'))).toBe('clock')
+    expect(menuIconKey(node('Đơn hàng'))).toBe('cart')
+    expect(menuIconKey(node('Inventory'))).toBe('truck')
+    expect(menuIconKey(node('Quản Trị Người Dùng & Thiết Bị'))).toBe('user')
+    expect(menuIconKey(node('Định Tuyến & Kết Nối'))).toBe('route')
+    expect(menuIconKey(node('Báo Cáo Mức Dùng'))).toBe('chart')
+  })
+  it('derives a parent icon from what most of its submenus mean', () => {
+    const parent = { ...node('Khác'), children: [node('Khách hàng'), node('Liên hệ'), node('Đơn hàng')] }
+    expect(menuIconKey(parent)).toBe('users')
+  })
+  it('falls back to the action model, then a neutral list icon', () => {
+    expect(menuIconKey(node('Xyz', 'crm.lead'))).toBe('funnel')
+    expect(menuIconKey(node('Xyz'))).toBe('list')
+  })
+})
