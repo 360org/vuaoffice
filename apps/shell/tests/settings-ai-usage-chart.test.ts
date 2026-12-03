@@ -10,7 +10,6 @@ import {
   recordAiTokenUsage,
   resetAiTokenUsage,
 } from '../src/main/ai-token-tracker'
-import type { AiTokenUsageStats, DailyAiTokenUsage } from '../src/shared/home-api'
 
 describe('AI Token Usage & Chart Tracker Suite', () => {
   const tmpDir = mkdtempSync(join(tmpdir(), 'vuaoffice-ai-usage-test-'))

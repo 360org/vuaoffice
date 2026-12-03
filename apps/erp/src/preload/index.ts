@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { VUA_ERP_IPC } from '../shared/ipc-events'
-import type { SystemRpcRequest, VuaErpApi } from '../shared/types'
+import type { SystemRpcRequest, SystemRpcResponse, VuaErpApi } from '../shared/types'
 
 const onString = (channel: string, handler: (v: string) => void) => {
   const listener = (_e: unknown, v: unknown) => typeof v === 'string' && handler(v)
@@ -16,7 +16,7 @@ const api: VuaErpApi = {
   loadMenus: () => ipcRenderer.invoke(VUA_ERP_IPC.LOAD_MENUS),
   cacheMenus: (apps) => ipcRenderer.invoke(VUA_ERP_IPC.CACHE_MENUS, apps),
   callSystemRpc: <T = unknown>(req: SystemRpcRequest) =>
-    ipcRenderer.invoke(VUA_ERP_IPC.SYSTEM_RPC, req) as Promise<any>,
+    ipcRenderer.invoke(VUA_ERP_IPC.SYSTEM_RPC, req) as Promise<SystemRpcResponse<T>>,
   getAiSettings: () => ipcRenderer.invoke('ai:get-settings'),
   setAiSettings: (settings: unknown) => ipcRenderer.invoke('ai:set-settings', settings),
   onAiSettingsChanged: (handler) => {

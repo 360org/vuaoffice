@@ -14,7 +14,7 @@
  * 6. tools/check-renderer-boundary.mjs (RENDERER_DIRS)
  */
 
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 

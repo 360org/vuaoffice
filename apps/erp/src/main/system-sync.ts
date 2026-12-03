@@ -49,7 +49,7 @@ export const HOT_SYNC_MODELS: readonly HotModelSpec[] = [
   },
 ]
 
-const SEQUENCE_NAME_RE = /^[A-Za-z]{1,8}[\/_-]?\d{2,}$/
+const SEQUENCE_NAME_RE = /^[A-Za-z]{1,8}[/_-]?\d{2,}$/
 
 export function extractQueryFromDomain(domain: unknown): string {
   if (!Array.isArray(domain)) return ''
