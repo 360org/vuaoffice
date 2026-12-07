@@ -688,6 +688,7 @@ const drag2 = async (a, b, steps = 8) => {
   await ss2.mouse.move(x2, y2, { steps })
   await ss2.mouse.up()
   await ss2.waitForTimeout(140)
+  await settle2()
 }
 const tool2 = async (label) => {
   await ss2.click(`.ss-toolbar button[aria-label="${label}"]`)

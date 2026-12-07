@@ -23,9 +23,13 @@ export function installNavigationGuard(app: App): void {
   if (holder[INSTALLED]) return
   holder[INSTALLED] = true
   app.on('web-contents-created', (_event, contents) => {
-    contents.on('will-navigate', (event) => {
-      if (event.url !== contents.getURL()) event.preventDefault()
-    })
+    // Embedded <webview> guests (e.g. VuaHeThong Pro) legitimately navigate
+    // across app routes and own their own will-navigate policy.
+    if (contents.getType?.() !== 'webview') {
+      contents.on('will-navigate', (event) => {
+        if (event.url !== contents.getURL()) event.preventDefault()
+      })
+    }
     contents.setWindowOpenHandler(() => ({ action: 'deny' }))
   })
 }

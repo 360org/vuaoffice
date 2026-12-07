@@ -1,4 +1,4 @@
-import { rendererUrl } from '@genoffice/electron-utils'
+import { rendererUrl, safeExternalUrl } from '@genoffice/electron-utils'
 import * as electron from 'electron'
 import { BrowserWindow, WebContentsView, app, ipcMain, net, shell } from 'electron'
 import { join } from 'node:path'
@@ -9,7 +9,11 @@ import type {
   SystemRpcRequest,
   SystemRpcResponse,
 } from '../shared/types'
-import { buildAutoLoginBrowserUrl, resolveSystemBackendUrl } from '../shared/url'
+import {
+  buildAutoLoginBrowserUrl,
+  classifyErpNavigation,
+  resolveSystemBackendUrl,
+} from '../shared/url'
 import type { SystemMenuNode, SystemMenusResult } from '../shared/menus'
 import { callSystemKw } from './system-rpc'
 import { SystemStore } from './system-store'
@@ -93,7 +97,8 @@ function resolveErpAuth() {
     normEmail.endsWith('@vuahethong.net') ||
     normEmail.endsWith('@360.org.vn')
 
-  const instanceUrl = auth?.instanceUrl || (isVuaHethongAdmin ? 'https://vuahethong.net' : undefined)
+  const instanceUrl =
+    auth?.instanceUrl || (isVuaHethongAdmin ? 'https://vuahethong.net' : undefined)
   const backendUrl = resolveSystemBackendUrl(instanceUrl)
   const hasInstance = Boolean(auth?.hasInstance || instanceUrl || isVuaHethongAdmin)
 
@@ -115,7 +120,11 @@ function menusCacheKey(instanceUrl: string, email?: string): string {
 
 const ssoLastAttempt = new Map<string, number>()
 
-async function tryExchangeSsoSession(instanceUrl?: string, token?: string, force = false): Promise<boolean> {
+async function tryExchangeSsoSession(
+  instanceUrl?: string,
+  token?: string,
+  force = false,
+): Promise<boolean> {
   if (!instanceUrl || !token) return false
   const key = `${instanceUrl}:${token}`
   const now = Date.now()
@@ -244,7 +253,12 @@ async function runFullSync(): Promise<ErpSyncResult> {
   }
   const store = getSystemStore()
   if (!store) {
-    return { success: false, syncedCount: 0, cachedCount: 0, errors: ['Local SQLite chưa sẵn sàng'] }
+    return {
+      success: false,
+      syncedCount: 0,
+      cachedCount: 0,
+      errors: ['Local SQLite chưa sẵn sàng'],
+    }
   }
   const outcome = await replayOutbox(store, executeOnlineRpc)
   const cachedCount = await syncHotCache(store, executeOnlineRpc)
@@ -404,52 +418,25 @@ export function initErpBackend(): void {
   )
 }
 
-export function createErpView(): WebContentsView {
-  initErpBackend()
+const ERP_EXTERNAL_PROTOCOLS: readonly string[] = ['http:', 'https:', 'mailto:']
 
-  const view = new WebContentsView({
-    webPreferences: {
-      preload: runtime.preloadPath,
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: false,
-      webviewTag: true,
-    },
-  })
+function openErpExternalUrl(url: unknown): void {
+  const safe = safeExternalUrl(url, { allowedProtocols: ERP_EXTERNAL_PROTOCOLS })
+  if (safe) {
+    void shell.openExternal(safe)
+  }
+}
 
-  activeErpView = view
-
-  view.webContents.setWindowOpenHandler(({ url }) => {
-    void shell.openExternal(url)
+function attachErpHostNavigation(hostWebContents: Electron.WebContents): void {
+  hostWebContents.setWindowOpenHandler(({ url }) => {
+    openErpExternalUrl(url)
     return { action: 'deny' }
   })
 
-  view.webContents.on('did-attach-webview', (_event, guestWebContents) => {
-    const { backendUrl, instanceUrl, email, token } = resolveErpAuth()
-    const instanceOrigin = instanceUrl ? new URL(instanceUrl).origin : ''
-
-    const redirectToBackendIfFrontend = (targetUrl: string): string | null => {
-      if (!backendUrl || !instanceOrigin) return null
-      try {
-        const parsed = new URL(targetUrl)
-        if (parsed.origin !== instanceOrigin) return null
-        if (parsed.pathname === '/' || parsed.pathname === '') {
-          return backendUrl
-        }
-        if (parsed.pathname === '/web/login') {
-          const redir = parsed.searchParams.get('redirect')
-          if (!redir || redir === '/') {
-            parsed.searchParams.set('redirect', new URL(backendUrl).pathname)
-            return parsed.toString()
-          }
-        }
-      } catch {
-        return null
-      }
-      return null
-    }
-
+  hostWebContents.on('did-attach-webview', (_event, guestWebContents) => {
     const applyLoginPagePolish = (url: string) => {
+      const { backendUrl, instanceUrl, email, token } = resolveErpAuth()
+      const instanceOrigin = instanceUrl ? new URL(instanceUrl).origin : ''
       try {
         const parsed = new URL(url)
         if (parsed.origin === instanceOrigin && parsed.pathname.startsWith('/web/login')) {
@@ -477,17 +464,26 @@ export function createErpView(): WebContentsView {
     }
 
     guestWebContents.on('will-navigate', (navEvent, url) => {
-      const forcedBackend = redirectToBackendIfFrontend(url)
-      if (forcedBackend && forcedBackend !== url) {
-        navEvent.preventDefault()
-        void guestWebContents.loadURL(forcedBackend)
+      const { backendUrl, instanceUrl } = resolveErpAuth()
+      const decision = classifyErpNavigation(url, instanceUrl, backendUrl)
+      if (decision.kind === 'internal') {
+        if (decision.redirected && decision.url !== url) {
+          navEvent.preventDefault()
+          void guestWebContents.loadURL(decision.url)
+        }
+        return
+      }
+      navEvent.preventDefault()
+      if (decision.kind === 'external') {
+        openErpExternalUrl(decision.url)
       }
     })
 
     guestWebContents.on('did-navigate', (_navEvent, url) => {
-      const forcedBackend = redirectToBackendIfFrontend(url)
-      if (forcedBackend && forcedBackend !== url) {
-        void guestWebContents.loadURL(forcedBackend)
+      const { backendUrl, instanceUrl } = resolveErpAuth()
+      const decision = classifyErpNavigation(url, instanceUrl, backendUrl)
+      if (decision.kind === 'internal' && decision.redirected && decision.url !== url) {
+        void guestWebContents.loadURL(decision.url)
         return
       }
       applyLoginPagePolish(url)
@@ -497,13 +493,40 @@ export function createErpView(): WebContentsView {
       applyLoginPagePolish(guestWebContents.getURL())
     })
 
+    // Type 1 (same origin, e.g. Sales Order preview /my/orders/...) loads inside
+    // the <webview>; Type 2 (external origin or mailto:) opens in the OS browser.
     guestWebContents.setWindowOpenHandler(({ url }) => {
-      if (url.startsWith('http://') || url.startsWith('https://')) {
-        void shell.openExternal(url)
+      const { backendUrl, instanceUrl } = resolveErpAuth()
+      const decision = classifyErpNavigation(url, instanceUrl, backendUrl)
+      if (decision.kind === 'internal') {
+        if (!guestWebContents.isDestroyed()) {
+          void guestWebContents.loadURL(decision.url)
+        }
+        return { action: 'deny' }
+      }
+      if (decision.kind === 'external') {
+        openErpExternalUrl(decision.url)
       }
       return { action: 'deny' }
     })
   })
+}
+
+export function createErpView(): WebContentsView {
+  initErpBackend()
+
+  const view = new WebContentsView({
+    webPreferences: {
+      preload: runtime.preloadPath,
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false,
+      webviewTag: true,
+    },
+  })
+
+  activeErpView = view
+  attachErpHostNavigation(view.webContents)
 
   view.webContents.on('did-fail-load', (_event, errorCode, errorDescription, validatedURL) => {
     console.error(`[ErpView] Failed to load ${validatedURL}: ${errorDescription} (${errorCode})`)
@@ -530,6 +553,7 @@ export function startErpStandalone(): void {
         webviewTag: true,
       },
     })
+    attachErpHostNavigation(win.webContents)
     void win.loadURL(rendererUrl(runtime.rendererUrl, 'erp'))
   })
 }

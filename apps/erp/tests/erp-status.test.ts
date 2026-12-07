@@ -1,7 +1,16 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { ErpAccountStatus, SystemRpcRequest, SystemRpcResponse } from '../src/shared/types'
-import { buildAutoLoginBrowserUrl, resolveSystemBackendUrl } from '../src/shared/url'
-import { callSystemKw, clearRpcTransportCache, validateRpcRequest, type SystemFetchLike } from '../src/main/system-rpc'
+import {
+  buildAutoLoginBrowserUrl,
+  classifyErpNavigation,
+  resolveSystemBackendUrl,
+} from '../src/shared/url'
+import {
+  callSystemKw,
+  clearRpcTransportCache,
+  validateRpcRequest,
+  type SystemFetchLike,
+} from '../src/main/system-rpc'
 import { createErpSkill } from '../src/renderer/src/ai/erp-skill'
 
 describe('ErpAccountStatus & Backend URL logic', () => {
@@ -39,7 +48,9 @@ describe('ErpAccountStatus & Backend URL logic', () => {
 
   it('preserves explicit /web and /odoo backend paths', () => {
     expect(resolveSystemBackendUrl('https://vuahethong.net/web')).toBe('https://vuahethong.net/web')
-    expect(resolveSystemBackendUrl('https://vuahethong.net/odoo')).toBe('https://vuahethong.net/odoo')
+    expect(resolveSystemBackendUrl('https://vuahethong.net/odoo')).toBe(
+      'https://vuahethong.net/odoo',
+    )
   })
 
   it('preserves backend path with query parameters or hash', () => {
@@ -67,9 +78,15 @@ describe('ErpAccountStatus & Backend URL logic', () => {
       'tok.abc',
       'https://vuahethong.net/odoo/crm',
     )
-    expect(url).toBe('https://vuahethong.net/sso/session-login?token=tok.abc&redirect=%2Fodoo%2Fcrm')
+    expect(url).toBe(
+      'https://vuahethong.net/sso/session-login?token=tok.abc&redirect=%2Fodoo%2Fcrm',
+    )
 
-    const fallback = buildAutoLoginBrowserUrl('https://vuahethong.net', 'tok.abc', 'https://evil.com/phish')
+    const fallback = buildAutoLoginBrowserUrl(
+      'https://vuahethong.net',
+      'tok.abc',
+      'https://evil.com/phish',
+    )
     expect(fallback).toBe('https://vuahethong.net/sso/session-login?token=tok.abc&redirect=%2Fweb')
 
     const noToken = buildAutoLoginBrowserUrl('https://vuahethong.net', undefined)
@@ -82,8 +99,20 @@ describe('System JSON-RPC client (system-rpc.ts)', () => {
     clearRpcTransportCache()
     const fetchMock = vi
       .fn()
-      .mockResolvedValueOnce({ ok: false, status: 404, headers: { get: () => 'text/html' }, json: async () => null, text: async () => '' })
-      .mockResolvedValueOnce({ ok: false, status: 404, headers: { get: () => 'text/html' }, json: async () => null, text: async () => '' })
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 404,
+        headers: { get: () => 'text/html' },
+        json: async () => null,
+        text: async () => '',
+      })
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 404,
+        headers: { get: () => 'text/html' },
+        json: async () => null,
+        text: async () => '',
+      })
       .mockResolvedValueOnce({
         ok: true,
         status: 200,
@@ -95,13 +124,20 @@ describe('System JSON-RPC client (system-rpc.ts)', () => {
     const res = await callSystemKw({
       instanceUrl: 'https://future-sys20.example.com',
       httpClient: { fetch: fetchMock },
-      req: { model: 'res.partner', method: 'search_read', args: [[['name', 'ilike', 'System']]], kwargs: { fields: ['id', 'name'], limit: 5 } },
+      req: {
+        model: 'res.partner',
+        method: 'search_read',
+        args: [[['name', 'ilike', 'System']]],
+        kwargs: { fields: ['id', 'name'], limit: 5 },
+      },
       bearerToken: 'tok_test',
     })
 
     expect(res).toEqual({ ok: true, result: [{ id: 101, name: 'Khách System v20' }] })
     expect(fetchMock).toHaveBeenCalledTimes(3)
-    expect(fetchMock.mock.calls[2]?.[0]).toBe('https://future-sys20.example.com/json/2/res.partner/search_read')
+    expect(fetchMock.mock.calls[2]?.[0]).toBe(
+      'https://future-sys20.example.com/json/2/res.partner/search_read',
+    )
   })
 
   it('validates model names and blocks unsafe methods like unlink', () => {
@@ -125,12 +161,18 @@ describe('System JSON-RPC client (system-rpc.ts)', () => {
     const res = await callSystemKw<number>({
       instanceUrl: 'https://vuahethong.net/web',
       httpClient,
-      req: { model: 'crm.lead', method: 'create', args: [{ name: 'Domain mới', type: 'opportunity' }] },
+      req: {
+        model: 'crm.lead',
+        method: 'create',
+        args: [{ name: 'Domain mới', type: 'opportunity' }],
+      },
     })
 
     expect(res).toEqual({ ok: true, result: 3538 })
     expect(fetchMock).toHaveBeenCalledTimes(1)
-    expect(fetchMock.mock.calls[0]?.[0]).toBe('https://vuahethong.net/web/dataset/call_kw/crm.lead/create')
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+      'https://vuahethong.net/web/dataset/call_kw/crm.lead/create',
+    )
   })
 
   it('extracts Odoo validation error message cleanly', async () => {
@@ -170,7 +212,10 @@ describe('System JSON-RPC client (system-rpc.ts)', () => {
         headers: { get: () => 'application/json' },
         json: async () => ({
           jsonrpc: '2.0',
-          error: { code: 100, data: { name: 'odoo.http.SessionExpiredException', message: 'Session expired' } },
+          error: {
+            code: 100,
+            data: { name: 'odoo.http.SessionExpiredException', message: 'Session expired' },
+          },
         }),
         text: async () => '',
       })
@@ -199,12 +244,17 @@ describe('System JSON-RPC client (system-rpc.ts)', () => {
 describe('createErpSkill direct-execution tools', () => {
   const makeSkill = (rpcImpl?: (req: SystemRpcRequest) => Promise<SystemRpcResponse<any>>) => {
     const reloadWebview = vi.fn()
-    const navigateBackend = vi.fn(async (target: string) => `https://vuahethong.net${target.startsWith('#') ? `/web${target}` : target}`)
+    const navigateBackend = vi.fn(
+      async (target: string) =>
+        `https://vuahethong.net${target.startsWith('#') ? `/web${target}` : target}`,
+    )
     const callSystemRpc = vi.fn(
       rpcImpl ??
         (async (req: SystemRpcRequest): Promise<SystemRpcResponse<any>> => {
-          if (req.method === 'search_read') return { ok: true, result: [{ id: 472, name: 'CÔNG TY CP DL QUỐC TẾ VŨNG TÀU' }] }
-          if (req.method === 'fields_get') return { ok: true, result: { name: { type: 'char', required: true } } }
+          if (req.method === 'search_read')
+            return { ok: true, result: [{ id: 472, name: 'CÔNG TY CP DL QUỐC TẾ VŨNG TÀU' }] }
+          if (req.method === 'fields_get')
+            return { ok: true, result: { name: { type: 'char', required: true } } }
           if (req.method === 'create') return { ok: true, result: 3538 }
           if (req.method === 'write') return { ok: true, result: true }
           if (req.method === 'message_post') return { ok: true, result: 9911 }
@@ -232,7 +282,12 @@ describe('createErpSkill direct-execution tools', () => {
     const res = await skill.executeTool({
       id: 's1',
       name: 'erp_search_records',
-      input: { model: 'res.partner', domain: [['name', 'ilike', 'Vũng Tàu']], fields: ['id', 'name'], limit: 200 },
+      input: {
+        model: 'res.partner',
+        domain: [['name', 'ilike', 'Vũng Tàu']],
+        fields: ['id', 'name'],
+        limit: 200,
+      },
     })
     expect(res.isError).toBeUndefined()
     expect(res.output).toContain('472')
@@ -298,7 +353,11 @@ describe('createErpSkill direct-execution tools', () => {
       model: 'crm.lead',
       method: 'message_post',
       args: [[3538]],
-      kwargs: { body: 'Khách cần tư vấn domain mới.', message_type: 'comment', subtype_xmlid: 'mail.mt_note' },
+      kwargs: {
+        body: 'Khách cần tư vấn domain mới.',
+        message_type: 'comment',
+        subtype_xmlid: 'mail.mt_note',
+      },
     })
     expect(reloadWebview).toHaveBeenCalledTimes(1)
   })
@@ -326,7 +385,11 @@ describe('createErpSkill direct-execution tools', () => {
     const ctx = await skill.executeTool({ id: '1', name: 'erp_get_screen_context', input: {} })
     expect(ctx.output).toContain('/odoo/crm')
 
-    const navErr = await skill.executeTool({ id: '2', name: 'erp_navigate', input: { target: '   ' } })
+    const navErr = await skill.executeTool({
+      id: '2',
+      name: 'erp_navigate',
+      input: { target: '   ' },
+    })
     expect(navErr.isError).toBe(true)
 
     const rel = await skill.executeTool({ id: '3', name: 'erp_reload', input: {} })
@@ -352,7 +415,12 @@ describe('SystemStore SQLite FTS5 cache & Outbox', () => {
     const store = new SystemStore(':memory:')
     try {
       const count = store.upsertRecords('res.partner', [
-        { id: 472, name: 'CÔNG TY CP DL QUỐC TẾ VŨNG TÀU', email: 'vungtau@example.com', write_date: '2026-11-28 10:00:00' },
+        {
+          id: 472,
+          name: 'CÔNG TY CP DL QUỐC TẾ VŨNG TÀU',
+          email: 'vungtau@example.com',
+          write_date: '2026-11-28 10:00:00',
+        },
         { id: 3707, name: 'Hữu Cường', phone: '0793723469', write_date: '2026-11-29 08:00:00' },
       ])
       expect(count).toBe(2)
@@ -417,7 +485,9 @@ describe('SystemStore SQLite FTS5 cache & Outbox', () => {
           if (idCond) {
             return {
               ok: true,
-              result: [{ id: idCond[2], name: `SO00${nextSeq - 1}`, write_date: '2026-11-29 12:00:00' }],
+              result: [
+                { id: idCond[2], name: `SO00${nextSeq - 1}`, write_date: '2026-11-29 12:00:00' },
+              ],
             } as any
           }
           return { ok: true, result: [] } as any
@@ -529,25 +599,51 @@ describe('SystemStore SQLite FTS5 cache & Outbox', () => {
   })
 })
 
-import { buildMenuTreeFromWebclient, firstActionable, menuIconKey, menuTargetHash, type SystemMenuNode } from '../src/shared/menus'
+import {
+  buildMenuTreeFromWebclient,
+  firstActionable,
+  menuIconKey,
+  menuTargetHash,
+  type SystemMenuNode,
+} from '../src/shared/menus'
 
 describe('Dynamic system menus from the webclient menu service', () => {
   const tree = {
     id: 'root',
     childrenTree: [
       {
-        id: 286, name: 'CRM', actionID: 441, actionModel: 'ir.actions.server', actionPath: 'crm',
-        webIconData: 'AAAA', webIconDataMimetype: 'image/png',
+        id: 286,
+        name: 'CRM',
+        actionID: 441,
+        actionModel: 'ir.actions.server',
+        actionPath: 'crm',
+        webIconData: 'AAAA',
+        webIconDataMimetype: 'image/png',
         childrenTree: [
-          { id: 295, name: 'Bán hàng', actionID: false, childrenTree: [
-            { id: 301, name: 'Chu trình', actionID: 500, actionPath: 'pipeline', childrenTree: [] },
-          ] },
+          {
+            id: 295,
+            name: 'Bán hàng',
+            actionID: false,
+            childrenTree: [
+              {
+                id: 301,
+                name: 'Chu trình',
+                actionID: 500,
+                actionPath: 'pipeline',
+                childrenTree: [],
+              },
+            ],
+          },
           { id: 298, name: 'Lead', actionID: 502, childrenTree: [] },
         ],
       },
-      { id: 99, name: 'Danh bạ', actionID: false, webIconData: 'data:image/svg+xml;base64,BBBB', childrenTree: [
-        { id: 100, name: 'Danh bạ', actionID: 600, childrenTree: [] },
-      ] },
+      {
+        id: 99,
+        name: 'Danh bạ',
+        actionID: false,
+        webIconData: 'data:image/svg+xml;base64,BBBB',
+        childrenTree: [{ id: 100, name: 'Danh bạ', actionID: 600, childrenTree: [] }],
+      },
       { id: 'bad', name: 'x', childrenTree: [] },
     ],
   }
@@ -590,7 +686,13 @@ describe('Dynamic system menus from the webclient menu service', () => {
 
 describe('menuIconKey', () => {
   const node = (name: string, actionModel?: string) =>
-    ({ id: 1, name, appId: 1, ...(actionModel ? { actionModel } : {}), children: [] }) as SystemMenuNode
+    ({
+      id: 1,
+      name,
+      appId: 1,
+      ...(actionModel ? { actionModel } : {}),
+      children: [],
+    }) as SystemMenuNode
   it('maps menu names to icons by meaning, any language/accent', () => {
     expect(menuIconKey(node('Tổng quan'))).toBe('dashboard')
     expect(menuIconKey(node('Phiếu hỗ trợ'))).toBe('ticket')
@@ -609,11 +711,122 @@ describe('menuIconKey', () => {
     expect(menuIconKey(node('Báo Cáo Mức Dùng'))).toBe('chart')
   })
   it('derives a parent icon from what most of its submenus mean', () => {
-    const parent = { ...node('Khác'), children: [node('Khách hàng'), node('Liên hệ'), node('Đơn hàng')] }
+    const parent = {
+      ...node('Khác'),
+      children: [node('Khách hàng'), node('Liên hệ'), node('Đơn hàng')],
+    }
     expect(menuIconKey(parent)).toBe('users')
   })
   it('falls back to the action model, then a neutral list icon', () => {
     expect(menuIconKey(node('Xyz', 'crm.lead'))).toBe('funnel')
     expect(menuIconKey(node('Xyz'))).toBe('list')
+  })
+})
+
+describe('classifyErpNavigation (Type 1 internal vs Type 2 external links)', () => {
+  const instanceUrl = 'https://vuahethong.net'
+  const backendUrl = 'https://vuahethong.net/web'
+
+  it('routes Type 1 same-origin portal/preview URLs internally without external popup', () => {
+    expect(
+      classifyErpNavigation(
+        'https://vuahethong.net/my/orders/1534?access_token=abc-123&report_type=html',
+        instanceUrl,
+        backendUrl,
+      ),
+    ).toEqual({
+      kind: 'internal',
+      url: 'https://vuahethong.net/my/orders/1534?access_token=abc-123&report_type=html',
+      redirected: false,
+    })
+  })
+
+  it('resolves relative internal paths against the instance origin', () => {
+    expect(
+      classifyErpNavigation('/my/orders/1534?access_token=xyz', instanceUrl, backendUrl),
+    ).toEqual({
+      kind: 'internal',
+      url: 'https://vuahethong.net/my/orders/1534?access_token=xyz',
+      redirected: false,
+    })
+  })
+
+  it('normalizes redundant default HTTPS port :443 on same-origin URLs', () => {
+    expect(
+      classifyErpNavigation('https://vuahethong.net:443/odoo/sales/1534', instanceUrl, backendUrl),
+    ).toEqual({
+      kind: 'internal',
+      url: 'https://vuahethong.net/odoo/sales/1534',
+      redirected: false,
+    })
+  })
+
+  it('redirects instance root / and /web/login?redirect=/ to backendUrl', () => {
+    expect(classifyErpNavigation('https://vuahethong.net/', instanceUrl, backendUrl)).toEqual({
+      kind: 'internal',
+      url: 'https://vuahethong.net/web',
+      redirected: true,
+    })
+    expect(
+      classifyErpNavigation(
+        'https://vuahethong.net/web/login?redirect=%2F',
+        instanceUrl,
+        backendUrl,
+      ),
+    ).toEqual({
+      kind: 'internal',
+      url: 'https://vuahethong.net/web/login?redirect=%2Fweb',
+      redirected: true,
+    })
+  })
+
+  it('routes Type 2 third-party Discuss links and protocol-relative external URLs to OS browser', () => {
+    expect(
+      classifyErpNavigation(
+        'https://check.spamhaus.org/results?query=15.235.229.7',
+        instanceUrl,
+        backendUrl,
+      ),
+    ).toEqual({
+      kind: 'external',
+      url: 'https://check.spamhaus.org/results?query=15.235.229.7',
+    })
+    expect(classifyErpNavigation('//check.spamhaus.org/results', instanceUrl, backendUrl)).toEqual({
+      kind: 'external',
+      url: 'https://check.spamhaus.org/results',
+    })
+  })
+
+  it('routes mailto: links externally and blocks unsafe/blank/malformed inputs', () => {
+    expect(
+      classifyErpNavigation('mailto:support@360.org.vn?subject=Order', instanceUrl, backendUrl),
+    ).toEqual({
+      kind: 'external',
+      url: 'mailto:support@360.org.vn?subject=Order',
+    })
+    expect(classifyErpNavigation('about:blank', instanceUrl, backendUrl)).toEqual({
+      kind: 'ignore',
+    })
+    expect(classifyErpNavigation('', instanceUrl, backendUrl)).toEqual({ kind: 'ignore' })
+    expect(classifyErpNavigation('javascript:alert(1)', instanceUrl, backendUrl)).toEqual({
+      kind: 'ignore',
+    })
+    expect(classifyErpNavigation('file:///etc/passwd', instanceUrl, backendUrl)).toEqual({
+      kind: 'ignore',
+    })
+    expect(
+      classifyErpNavigation('data:text/html,<script>alert(1)</script>', instanceUrl, backendUrl),
+    ).toEqual({
+      kind: 'ignore',
+    })
+  })
+
+  it('falls back to external for http(s) URLs when instanceUrl is absent', () => {
+    expect(
+      classifyErpNavigation('https://vuahethong.net/my/orders/1', undefined, undefined),
+    ).toEqual({
+      kind: 'external',
+      url: 'https://vuahethong.net/my/orders/1',
+    })
   })
 })
