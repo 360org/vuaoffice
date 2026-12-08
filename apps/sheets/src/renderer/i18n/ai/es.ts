@@ -5,7 +5,7 @@ export const es = {
   aiEmptyBuildTitle: 'Deja que la IA construya este libro por ti',
   aiEmptyBuildBody:
     'Describe la tabla, los datos o el gráfico que necesitas: la IA los crea directamente.',
-  aiGskLoginBtn: 'Iniciar sesión en VuaOffice',
+  aiGskLoginBtn: 'Iniciar sesión en Genspark',
   aiGskLoginOk: 'Sesión iniciada en Genspark',
   aiUndelivered: 'No enviado',
   aiRetry: 'Reintentar',
@@ -57,7 +57,7 @@ export const es = {
   aiLoggedInAs: 'Sesión iniciada: {email}',
   aiNotLoggedIn: 'Sin sesión iniciada (las funciones de IA requieren una cuenta de Genspark)',
   aiWaitingBrowserLogin: 'Esperando el inicio de sesión en el navegador…',
-  aiLoginGenspark: 'Iniciar sesión en VuaOffice',
+  aiLoginGenspark: 'Iniciar sesión en Genspark',
   aiModel: 'Modelo',
   aiCancel: 'Cancelar',
   aiSave: 'Guardar',

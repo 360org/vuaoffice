@@ -17,9 +17,9 @@ export const he = {
   aiQcPageSkipped: 'עמוד {n}: בדיקת הפריסה האוטומטית דולגה',
   aiQcStopped: 'בדיקת הפריסה הופסקה',
   aiQcCapped: 'עוד {count} עמודים לא נבדקו (מגבלה לכל הרצה)',
-  aiGskLoginBtn: 'התחבר ל-VuaOffice',
+  aiGskLoginBtn: 'התחבר ל-Genspark',
   aiGskLoginOk: 'מחובר ל-Genspark',
-  aiPanelTitle: 'VuaAI Pro',
+  aiPanelTitle: 'Genspark',
   aiOpenAssistant: 'פתיחת עוזר ה-AI',
   aiFactCheckBtn: 'בדיקת עובדות AI',
   aiFactCheckPrompt:

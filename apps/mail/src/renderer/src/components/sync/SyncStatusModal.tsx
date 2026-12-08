@@ -131,7 +131,7 @@ export const SyncStatusModal: React.FC<SyncStatusModalProps> = ({
 
   const handleCopyLogs = async () => {
     const lines = [
-      `VuaOffice Mail — Tiến trình Gửi / Nhận (${new Date().toLocaleString('vi-VN')})`,
+      `GenOffice Mail — Tiến trình Gửi / Nhận (${new Date().toLocaleString('vi-VN')})`,
       `Trạng thái: ${workOffline ? 'Ngoại tuyến' : isSyncing ? 'Đang đồng bộ' : syncStatus?.error ? `Lỗi: ${syncStatus.error}` : 'Hoàn tất'}`,
       `Tác vụ chờ: ${pendingOps}`,
       '--- Chi tiết tài khoản ---',
@@ -171,7 +171,7 @@ export const SyncStatusModal: React.FC<SyncStatusModalProps> = ({
         <div className="mail-sync-modal-header">
           <div className="mail-sync-modal-title-wrap">
             <IconSendReceive size={16} color="var(--accent)" />
-            <span className="mail-sync-modal-title">Tiến trình Gửi / Nhận (VuaOffice Mail)</span>
+            <span className="mail-sync-modal-title">Tiến trình Gửi / Nhận (GenOffice Mail)</span>
           </div>
           <button
             type="button"

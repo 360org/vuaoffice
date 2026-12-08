@@ -40,7 +40,7 @@ export function buildIcsMeetingPayload(
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//360 CORP//VuaOffice Mail//VI',
+    'PRODID:-//360 CORP//GenOffice Mail//VI',
     `METHOD:${method}`,
     'BEGIN:VEVENT',
     `UID:${ev.uid || ev.icsUid || ev.id}`,

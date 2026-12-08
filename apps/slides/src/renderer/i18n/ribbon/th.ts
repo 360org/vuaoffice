@@ -1403,7 +1403,7 @@ export const th = {
   ribbonPasteFormatHtml: 'รูปแบบ HTML',
   ribbonPasteFormatText: 'ข้อความ Unicode ที่ไม่มีการจัดรูปแบบ',
   ribbonPasteFormatPicture: 'รูปภาพ (PNG)',
-  ribbonPasteFormatObject: 'วัตถุ VuaOffice Slides',
+  ribbonPasteFormatObject: 'วัตถุ GenOffice Slides',
   ribbonAnimPainter: 'ตัวคัดวางภาพเคลื่อนไหว',
   ribbonAnimTrigger: 'ทริกเกอร์',
   ribbonAnimTriggerOnClickOf: 'เมื่อคลิก',

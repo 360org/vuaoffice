@@ -1387,7 +1387,7 @@ export const zhTW = {
   ribbonPasteFormatHtml: 'HTML 格式',
   ribbonPasteFormatText: '未設定格式的 Unicode 文字',
   ribbonPasteFormatPicture: '圖片 (PNG)',
-  ribbonPasteFormatObject: 'VuaOffice Slides 物件',
+  ribbonPasteFormatObject: 'GenOffice Slides 物件',
   ribbonAnimPainter: '複製動畫',
   ribbonAnimTrigger: '觸發程序',
   ribbonAnimTriggerOnClickOf: '按一下時',

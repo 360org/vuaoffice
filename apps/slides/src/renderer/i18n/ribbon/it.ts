@@ -1436,7 +1436,7 @@ export const it = {
   ribbonPasteFormatHtml: 'Formato HTML',
   ribbonPasteFormatText: 'Testo Unicode non formattato',
   ribbonPasteFormatPicture: 'Immagine (PNG)',
-  ribbonPasteFormatObject: 'Oggetto VuaOffice Slides',
+  ribbonPasteFormatObject: 'Oggetto GenOffice Slides',
   ribbonAnimPainter: 'Copia animazione',
   ribbonAnimTrigger: 'Trigger',
   ribbonAnimTriggerOnClickOf: 'Al clic su',

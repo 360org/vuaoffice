@@ -62,7 +62,7 @@ export const OAuthWaitingModal: React.FC<OAuthWaitingModalProps> = ({
         <div className="oauth-waiting-provider">{providerLabel}</div>
         {emailHint && <div className="oauth-waiting-email">{emailHint}</div>}
         <p className="oauth-waiting-desc">
-          Vui lòng hoàn tất đăng nhập và cấp quyền cho <strong>VuaOffice Mail</strong> trên cửa sổ
+          Vui lòng hoàn tất đăng nhập và cấp quyền cho <strong>GenOffice Mail</strong> trên cửa sổ
           trình duyệt vừa mở. Ứng dụng sẽ tự động đồng bộ ngay khi bạn xác nhận xong.
         </p>
         <div className="oauth-waiting-spinner-row">

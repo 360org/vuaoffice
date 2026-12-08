@@ -443,7 +443,7 @@ export class ExchangeImapMigrator {
         if (!config.sourceAccountId) {
           throw new Error('Vui lòng chọn tài khoản cục bộ nguồn cần chuyển lên IMAP.')
         }
-        emit({ phase: 'scanning', percent: 12, message: 'Đang đọc hộp thư cục bộ VuaOffice...' })
+        emit({ phase: 'scanning', percent: 12, message: 'Đang đọc hộp thư cục bộ GenOffice...' })
         const records = await this.storage.getAccountEmailsWithBodies(config.sourceAccountId)
 
         // Build global resolver from ALL local emails + contacts so EX: addresses resolve maximally

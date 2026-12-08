@@ -246,7 +246,7 @@ export const MailRibbon: React.FC<MailRibbonProps> = ({
       {/* Top Tab Strip (VuaOffice Suite Parity: Tabs Left, Search Center, Sync + Status + Account Right) */}
       <div className="ribbon-tabs">
         {/* Standard VuaOffice Ribbon Navigation Tabs */}
-        <div className="ribbon-tab-list" role="tablist" aria-label="Thanh công cụ VuaOffice Mail">
+        <div className="ribbon-tab-list" role="tablist" aria-label="Thanh công cụ GenOffice Mail">
           <button
             type="button"
             role="tab"
@@ -390,19 +390,19 @@ export const MailRibbon: React.FC<MailRibbonProps> = ({
                   type="button"
                   className={`rb-big ai-entry ${aiOpen ? 'active' : ''}`}
                   onClick={onToggleAi}
-                  title="Mở bảng trợ lý VuaAI Pro"
+                  title="Mở bảng trợ lý Genspark AI"
                 >
                   <span className="rb-big-icon">
                     <GensparkMark size={26} />
                   </span>
-                  <span>VuaAI Pro</span>
+                  <span>Genspark AI</span>
                 </button>
                 <button
                   type="button"
                   className="rb-big ai-entry"
                   disabled={!hasSelectedEmail}
                   onClick={onAiAssist}
-                  title="Tóm tắt nội dung email bằng VuaAI Pro"
+                  title="Tóm tắt nội dung email bằng Genspark AI"
                 >
                   <span className="rb-big-icon">
                     <span className="ai-feature-icon" aria-hidden="true">

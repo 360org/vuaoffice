@@ -17,9 +17,9 @@ export const fr = {
   aiQcPageSkipped: 'Page {n} : vérification automatique de la mise en page ignorée',
   aiQcStopped: 'Vérification de la mise en page arrêtée',
   aiQcCapped: '{count} page(s) restante(s) non vérifiée(s) (limite par exécution)',
-  aiGskLoginBtn: 'Se connecter à VuaOffice',
+  aiGskLoginBtn: 'Se connecter à Genspark',
   aiGskLoginOk: 'Connecté à Genspark',
-  aiPanelTitle: 'VuaAI Pro',
+  aiPanelTitle: 'Genspark',
   aiOpenAssistant: "Ouvrir l'assistant IA",
   aiFactCheckBtn: 'Vérification IA',
   aiFactCheckPrompt:

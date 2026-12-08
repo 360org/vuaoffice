@@ -1429,7 +1429,7 @@ export const ms = {
   ribbonPasteFormatHtml: 'Format HTML',
   ribbonPasteFormatText: 'Teks Unicode Tanpa Format',
   ribbonPasteFormatPicture: 'Gambar (PNG)',
-  ribbonPasteFormatObject: 'Objek VuaOffice Slides',
+  ribbonPasteFormatObject: 'Objek GenOffice Slides',
   ribbonAnimPainter: 'Pelukis Animasi',
   ribbonAnimTrigger: 'Pencetus',
   ribbonAnimTriggerOnClickOf: 'Apabila Diklik',

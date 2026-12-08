@@ -1417,7 +1417,7 @@ export const cs = {
   ribbonPasteFormatHtml: 'Formát HTML',
   ribbonPasteFormatText: 'Neformátovaný text Unicode',
   ribbonPasteFormatPicture: 'Obrázek (PNG)',
-  ribbonPasteFormatObject: 'Objekt VuaOffice Slides',
+  ribbonPasteFormatObject: 'Objekt GenOffice Slides',
   ribbonAnimPainter: 'Kopírovat animaci',
   ribbonAnimTrigger: 'Aktivační událost',
   ribbonAnimTriggerOnClickOf: 'Při kliknutí na',

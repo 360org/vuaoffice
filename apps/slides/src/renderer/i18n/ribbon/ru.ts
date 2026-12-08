@@ -1424,7 +1424,7 @@ export const ru = {
   ribbonPasteFormatHtml: 'Формат HTML',
   ribbonPasteFormatText: 'Неформатированный текст Юникод',
   ribbonPasteFormatPicture: 'Рисунок (PNG)',
-  ribbonPasteFormatObject: 'Объект VuaOffice Slides',
+  ribbonPasteFormatObject: 'Объект GenOffice Slides',
   ribbonAnimPainter: 'Анимация по образцу',
   ribbonAnimTrigger: 'Триггер',
   ribbonAnimTriggerOnClickOf: 'По щелчку',

@@ -2303,8 +2303,8 @@ export const App: React.FC = () => {
               type="button"
               className="ai-rail"
               onClick={toggleAiCollapsed}
-              data-tip="VuaAI Pro"
-              aria-label="Mở bảng điều khiển VuaAI Pro"
+              data-tip="Genspark AI"
+              aria-label="Mở bảng điều khiển Genspark AI"
             >
               <GensparkMark size={22} />
             </button>

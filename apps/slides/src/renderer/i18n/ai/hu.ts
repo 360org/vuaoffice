@@ -19,7 +19,7 @@ export const hu = {
   aiQcCapped: '{count} további oldal ellenőrizetlen maradt (futásonkénti korlát)',
   aiGskLoginBtn: 'Bejelentkezés a Gensparkba',
   aiGskLoginOk: 'Bejelentkezve a Gensparkba',
-  aiPanelTitle: 'VuaAI Pro',
+  aiPanelTitle: 'Genspark',
   aiOpenAssistant: 'AI-asszisztens megnyitása',
   aiFactCheckBtn: 'AI-tényellenőrzés',
   aiFactCheckPrompt:

@@ -1408,7 +1408,7 @@ export const ar = {
   ribbonPasteFormatHtml: 'تنسيق HTML',
   ribbonPasteFormatText: 'نص Unicode غير منسق',
   ribbonPasteFormatPicture: 'صورة (PNG)',
-  ribbonPasteFormatObject: 'كائن VuaOffice Slides',
+  ribbonPasteFormatObject: 'كائن GenOffice Slides',
   ribbonAnimPainter: 'ناسخ الحركة',
   ribbonAnimTrigger: 'المشغّل',
   ribbonAnimTriggerOnClickOf: 'عند النقر على',

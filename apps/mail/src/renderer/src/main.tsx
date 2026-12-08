@@ -55,7 +55,7 @@ class MailErrorBoundary extends React.Component<
           }}
         >
           <div style={{ fontSize: '15px', fontWeight: 600 }}>
-            VuaOffice Mail gặp lỗi hiển thị tạm thời
+            GenOffice Mail gặp lỗi hiển thị tạm thời
           </div>
           <div style={{ fontSize: '12px', color: 'var(--text-muted)', maxWidth: '480px', textAlign: 'center' }}>
             {this.state.error.message}

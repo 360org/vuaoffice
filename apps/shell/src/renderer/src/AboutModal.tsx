@@ -4,8 +4,8 @@ import qrFacebookGroup from './assets/qr-facebook-group.svg'
 
 const LOCAL_STRINGS: Record<string, Record<string, string>> = {
   zh: {
-    aboutTitle: '关于 VuaOffice',
-    appName: 'VuaOffice Suite',
+    aboutTitle: '关于 GenOffice',
+    appName: 'GenOffice Suite',
     copyright: '© 2026 360 CORP. 保留所有权利。',
     licenseTitle: '软件许可与说明',
     licenseNotice:
@@ -21,8 +21,8 @@ const LOCAL_STRINGS: Record<string, Record<string, string>> = {
     close: '关闭',
   },
   'zh-TW': {
-    aboutTitle: '關於 VuaOffice',
-    appName: 'VuaOffice Suite',
+    aboutTitle: '關於 GenOffice',
+    appName: 'GenOffice Suite',
     copyright: '© 2026 360 CORP. 保留所有權利。',
     licenseTitle: '軟體許可與說明',
     licenseNotice:
@@ -38,8 +38,8 @@ const LOCAL_STRINGS: Record<string, Record<string, string>> = {
     close: '關閉',
   },
   vi: {
-    aboutTitle: 'Về VuaOffice',
-    appName: 'Bộ ứng dụng văn phòng VuaOffice',
+    aboutTitle: 'Về GenOffice',
+    appName: 'Bộ ứng dụng văn phòng GenOffice',
     copyright: '© 2026 360 CORP. Bảo lưu mọi quyền (All rights reserved).',
     licenseTitle: 'Giấy phép sử dụng & Bản quyền',
     licenseNotice:
@@ -50,13 +50,13 @@ const LOCAL_STRINGS: Record<string, Record<string, string>> = {
       'Quét mã QR hoặc bấm nút bên dưới để tham gia Nhóm Facebook hỗ trợ kỹ thuật 24/7, theo dõi kênh YouTube và Fanpage chính thức:',
     btnFbGroup: 'Nhóm Facebook Hỗ Trợ ↗',
     btnYouTube: 'Kênh YouTube (@vuahethong) ↗',
-    btnFbPage: 'Fanpage VuaOffice ↗',
+    btnFbPage: 'Fanpage GenOffice ↗',
     scanQr: 'Quét QR tham gia',
     close: 'Đóng',
   },
   en: {
-    aboutTitle: 'About VuaOffice',
-    appName: 'VuaOffice Suite',
+    aboutTitle: 'About GenOffice',
+    appName: 'GenOffice Suite',
     copyright: '© 2026 360 CORP. All rights reserved.',
     licenseTitle: 'License & Legal Notices',
     licenseNotice:
@@ -295,7 +295,7 @@ export function AboutModal({ appVersion, onClose }: AboutModalProps) {
               You may obtain a copy of the License at:{'\n'}
               http://www.apache.org/licenses/LICENSE-2.0{'\n\n'}
               Derivative Work &amp; Customizations: Copyright 2026 360 CORP
-              (https://github.com/360org/vuaoffice).{'\n'}
+              (https://github.com/genspark-ai/genoffice).{'\n'}
               Distributed as Proprietary Freeware for end users under 360 CORP terms of service,
               with original open-source copyright notices strictly preserved.{'\n\n'}
               Third-party dependency notices and license text files are bundled in the application

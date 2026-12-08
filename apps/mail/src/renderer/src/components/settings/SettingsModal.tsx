@@ -93,7 +93,7 @@ const SIGNATURE_PRESETS: Array<{ label: string; html: string }> = [
   },
   {
     label: 'Chuyên nghiệp tối giản',
-    html: `<div style="font-family:'Segoe UI',Arial,sans-serif;font-size:13px;color:#0f172a;line-height:1.5;"><div>Trân trọng,</div><div style="font-weight:700;margin-top:4px;">Họ và Tên</div><div style="font-size:12px;color:#64748b;">VuaOffice Mail — Văn phòng thông minh thời đại AI</div></div>`,
+    html: `<div style="font-family:'Segoe UI',Arial,sans-serif;font-size:13px;color:#0f172a;line-height:1.5;"><div>Trân trọng,</div><div style="font-weight:700;margin-top:4px;">Họ và Tên</div><div style="font-size:12px;color:#64748b;">GenOffice Mail — Văn phòng thông minh thời đại AI</div></div>`,
   },
   {
     label: 'Ngắn gọn (Trả lời nhanh)',
@@ -194,7 +194,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   // Categories state
   const [categories, setCategories] = useState([
     { id: 'cat_red', name: 'Khẩn cấp / Quan trọng', color: '#e11d48' },
-    { id: 'cat_blue', name: 'Dự án VuaOffice', color: '#0077cd' },
+    { id: 'cat_blue', name: 'Dự án Genspark', color: '#0077cd' },
     { id: 'cat_green', name: 'Tài chính & Hợp đồng', color: '#10b981' },
     { id: 'cat_yellow', name: 'Khách hàng 360 CORP', color: '#f59e0b' },
     { id: 'cat_purple', name: 'Hội thảo & Sự kiện', color: '#8b5cf6' },
@@ -578,7 +578,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <div
               style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-primary, #232425)' }}
             >
-              {currentSection === 'grid' && 'Cài đặt VuaOffice Mail (Outlook Preferences)'}
+              {currentSection === 'grid' && 'Cài đặt GenOffice Mail (Outlook Preferences)'}
               {currentSection === 'general' && 'Cài đặt Chung (General)'}
               {currentSection === 'accounts' && 'Tài khoản Mail (Accounts)'}
               {currentSection === 'notifications' && 'Thông báo & Âm thanh (Notifications)'}
@@ -3044,7 +3044,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
 
               <div style={sectionCardStyle}>
-                <div style={cardTitleStyle}>VuaAI Pro & Trí tuệ nhân tạo</div>
+                <div style={cardTitleStyle}>Genspark AI & Trí tuệ nhân tạo</div>
                 <div
                   style={{
                     display: 'flex',
@@ -3061,7 +3061,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         void persistSettings({ aiAutoSummarize: e.target.checked })
                       }
                     />
-                    <span>Bật tính năng AI Tóm tắt thư thông minh (VuaAI Pro Summary)</span>
+                    <span>Bật tính năng AI Tóm tắt thư thông minh (Genspark AI Summary)</span>
                   </label>
                   <label style={checkboxRowStyle}>
                     <input

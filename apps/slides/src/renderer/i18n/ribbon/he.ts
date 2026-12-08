@@ -1398,7 +1398,7 @@ export const he = {
   ribbonPasteFormatHtml: 'תבנית HTML',
   ribbonPasteFormatText: 'טקסט Unicode לא מעוצב',
   ribbonPasteFormatPicture: 'תמונה (PNG)',
-  ribbonPasteFormatObject: 'אובייקט VuaOffice Slides',
+  ribbonPasteFormatObject: 'אובייקט GenOffice Slides',
   ribbonAnimPainter: 'מברשת הנפשה',
   ribbonAnimTrigger: 'גורם מפעיל',
   ribbonAnimTriggerOnClickOf: 'בלחיצה על',

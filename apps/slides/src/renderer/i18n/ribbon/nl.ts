@@ -1432,7 +1432,7 @@ export const nl = {
   ribbonPasteFormatHtml: 'HTML-indeling',
   ribbonPasteFormatText: 'Niet-opgemaakte Unicode-tekst',
   ribbonPasteFormatPicture: 'Afbeelding (PNG)',
-  ribbonPasteFormatObject: 'VuaOffice Slides-object',
+  ribbonPasteFormatObject: 'GenOffice Slides-object',
   ribbonAnimPainter: 'Animatie kopiëren/plakken',
   ribbonAnimTrigger: 'Trigger',
   ribbonAnimTriggerOnClickOf: 'Bij klikken op',

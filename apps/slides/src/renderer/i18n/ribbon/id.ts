@@ -1424,7 +1424,7 @@ export const id = {
   ribbonPasteFormatHtml: 'Format HTML',
   ribbonPasteFormatText: 'Teks Unicode Tanpa Format',
   ribbonPasteFormatPicture: 'Gambar (PNG)',
-  ribbonPasteFormatObject: 'Objek VuaOffice Slides',
+  ribbonPasteFormatObject: 'Objek GenOffice Slides',
   ribbonAnimPainter: 'Pewarna Animasi',
   ribbonAnimTrigger: 'Pemicu',
   ribbonAnimTriggerOnClickOf: 'Saat Mengklik',

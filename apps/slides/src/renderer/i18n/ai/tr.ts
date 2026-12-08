@@ -19,7 +19,7 @@ export const tr = {
   aiQcCapped: '{count} sayfa daha denetlenmedi (çalıştırma başına sınır)',
   aiGskLoginBtn: 'Genspark’a giriş yap',
   aiGskLoginOk: 'Genspark’a giriş yapıldı',
-  aiPanelTitle: 'VuaAI Pro',
+  aiPanelTitle: 'Genspark',
   aiOpenAssistant: 'AI asistanı aç',
   aiFactCheckBtn: 'AI Doğruluk Denetimi',
   aiFactCheckPrompt:

@@ -93,7 +93,7 @@ export const PopoutEmailWindow: React.FC<PopoutEmailWindowProps> = ({
 
         if (foundEmail) {
           if (!isInAppModal) {
-            document.title = `${(foundEmail.subject || '').trim() || '(Không có tiêu đề)'} — VuaOffice Mail`
+            document.title = `${(foundEmail.subject || '').trim() || '(Không có tiêu đề)'} — GenOffice Mail`
           }
           if (!foundEmail.isRead) {
             setEmail((prev) => (prev ? { ...prev, isRead: true } : prev))
@@ -247,7 +247,7 @@ export const PopoutEmailWindow: React.FC<PopoutEmailWindowProps> = ({
     if (!email) return
     const api = window.vuaMail
     if (!api?.getAiSettings || (!api?.aiChat && !api?.aiStream)) {
-      showNotice('info', 'Mở VuaAI Pro tại cửa sổ chính để tóm tắt bằng AI.')
+      showNotice('info', 'Mở Genspark AI tại cửa sổ chính để tóm tắt bằng AI.')
       return
     }
     setAiSummary('Đang phân tích và tóm tắt nội dung thư...')
@@ -257,7 +257,7 @@ export const PopoutEmailWindow: React.FC<PopoutEmailWindowProps> = ({
       const res = await runAiDraftRequest(
         api,
         settings,
-        'Bạn là trợ lý VuaAI Pro. Tóm tắt ngắn gọn email bằng tiếng Việt trong 3-4 gạch đầu dòng rõ ràng, nêu rõ các việc cần xử lý.',
+        'Bạn là trợ lý Genspark AI. Tóm tắt ngắn gọn email bằng tiếng Việt trong 3-4 gạch đầu dòng rõ ràng, nêu rõ các việc cần xử lý.',
         `Tiêu đề: ${email.subject}\nNgười gửi: ${email.senderName} <${email.senderEmail}>\nNội dung:\n${contentText}`,
       )
       setAiSummary(
@@ -323,7 +323,7 @@ export const PopoutEmailWindow: React.FC<PopoutEmailWindowProps> = ({
         <div className="popout-email-bar-left">
           <span className="popout-email-brand">
             <IconMail size={15} />
-            <span>VuaOffice Mail</span>
+            <span>GenOffice Mail</span>
           </span>
           {folderLabel && <span className="popout-email-pill">{folderLabel}</span>}
           {activeAccount?.email && (
@@ -346,7 +346,7 @@ export const PopoutEmailWindow: React.FC<PopoutEmailWindowProps> = ({
               type="button"
               className="popout-email-close-btn"
               onClick={() => setIsExpanded((prev) => !prev)}
-              title={isExpanded ? 'Thu về kích thước vừa trong VuaOffice' : 'Mở rộng khung đọc trong VuaOffice'}
+              title={isExpanded ? 'Thu về kích thước vừa trong GenOffice' : 'Mở rộng khung đọc trong GenOffice'}
               aria-label={isExpanded ? 'Thu về kích thước vừa' : 'Mở rộng khung đọc'}
             >
               {isExpanded ? <IconMinimize size={13} /> : <IconMaximize size={13} />}

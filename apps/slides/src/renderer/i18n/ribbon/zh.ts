@@ -1408,7 +1408,7 @@ export const zh = {
   ribbonPasteFormatHtml: 'HTML 格式',
   ribbonPasteFormatText: '无格式的 Unicode 文本',
   ribbonPasteFormatPicture: '图片 (PNG)',
-  ribbonPasteFormatObject: 'VuaOffice Slides 对象',
+  ribbonPasteFormatObject: 'GenOffice Slides 对象',
   ribbonAnimPainter: '动画刷',
   ribbonAnimTrigger: '触发器',
   ribbonAnimTriggerOnClickOf: '单击',

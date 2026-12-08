@@ -53,7 +53,7 @@ function SlideArt({ kind }: { kind: Slide['art'] }) {
       <img
         className="onb-art onb-art-logo"
         src={logoIcon}
-        alt="VuaOffice Icon"
+        alt="GenOffice Icon"
         style={{ width: '60px', height: '60px', objectFit: 'contain' }}
       />
     )
@@ -180,7 +180,7 @@ export function Onboarding({ onDone }: OnboardingProps) {
                   <iframe
                     className="onb-video-frame"
                     src="https://www.youtube-nocookie.com/embed/JWJR1u4bKUw"
-                    title="Video hướng dẫn cài đặt VuaOffice"
+                    title="Video hướng dẫn cài đặt GenOffice"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
                   />

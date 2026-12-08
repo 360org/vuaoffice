@@ -20,7 +20,7 @@ export const cs = {
   aiQcCapped: 'Dalších {count} stránek nebylo zkontrolováno (limit na jedno spuštění)',
   aiGskLoginBtn: 'Přihlásit se ke Genspark',
   aiGskLoginOk: 'Přihlášeno ke Genspark',
-  aiPanelTitle: 'VuaAI Pro',
+  aiPanelTitle: 'Genspark',
   aiOpenAssistant: 'Otevřít asistenta AI',
   aiFactCheckBtn: 'Ověření faktů AI',
   aiFactCheckPrompt:

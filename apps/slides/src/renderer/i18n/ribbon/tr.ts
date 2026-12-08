@@ -1419,7 +1419,7 @@ export const tr = {
   ribbonPasteFormatHtml: 'HTML Biçimi',
   ribbonPasteFormatText: 'Biçimlendirilmemiş Unicode Metin',
   ribbonPasteFormatPicture: 'Resim (PNG)',
-  ribbonPasteFormatObject: 'VuaOffice Slides Nesnesi',
+  ribbonPasteFormatObject: 'GenOffice Slides Nesnesi',
   ribbonAnimPainter: 'Animasyon Boyacısı',
   ribbonAnimTrigger: 'Tetikleyici',
   ribbonAnimTriggerOnClickOf: 'Tıklandığında',

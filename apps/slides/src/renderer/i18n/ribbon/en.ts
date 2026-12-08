@@ -1412,7 +1412,7 @@ export const en = {
   ribbonPasteFormatHtml: 'HTML Format',
   ribbonPasteFormatText: 'Unformatted Text',
   ribbonPasteFormatPicture: 'Picture (PNG)',
-  ribbonPasteFormatObject: 'VuaOffice Slides Object',
+  ribbonPasteFormatObject: 'GenOffice Slides Object',
   ribbonAnimPainter: 'Animation Painter',
   ribbonAnimTrigger: 'Trigger',
   ribbonAnimTriggerOnClickOf: 'On Click of',

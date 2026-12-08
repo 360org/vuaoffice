@@ -6,7 +6,7 @@ const v360PdfStrings = {
   ocrSuccess: 'Successfully added {count} native text line(s)',
   ocrNoText: 'No text recognized',
   fileChangedExternally:
-    'This file changed outside VuaOffice since it was last opened or saved. The original was not overwritten; reopen it or use Save As to protect your work.',
+    'This file changed outside GenOffice since it was last opened or saved. The original was not overwritten; reopen it or use Save As to protect your work.',
   forensicsOriginalTitle: 'Original File (Unmodified)',
   forensicsModifiedTitle: 'Modified Document',
   forensicsOriginalDesc:
