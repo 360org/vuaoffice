@@ -590,6 +590,34 @@ const FILE_ASSOCIATIONS = [
     icon: 'html',
     mimeType: 'text/html',
   },
+  {
+    ext: 'eml',
+    name: 'Email Message',
+    description: 'Email Message (.eml)',
+    role: 'Viewer',
+    mimeType: 'message/rfc822',
+  },
+  {
+    ext: 'ics',
+    name: 'iCalendar Event',
+    description: 'iCalendar Event (.ics)',
+    role: 'Viewer',
+    mimeType: 'text/calendar',
+  },
+  {
+    ext: 'vcf',
+    name: 'vCard Contact',
+    description: 'vCard Contact (.vcf)',
+    role: 'Viewer',
+    mimeType: 'text/vcard',
+  },
+  {
+    ext: 'emltpl',
+    name: 'VuaOffice Email Template',
+    description: 'Email Template (.emltpl)',
+    role: 'Editor',
+    mimeType: 'message/rfc822',
+  },
 ]
 
 const config = {
@@ -600,6 +628,11 @@ const config = {
       name: 'VuaOffice Deep Link',
       schemes: ['vuaoffice'],
       role: 'Viewer',
+    },
+    {
+      name: 'VuaOffice Mailto Handler',
+      schemes: ['mailto'],
+      role: 'Editor',
     },
   ],
   // Resolved from the installed electron package so dependency bumps can

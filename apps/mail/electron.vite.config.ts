@@ -3,11 +3,12 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, externalizeDepsPlugin } from 'electron-vite'
 
 const localAlias = {
-  '@genoffice/mail-engine': resolve(__dirname, '../../packages/mail-engine/src/index.ts'),
   '@genoffice/mail-engine/eml': resolve(__dirname, '../../packages/mail-engine/src/eml/index.ts'),
   '@genoffice/mail-engine/pst': resolve(__dirname, '../../packages/mail-engine/src/pst/index.ts'),
+  '@genoffice/mail-engine/mbox': resolve(__dirname, '../../packages/mail-engine/src/mbox/index.ts'),
   '@genoffice/mail-engine/threading': resolve(__dirname, '../../packages/mail-engine/src/threading/index.ts'),
   '@genoffice/mail-engine/rules': resolve(__dirname, '../../packages/mail-engine/src/rules/index.ts'),
+  '@genoffice/mail-engine': resolve(__dirname, '../../packages/mail-engine/src/index.ts'),
 }
 
 export default defineConfig({

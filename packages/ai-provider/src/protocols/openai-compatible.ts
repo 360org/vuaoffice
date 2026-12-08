@@ -515,16 +515,26 @@ export async function chatOpenAiCompatible(
   // would make response.json() throw; return ok:false instead of leaking a
   // raw SyntaxError to the caller.
   const bodyText = await readCappedResponseText(response, () => wd.touch())
-  let json: { choices?: Array<{ message?: { content?: string } }> }
+  let json: {
+    choices?: Array<{
+      message?: { content?: unknown }
+      text?: string
+    }>
+    output_text?: string
+  }
   try {
-    json = JSON.parse(bodyText) as { choices?: Array<{ message?: { content?: string } }> }
+    json = JSON.parse(bodyText) as typeof json
   } catch {
     return {
       ok: false,
       error: `AI returned a non-JSON response: ${httpBodyDetail(bodyText)}`,
     }
   }
-  const content = json.choices?.[0]?.message?.content
+  const msgContent = json.choices?.[0]?.message?.content
+  const content =
+    openAiContentText(msgContent) ||
+    (typeof json.choices?.[0]?.text === 'string' ? json.choices[0].text : '') ||
+    (typeof json.output_text === 'string' ? json.output_text : '')
   if (!content) return { ok: false, error: 'AI returned an empty response' }
   return { ok: true, content }
 }

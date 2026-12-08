@@ -309,7 +309,12 @@ import {
   setHtmlPresentHooks,
   setHtmlProvisionalTitleHook,
 } from '../../../html/src/main/html-main'
-import { configureMailRuntime } from '../../../mail/src/main/mail-main'
+import {
+  configureMailRuntime,
+  handleExternalMailFile,
+  handleMailtoUrl,
+  openEmlFilePopout,
+} from '../../../mail/src/main/mail-main'
 import { configureErpRuntime } from '../../../erp/src/main/erp-main'
 import {
   configureScreenshotsRuntime,
@@ -4974,6 +4979,16 @@ function routeDocumentPath(filePath: string): boolean {
     else tabManager.openHtmlTab(filePath)
     return true
   }
+  if (/\.eml$/i.test(filePath)) {
+    recordRecentFile(filePath)
+    void openEmlFilePopout(filePath)
+    return true
+  }
+  if (/\.(ics|vcf|emltpl)$/i.test(filePath)) {
+    tabManager?.openMailTab()
+    handleExternalMailFile(filePath)
+    return true
+  }
   notifyUnsupportedFile(filePath)
   return false
 }
@@ -7840,10 +7855,15 @@ if (process.defaultApp) {
 }
 
 function findProtocolUrlIn(argv: string[]): string | undefined {
-  return argv.find((arg) => arg.startsWith('vuaoffice://'))
+  return argv.find((arg) => arg.startsWith('vuaoffice://') || /^mailto:/i.test(arg))
 }
 
 function handleVuaOfficeUrl(rawUrl: string): boolean {
+  if (rawUrl && /^mailto:/i.test(rawUrl)) {
+    revealShellWindow()
+    tabManager?.openMailTab()
+    return handleMailtoUrl(rawUrl)
+  }
   if (!rawUrl || !rawUrl.startsWith('vuaoffice://')) return false
   try {
     const parsed = new URL(rawUrl)

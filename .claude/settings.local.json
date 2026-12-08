@@ -12,19 +12,22 @@
       "/Volumes/DATA/DEV/aiac",
       "/Volumes/DATA/DEV/SKILL_SOURCES/deepseek-harness",
       "/Volumes/DATA/DEV/backend_base",
-      "/Volumes/DATA/DEV/OmniRouter"
+      "/Volumes/DATA/DEV/OmniRouter",
+      "/Applications/Microsoft Outlook.app"
     ],
     "allowedWorkspaces": [
       "/Volumes/DATA/DEV/vuaoffice",
       "/Volumes/DATA/DEV/VuaMail",
       "/Volumes/DATA/DEV/aiac",
       "/Volumes/DATA/DEV/SKILL_SOURCES/deepseek-harness",
-      "/Volumes/DATA/DEV/backend_base"
+      "/Volumes/DATA/DEV/backend_base",
+      "/Applications/Microsoft Outlook.app"
     ]
   },
   "env": {},
   "allowedWorkspace": "/Volumes/DATA/DEV/vuaoffice",
   "allowedWorkspaces": [
-    "/Volumes/DATA/DEV/OmniRouter"
+    "/Volumes/DATA/DEV/OmniRouter",
+    "/Applications/Microsoft Outlook.app"
   ]
 }

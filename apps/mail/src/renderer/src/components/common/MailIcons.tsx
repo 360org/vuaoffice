@@ -7,17 +7,32 @@ export interface IconProps {
   strokeWidth?: number
   fill?: string
   style?: React.CSSProperties
+  /** Optical inset matching VuaOffice PDF/Slides 4.5..19.5 safe box at ribbon size (>= 22px). */
+  inset?: boolean
+}
+
+/** Constant painted stroke width matching VuaOffice PDF/Slides icons:
+ *  ~1.5px lines at 20px+, ~1.25px on 13-19px glyphs, ~1.1px below. */
+export function pinnedStroke(size: number): number {
+  const painted = size >= 20 ? 1.5 : size >= 13 ? 1.25 : 1.1
+  return Number(((painted * 24) / size).toFixed(2))
 }
 
 function Svg({
   size = 16,
   className = '',
   color = 'currentColor',
-  strokeWidth = 1.5,
+  strokeWidth,
   fill = 'none',
   style,
+  inset,
   children,
 }: IconProps & { children: React.ReactNode }) {
+  // Ribbon icons (>=22px) apply a 0.8x optical inset so full-bleed 2..22 paths
+  // match VuaOffice PDF/Slides 4.5..19.5 safe-box proportions with identical 1.5px strokes.
+  const applyInset = inset ?? size >= 22
+  const baseStroke = strokeWidth ?? pinnedStroke(size)
+  const effectiveStroke = applyInset ? Number((baseStroke / 0.8).toFixed(2)) : baseStroke
   return (
     <svg
       width={size}
@@ -25,14 +40,14 @@ function Svg({
       viewBox="0 0 24 24"
       fill={fill}
       stroke={color}
-      strokeWidth={strokeWidth}
+      strokeWidth={effectiveStroke}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
       style={style}
       aria-hidden="true"
     >
-      {children}
+      {applyInset ? <g transform="translate(2.4 2.4) scale(0.8)">{children}</g> : children}
     </svg>
   )
 }
@@ -65,7 +80,7 @@ export const IconMailUnread: React.FC<IconProps> = (props) => (
   <Svg {...props}>
     <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
     <polyline points="22,6 12,13 2,6" />
-    <circle cx="18" cy="6" r="3" fill="#0077cd" stroke="none" />
+    <circle cx="18" cy="6" r="3" fill="var(--accent)" stroke="none" />
   </Svg>
 )
 
@@ -133,8 +148,8 @@ export const IconForward: React.FC<IconProps> = (props) => (
 export const IconStar: React.FC<IconProps & { active?: boolean }> = ({ active, ...props }) => (
   <Svg
     {...props}
-    fill={active ? '#f59e0b' : 'none'}
-    color={active ? '#f59e0b' : (props.color || 'currentColor')}
+    fill={active ? 'var(--mail-cat-orange)' : 'none'}
+    color={active ? 'var(--mail-cat-orange)' : (props.color || 'currentColor')}
   >
     <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
   </Svg>
@@ -143,8 +158,8 @@ export const IconStar: React.FC<IconProps & { active?: boolean }> = ({ active, .
 export const IconFlag: React.FC<IconProps & { active?: boolean }> = ({ active, ...props }) => (
   <Svg
     {...props}
-    fill={active ? '#e11d48' : 'none'}
-    color={active ? '#e11d48' : (props.color || 'currentColor')}
+    fill={active ? 'var(--mail-cat-red)' : 'none'}
+    color={active ? 'var(--mail-cat-red)' : (props.color || 'currentColor')}
   >
     <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
     <line x1="4" x2="4" y1="22" y2="15" />
@@ -498,6 +513,13 @@ export const IconLayoutSidebarRight: React.FC<IconProps> = (props) => (
   </Svg>
 )
 
+export const IconPanelLeft: React.FC<IconProps> = (props) => (
+  <Svg {...props}>
+    <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+    <line x1="9" x2="9" y1="3" y2="21" />
+  </Svg>
+)
+
 export const IconImportExport: React.FC<IconProps> = (props) => (
   <Svg {...props}>
     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -516,8 +538,8 @@ export const IconSendReceive: React.FC<IconProps> = (props) => (
 export const IconPin: React.FC<IconProps & { active?: boolean }> = ({ active, ...props }) => (
   <Svg
     {...props}
-    fill={active ? '#0077cd' : 'none'}
-    color={active ? '#0077cd' : (props.color || 'currentColor')}
+    fill={active ? 'var(--accent)' : 'none'}
+    color={active ? 'var(--accent)' : (props.color || 'currentColor')}
   >
     <line x1="12" y1="17" x2="12" y2="22" />
     <path d="M5 17h14v-2l-2-2V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v8l-2 2v2z" />
@@ -687,6 +709,69 @@ export const IconSliders: React.FC<IconProps> = (props) => (
   </Svg>
 )
 
+export const IconMinus: React.FC<IconProps> = (props) => (
+  <Svg {...props}>
+    <line x1="5" x2="19" y1="12" y2="12" />
+  </Svg>
+)
+
+export const IconCaret: React.FC<IconProps> = ({ size = 10, className = '', ...props }) => (
+  <Svg size={size} className={`rb-caret-svg ${className}`.trim()} {...props}>
+    <path d="M6 9l6 6 6-6" />
+  </Svg>
+)
+
+/** Canonical VuaOffice AI Summarize icon (24x24, matching Docs/Sheets .ai-feature-icon) */
+export const IconAiSummarize: React.FC<IconProps> = ({ size = 24, ...props }) => (
+  <Svg size={size} inset={false} {...props}>
+    <path d="M13.875 21H12H6.5C5.39543 21 4.5 20.1046 4.5 19V5C4.5 3.89543 5.39543 3 6.5 3H17.5C18.6046 3 19.5 3.89543 19.5 5V9V12V13" />
+    <path d="M8.00001 7H16" />
+    <path d="M8.00007 10.2032H14.0001" />
+    <path d="M8.00007 13.4062H12.0001" />
+    <path d="M17 14L17.2579 14.697C17.5961 15.611 17.7652 16.068 18.0986 16.4014C18.432 16.7348 18.889 16.9039 19.803 17.2421L20.5 17.5L19.803 17.7579C18.889 18.0961 18.432 18.2652 18.0986 18.5986C17.7652 18.932 17.5961 19.389 17.2579 20.303L17 21L16.7421 20.303C16.4039 19.389 16.2348 18.932 15.9014 18.5986C15.568 18.2652 15.111 18.0961 14.197 17.7579L13.5 17.5L14.197 17.2421C15.111 16.9039 15.568 16.7348 15.9014 16.4014C16.2348 16.068 16.4039 15.611 16.7421 14.697L17 14Z" />
+  </Svg>
+)
+
+/** Canonical VuaOffice AI Draft/Write icon (24x24, matching Docs/Sheets .ai-feature-icon) */
+export const IconAiDraft: React.FC<IconProps> = ({ size = 24, ...props }) => (
+  <Svg size={size} inset={false} {...props}>
+    <path d="M5.00012 20.7481L8.80319 20.7482L21.7482 7.80317L17.945 4L5 16.945L5.00012 20.7481Z" />
+    <path d="M15.1406 6.80469L18.9438 10.6079" />
+    <path d="M8 3L8.22106 3.59745C8.51094 4.38087 8.65589 4.77259 8.94166 5.05833C9.22743 5.34409 9.61914 5.48903 10.4026 5.77893L11 6L10.4026 6.22107C9.61914 6.51097 9.22743 6.65592 8.94166 6.94167C8.65589 7.22741 8.51094 7.61913 8.22106 8.40255L8 9L7.77894 8.40255C7.48906 7.61913 7.34411 7.22741 7.05834 6.94167C6.77257 6.65592 6.38086 6.51097 5.59743 6.22107L5 6L5.59743 5.77893C6.38086 5.48903 6.77257 5.34409 7.05834 5.05833C7.34411 4.77259 7.48906 4.38087 7.77894 3.59745L8 3Z" />
+  </Svg>
+)
+
+/** Phong bì kết hợp bút viết sắc nét cho nút Soạn thư chuẩn VuaOffice Mail */
+export const IconComposeMail: React.FC<IconProps> = (props) => (
+  <Svg {...props}>
+    <path d="M21 10.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6.5" />
+    <path d="m3 7 8.15 5.18a1.6 1.6 0 0 0 1.7 0L21 7" />
+    <path d="M18.38 14.62a1.9 1.9 0 0 1 2.7 2.7l-4.4 4.4-3.18.48.48-3.18 4.4-4.4Z" />
+  </Svg>
+)
+
+/** Biểu tượng chế độ ngoại tuyến (Work Offline — Batch 2.1 A3) */
+export const IconWifiOff: React.FC<IconProps> = (props) => (
+  <Svg {...props}>
+    <line x1="2" y1="2" x2="22" y2="22" />
+    <path d="M8.5 16.5a5 5 0 0 1 7 0" />
+    <path d="M2 8.82a15 15 0 0 1 4.17-2.65" />
+    <path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76" />
+    <path d="M16.85 11.25a10 10 0 0 1 2.22 1.68" />
+    <path d="M5 12.86a10 10 0 0 1 5.17-2.69" />
+    <line x1="12" y1="20" x2="12.01" y2="20" />
+  </Svg>
+)
+
+/** Biểu tượng kết nối trực tuyến / IMAP IDLE đồng bộ thời gian thực */
+export const IconCloudCheck: React.FC<IconProps> = (props) => (
+  <Svg {...props}>
+    <path d="M12 13v8" />
+    <path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24" />
+    <path d="m9 16 3-3 3 3" />
+  </Svg>
+)
+
 export const IconShield: React.FC<IconProps> = (props) => (
   <Svg {...props}>
     <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
@@ -718,4 +803,39 @@ export const IconContact: React.FC<IconProps> = (props) => (
     <line x1="16" x2="16" y1="2" y2="4" />
   </Svg>
 )
+
+export const IconMoreHorizontal: React.FC<IconProps> = (props) => (
+  <Svg {...props}>
+    <circle cx="5" cy="12" r="1.35" fill="currentColor" stroke="none" />
+    <circle cx="12" cy="12" r="1.35" fill="currentColor" stroke="none" />
+    <circle cx="19" cy="12" r="1.35" fill="currentColor" stroke="none" />
+  </Svg>
+)
+
+export const IconVolume: React.FC<IconProps> = (props) => (
+  <Svg {...props}>
+    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+    <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+  </Svg>
+)
+
+export const IconBellOff: React.FC<IconProps> = (props) => (
+  <Svg {...props}>
+    <path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5" />
+    <path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7" />
+    <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+    <line x1="2" y1="2" x2="22" y2="22" />
+  </Svg>
+)
+
+export const IconCleanUp: React.FC<IconProps> = (props) => (
+  <Svg {...props}>
+    <path d="M3 21h18" />
+    <path d="M7 21l2-9h6l2 9" />
+    <path d="M9 12V8a3 3 0 0 1 6 0v4" />
+    <path d="M12 3v2" />
+  </Svg>
+)
+
 

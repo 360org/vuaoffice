@@ -1,67 +1,459 @@
-import React, { useState } from 'react'
-import type { CalendarEvent } from '../../../../shared/types'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
+import type {
+  CalendarEvent,
+  CalendarFeed,
+  EmailAccount,
+  EmailAttachment,
+} from '../../../../shared/types'
+import {
+  buildIcsMeetingPayload,
+  expandCalendarEvents,
+} from '../../../../shared/mail-batch23-utils'
+import {
+  computeFreeBusySlots,
+  formatHourInTimezone,
+} from '../../../../shared/mail-batch24-utils'
 import {
   IconPlus,
   IconCalendar,
   IconClock,
   IconMapPin,
   IconTrash,
-  IconChevronDown,
-  IconChevronRight,
+  IconRefresh,
+  IconMail,
+  IconLink,
 } from '../common/MailIcons'
 
-const DEMO_EVENTS: CalendarEvent[] = [
-  {
-    id: 'ev_1',
-    title: 'Họp ban điều hành 360 CORP & VuaOffice Suite',
-    startIso: '2026-08-16T09:00:00.000Z',
-    endIso: '2026-08-16T10:30:00.000Z',
-    location: 'Phòng Họp Trực Tuyến / Hội trường A',
-    description:
-      'Rà soát tiến độ VuaOffice Mail v0.7.0 và kế hoạch ra mắt thị trường. Đánh giá tính năng đồng bộ SQLite offline và Fluent Ribbon UI.',
-    category: 'important',
-  },
-  {
-    id: 'ev_2',
-    title: 'Review kỹ thuật AI Engine & SQLite Storage',
-    startIso: '2026-08-16T14:00:00.000Z',
-    endIso: '2026-08-16T15:30:00.000Z',
-    location: 'Hệ thống VuaHethong Meet',
-    description:
-      'Tối ưu tốc độ truy vấn SQLite WAL và đồng bộ hàng đợi op_queue không gây block giao diện chính.',
-    category: 'work',
-  },
-  {
-    id: 'ev_3',
-    title: 'Gặp gỡ đối tác khách hàng Doanh nghiệp',
-    startIso: '2026-08-17T10:00:00.000Z',
-    endIso: '2026-08-17T11:30:00.000Z',
-    location: 'Trụ sở 360 CORP (Tầng 8)',
-    description:
-      'Trình diễn tính năng Offline Mail Client, PST/EML Import & AI Smart Summary trực tiếp cho khối văn phòng.',
-    category: 'personal',
-  },
-  {
-    id: 'ev_4',
-    title: 'Kiểm thử đồng bộ Op-Queue & Attachment Viewer',
-    startIso: '2026-08-18T15:00:00.000Z',
-    endIso: '2026-08-18T16:30:00.000Z',
-    location: 'Văn phòng R&D 360 CORP',
-    description:
-      'Kiểm tra mở tài liệu DOCX/PDF/XLSX đính kèm trực tiếp trong VuaOffice mà không cần cài phần mềm thứ 3.',
-    category: 'work',
-  },
-]
+interface CalendarViewProps {
+  activeAccountId: string
+  accounts: EmailAccount[]
+  onOpenEmail?: (emailId: string) => void
+  onSendInviteEmail?: (draft: {
+    to: string[]
+    subject: string
+    bodyHtml: string
+    attachments: EmailAttachment[]
+  }) => void
+  refreshTick?: number
+  /** E3: Múi giờ phụ hiển thị song song trên cột giờ (Dual Timezone). */
+  secondaryTimeZone?: string
+}
 
-const HOURS = Array.from({ length: 13 }, (_, i) => i + 8) // 08:00 to 20:00
+const HOURS = Array.from({ length: 13 }, (_, i) => i + 8) // 08:00 - 20:00
 
-export const CalendarView: React.FC = () => {
-  const [events, setEvents] = useState<CalendarEvent[]>(DEMO_EVENTS)
-  const [selectedEventId, setSelectedEventId] = useState<string>(DEMO_EVENTS[0].id)
+function toLocalDateInput(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}
+
+function toLocalTimeInput(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+function isSameLocalDay(a: Date, b: Date): boolean {
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  )
+}
+
+function buildIcsString(ev: CalendarEvent): string {
+  return buildIcsMeetingPayload(ev, 'REQUEST')
+}
+
+function buildRruleFromControls(freq: string, interval: number, count: number): string | undefined {
+  if (!freq || freq === 'NONE') return undefined
+  const parts = [`FREQ=${freq}`]
+  if (interval > 1) parts.push(`INTERVAL=${interval}`)
+  if (count > 0) parts.push(`COUNT=${count}`)
+  return parts.join(';')
+}
+
+function parseRruleToControls(rule?: string): { freq: string; interval: number; count: number } {
+  if (!rule) return { freq: 'NONE', interval: 1, count: 0 }
+  const map: Record<string, string> = {}
+  for (const part of rule.split(';')) {
+    const [k, v] = part.split('=')
+    if (k && v) map[k.trim().toUpperCase()] = v.trim().toUpperCase()
+  }
+  return {
+    freq: map.FREQ || 'NONE',
+    interval: Math.max(1, Number(map.INTERVAL) || 1),
+    count: Math.max(0, Number(map.COUNT) || 0),
+  }
+}
+
+const RSVP_LABEL: Record<string, { label: string; bg: string; fg: string }> = {
+  accepted: { label: 'Chấp nhận', bg: 'var(--mail-cat-green-soft)', fg: 'var(--mail-cat-green)' },
+  tentative: { label: 'Có thể', bg: 'var(--mail-primary-blue-soft)', fg: 'var(--mail-primary-blue)' },
+  declined: { label: 'Từ chối', bg: 'var(--mail-cat-red-soft)', fg: 'var(--mail-cat-red)' },
+  needs_action: { label: 'Chờ phản hồi', bg: 'var(--surface-subtle)', fg: 'var(--text-muted)' },
+}
+
+export const CalendarView: React.FC<CalendarViewProps> = ({
+  activeAccountId,
+  accounts,
+  onOpenEmail,
+  onSendInviteEmail,
+  refreshTick = 0,
+  secondaryTimeZone,
+}) => {
+  const [events, setEvents] = useState<CalendarEvent[]>([])
+  const [feeds, setFeeds] = useState<CalendarFeed[]>([])
+  const [selectedEventId, setSelectedEventId] = useState<string | null>(null)
   const [viewMode, setViewMode] = useState<'month' | 'week' | 'day'>('month')
-  const [currentDate, setCurrentDate] = useState<Date>(new Date(2026, 7, 16)) // Aug 16, 2026
+  const [currentDate, setCurrentDate] = useState<Date>(() => new Date())
+  const [statusMsg, setStatusMsg] = useState<string | null>(null)
 
-  const selectedEvent = events.find((e) => e.id === selectedEventId) || events[0] || null
+  // Modal tạo/sửa sự kiện
+  const [editorOpen, setEditorOpen] = useState(false)
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [evTitle, setEvTitle] = useState('')
+  const [evDate, setEvDate] = useState(() => toLocalDateInput(new Date()))
+  const [evStartTime, setEvStartTime] = useState('09:00')
+  const [evEndTime, setEvEndTime] = useState('10:00')
+  const [evLocation, setEvLocation] = useState('')
+  const [evMeetingUrl, setEvMeetingUrl] = useState('')
+  const [evAttendees, setEvAttendees] = useState('')
+  const [evOptionalAttendees, setEvOptionalAttendees] = useState('')
+  const [evCategory, setEvCategory] = useState<'work' | 'personal' | 'important'>('work')
+  const [evDescription, setEvDescription] = useState('')
+  const [evRecurrenceFreq, setEvRecurrenceFreq] = useState<string>('NONE')
+  const [evRecurrenceInterval, setEvRecurrenceInterval] = useState<number>(1)
+  const [evRecurrenceCount, setEvRecurrenceCount] = useState<number>(0)
+  const [evReminderMinutes, setEvReminderMinutes] = useState<number>(15)
+  const [selectedOccurrenceIso, setSelectedOccurrenceIso] = useState<string | null>(null)
+  const [sendingMeetingAction, setSendingMeetingAction] = useState(false)
+
+  // Modal đăng ký link iCal (.ics) & E3 CalDAV / Free-Busy
+  const [feedModalOpen, setFeedModalOpen] = useState(false)
+  const [feedName, setFeedName] = useState('')
+  const [feedUrl, setFeedUrl] = useState('')
+  const [syncingFeeds, setSyncingFeeds] = useState(false)
+  const [syncingCalDav, setSyncingCalDav] = useState(false)
+  const [showFreeBusy, setShowFreeBusy] = useState(false)
+
+  const handleSyncCalDav = async () => {
+    if (!window.vuaMail?.syncCalDav || syncingCalDav) return
+    setSyncingCalDav(true)
+    try {
+      const res = await window.vuaMail.syncCalDav()
+      await loadAll()
+      if (res.ok) {
+        setStatusMsg(`CalDAV: tải về ${res.pulled}, đẩy lên ${res.pushed} sự kiện.`)
+      } else {
+        setStatusMsg(res.errors?.[0] || 'Chưa cấu hình máy chủ CalDAV trong Cài đặt → Lịch.')
+      }
+    } catch (err: any) {
+      setStatusMsg(err?.message || 'Lỗi đồng bộ CalDAV.')
+    } finally {
+      setSyncingCalDav(false)
+    }
+  }
+
+  const todayFreeBusySlots = useMemo(
+    () =>
+      computeFreeBusySlots(events, toLocalDateInput(currentDate), {
+        startHour: 8,
+        endHour: 19,
+        slotMinutes: 60,
+        secondaryTimeZone,
+      }),
+    [events, currentDate, secondaryTimeZone],
+  )
+
+  const icsFileInputRef = useRef<HTMLInputElement>(null)
+
+  const loadAll = async () => {
+    if (!window.vuaMail?.getCalendarEvents) return
+    const [evList, feedList] = await Promise.all([
+      window.vuaMail.getCalendarEvents(activeAccountId),
+      window.vuaMail.getCalendarFeeds ? window.vuaMail.getCalendarFeeds() : Promise.resolve([]),
+    ])
+    setEvents(evList)
+    setFeeds(feedList)
+    setSelectedEventId((prev) =>
+      prev && evList.some((e) => e.id === prev) ? prev : evList[0]?.id || null,
+    )
+  }
+
+  useEffect(() => {
+    void loadAll()
+  }, [activeAccountId, refreshTick])
+
+  const selectedEvent = events.find((e) => e.id === selectedEventId) || null
+  const today = useMemo(() => new Date(), [])
+
+  const openNewEventModal = (baseDate?: Date) => {
+    const d = baseDate || currentDate
+    setEditingId(null)
+    setEvTitle('')
+    setEvDate(toLocalDateInput(d))
+    setEvStartTime('09:00')
+    setEvEndTime('10:00')
+    setEvLocation('')
+    setEvMeetingUrl('')
+    setEvAttendees('')
+    setEvOptionalAttendees('')
+    setEvCategory('work')
+    setEvDescription('')
+    setEvRecurrenceFreq('NONE')
+    setEvRecurrenceInterval(1)
+    setEvRecurrenceCount(0)
+    setEvReminderMinutes(15)
+    setEditorOpen(true)
+  }
+
+  const openEditEventModal = (ev: CalendarEvent) => {
+    const start = new Date(ev.startIso)
+    const end = new Date(ev.endIso)
+    const parsedRec = parseRruleToControls(ev.recurrenceRule)
+    setEditingId(ev.id)
+    setEvTitle(ev.title)
+    setEvDate(toLocalDateInput(start))
+    setEvStartTime(toLocalTimeInput(start))
+    setEvEndTime(toLocalTimeInput(end))
+    setEvLocation(ev.location || '')
+    setEvMeetingUrl(ev.meetingUrl || '')
+    setEvAttendees((ev.attendees || []).join(', '))
+    setEvOptionalAttendees((ev.optionalAttendees || []).join(', '))
+    setEvCategory(ev.category || 'work')
+    setEvDescription(ev.description || '')
+    setEvRecurrenceFreq(parsedRec.freq)
+    setEvRecurrenceInterval(parsedRec.interval)
+    setEvRecurrenceCount(parsedRec.count)
+    setEvReminderMinutes(typeof ev.reminderMinutes === 'number' ? ev.reminderMinutes : 15)
+    setEditorOpen(true)
+  }
+
+  const handleSaveEvent = async (sendInvite: boolean) => {
+    if (!evTitle.trim() || !window.vuaMail?.upsertCalendarEvent) return
+    const startDate = new Date(`${evDate}T${evStartTime || '09:00'}:00`)
+    const endDate = new Date(`${evDate}T${evEndTime || '10:00'}:00`)
+    if (endDate <= startDate) {
+      endDate.setTime(startDate.getTime() + 60 * 60 * 1000)
+    }
+    const attendeeList = evAttendees
+      .split(/[,;\s]+/)
+      .map((s) => s.trim())
+      .filter((s) => s.includes('@'))
+    const optionalList = evOptionalAttendees
+      .split(/[,;\s]+/)
+      .map((s) => s.trim())
+      .filter((s) => s.includes('@'))
+    const activeAcc =
+      accounts.find((a) => a.id === activeAccountId) ||
+      accounts.find((a) => a.isDefault) ||
+      accounts[0]
+
+    const existingEv = editingId ? events.find((e) => e.id === editingId) : undefined
+    const recurrenceRule = buildRruleFromControls(
+      evRecurrenceFreq,
+      evRecurrenceInterval,
+      evRecurrenceCount,
+    )
+
+    const saved = await window.vuaMail.upsertCalendarEvent({
+      id: editingId || undefined,
+      accountId: activeAcc?.id,
+      title: evTitle.trim(),
+      startIso: startDate.toISOString(),
+      endIso: endDate.toISOString(),
+      location: evLocation.trim() || undefined,
+      meetingUrl: evMeetingUrl.trim() || undefined,
+      organizer: activeAcc?.email,
+      attendees: attendeeList.length > 0 ? attendeeList : undefined,
+      optionalAttendees: optionalList.length > 0 ? optionalList : undefined,
+      attendeeStatuses: existingEv?.attendeeStatuses,
+      sequence: existingEv ? (existingEv.sequence || 0) + (sendInvite ? 1 : 0) : 0,
+      meetingStatus: existingEv?.meetingStatus || 'confirmed',
+      recurrenceRule,
+      exceptionDates: existingEv?.exceptionDates,
+      reminderMinutes: evReminderMinutes >= 0 ? evReminderMinutes : undefined,
+      reminderDismissed: false,
+      category: evCategory,
+      description: evDescription.trim() || undefined,
+    })
+    await loadAll()
+    setSelectedEventId(saved.id)
+    setEditorOpen(false)
+
+    const allInvitees = [...attendeeList, ...optionalList]
+    if (sendInvite && allInvitees.length > 0) {
+      if (window.vuaMail?.sendMeetingAction) {
+        setSendingMeetingAction(true)
+        try {
+          const res = await window.vuaMail.sendMeetingAction({
+            eventId: saved.id,
+            action: 'request',
+          })
+          await loadAll()
+          if (res.ok) {
+            setStatusMsg(
+              `Đã gửi lời mời iTIP (.ics) tới ${res.sentCount || allInvitees.length} khách mời.`,
+            )
+            return
+          }
+        } catch {
+          // Fallback mở khung soạn thư đính kèm .ics
+        } finally {
+          setSendingMeetingAction(false)
+        }
+      }
+      if (onSendInviteEmail) {
+        const icsContent = buildIcsString(saved)
+        const icsBase64 = btoa(unescape(encodeURIComponent(icsContent)))
+        onSendInviteEmail({
+          to: allInvitees,
+          subject: `${editingId ? 'Cập nhật lịch họp' : 'Lời mời họp'}: ${saved.title}`,
+          bodyHtml: `<p>Kính mời tham dự cuộc họp <strong>${saved.title}</strong>.</p><p>Thời gian: ${startDate.toLocaleString('vi-VN')} – ${endDate.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}</p>${saved.location ? `<p>Địa điểm: ${saved.location}</p>` : ''}${saved.meetingUrl ? `<p>Liên kết họp: <a href="${saved.meetingUrl}">${saved.meetingUrl}</a></p>` : ''}${saved.description ? `<p>${saved.description}</p>` : ''}`,
+          attachments: [
+            {
+              id: `ics_${Date.now()}`,
+              filename: 'invite.ics',
+              mimeType: 'text/calendar; method=REQUEST',
+              sizeBytes: icsContent.length,
+              contentBase64: icsBase64,
+            },
+          ],
+        })
+        setStatusMsg(`Đã lưu sự kiện và mở khung gửi lời mời .ics tới ${allInvitees.length} người.`)
+      }
+    } else {
+      setStatusMsg(`Đã lưu sự kiện "${saved.title}".`)
+    }
+  }
+
+  const handleMeetingAction = async (ev: CalendarEvent, action: 'request' | 'cancel') => {
+    if (!window.vuaMail?.sendMeetingAction) return
+    setSendingMeetingAction(true)
+    try {
+      const res = await window.vuaMail.sendMeetingAction({
+        eventId: ev.id,
+        action,
+      })
+      await loadAll()
+      setStatusMsg(
+        res.ok
+          ? action === 'cancel'
+            ? `Đã huỷ cuộc họp "${ev.title}" và gửi thông báo METHOD:CANCEL tới khách mời.`
+            : `Đã gửi cập nhật lịch họp "${ev.title}" (SEQUENCE ${(ev.sequence || 0) + 1}).`
+          : `Không thể gửi thông báo lịch: ${res.error || 'Chưa cấu hình tài khoản gửi thư'}`,
+      )
+    } finally {
+      setSendingMeetingAction(false)
+    }
+  }
+
+  const handleSkipSingleOccurrence = async (ev: CalendarEvent, occIso: string) => {
+    if (!window.vuaMail?.upsertCalendarEvent) return
+    const nextExceptions = Array.from(new Set([...(ev.exceptionDates || []), occIso]))
+    await window.vuaMail.upsertCalendarEvent({
+      ...ev,
+      exceptionDates: nextExceptions,
+    })
+    setSelectedOccurrenceIso(null)
+    await loadAll()
+    setStatusMsg(`Đã bỏ qua buổi họp ngày ${new Date(occIso).toLocaleDateString('vi-VN')} trong chuỗi lặp.`)
+  }
+
+  const handleDeleteEvent = async (id: string) => {
+    if (window.vuaMail?.deleteCalendarEvent) {
+      await window.vuaMail.deleteCalendarEvent(id)
+    }
+    await loadAll()
+  }
+
+  const handleAddFeed = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!feedUrl.trim() || !window.vuaMail?.addCalendarFeed) return
+    setSyncingFeeds(true)
+    try {
+      const res = await window.vuaMail.addCalendarFeed({
+        name: feedName.trim() || 'Lịch iCal đăng ký',
+        url: feedUrl.trim(),
+        accountId: activeAccountId !== 'all_accounts' ? activeAccountId : undefined,
+      })
+      setFeedName('')
+      setFeedUrl('')
+      setFeedModalOpen(false)
+      await loadAll()
+      setStatusMsg(
+        res.error
+          ? `Đã thêm lịch nhưng đồng bộ lỗi: ${res.error}`
+          : `Đã đăng ký lịch và nhập ${res.importedCount} sự kiện.`,
+      )
+    } finally {
+      setSyncingFeeds(false)
+    }
+  }
+
+  const handleSyncFeeds = async () => {
+    if (!window.vuaMail?.syncCalendarFeeds) return
+    setSyncingFeeds(true)
+    try {
+      const res = await window.vuaMail.syncCalendarFeeds()
+      await loadAll()
+      setStatusMsg(
+        res.errors.length > 0
+          ? `Đồng bộ ${res.syncedCount} sự kiện (lỗi: ${res.errors[0]})`
+          : `Đã đồng bộ xong ${res.syncedCount} sự kiện từ các nguồn lịch iCal.`,
+      )
+    } finally {
+      setSyncingFeeds(false)
+    }
+  }
+
+  const handleImportIcsFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file || !window.vuaMail?.importIcsText) return
+    const text = await file.text()
+    const imported = await window.vuaMail.importIcsText(text, {
+      accountId: activeAccountId !== 'all_accounts' ? activeAccountId : undefined,
+      calendarName: file.name.replace(/\.ics$/i, ''),
+    })
+    await loadAll()
+    setStatusMsg(`Đã nhập ${imported.length} sự kiện từ tệp ${file.name}.`)
+    e.target.value = ''
+  }
+
+  // Lưới tháng chính xác (bắt đầu từ Thứ 2, 42 ô = 6 tuần)
+  const monthGridDays = useMemo(() => {
+    const year = currentDate.getFullYear()
+    const month = currentDate.getMonth()
+    const firstOfMonth = new Date(year, month, 1)
+    const dow = firstOfMonth.getDay() // 0=CN..6=T7
+    const offset = dow === 0 ? 6 : dow - 1 // T2 = 0
+    const start = new Date(year, month, 1 - offset)
+    return Array.from({ length: 42 }, (_, i) => {
+      const d = new Date(start)
+      d.setDate(start.getDate() + i)
+      return d
+    })
+  }, [currentDate])
+
+  const weekDays = useMemo(() => {
+    const d = new Date(currentDate)
+    const day = d.getDay()
+    const diff = d.getDate() - day + (day === 0 ? -6 : 1)
+    const monday = new Date(d.getFullYear(), d.getMonth(), diff)
+    return Array.from({ length: 7 }, (_, i) => {
+      const w = new Date(monday)
+      w.setDate(monday.getDate() + i)
+      return w
+    })
+  }, [currentDate])
+
+  // Mở rộng sự kiện lặp lại (RRULE) cho toàn bộ khung thời gian đang xem (E2)
+  const visibleEvents = useMemo(() => {
+    const start = new Date(monthGridDays[0])
+    start.setHours(0, 0, 0, 0)
+    const end = new Date(monthGridDays[monthGridDays.length - 1])
+    end.setHours(23, 59, 59, 999)
+    return expandCalendarEvents(events, start, end)
+  }, [events, monthGridDays])
 
   const handlePrev = () => {
     const d = new Date(currentDate)
@@ -79,48 +471,13 @@ export const CalendarView: React.FC = () => {
     setCurrentDate(d)
   }
 
-  const handleToday = () => {
-    setCurrentDate(new Date(2026, 7, 16))
-  }
+  const categoryColor = (cat?: string) =>
+    cat === 'important'
+      ? { bg: 'var(--mail-cat-red-soft)', fg: 'var(--mail-cat-red)' }
+      : cat === 'personal'
+        ? { bg: 'var(--mail-cat-green-soft)', fg: 'var(--mail-cat-green)' }
+        : { bg: 'var(--mail-primary-blue-soft)', fg: 'var(--mail-primary-blue)' }
 
-  const handleAddEvent = () => {
-    const newTitle = prompt('Nhập tiêu đề sự kiện mới:')
-    if (!newTitle) return
-    const newEv: CalendarEvent = {
-      id: `ev_${Date.now()}`,
-      title: newTitle,
-      startIso: new Date(currentDate.getTime() + 1000 * 60 * 60 * 2).toISOString(),
-      endIso: new Date(currentDate.getTime() + 1000 * 60 * 60 * 3).toISOString(),
-      location: 'Văn phòng 360 CORP',
-      description: 'Sự kiện tạo từ VuaOffice Mail Calendar',
-      category: 'work',
-    }
-    setEvents((prev) => [newEv, ...prev])
-    setSelectedEventId(newEv.id)
-  }
-
-  const handleDeleteEvent = (id: string) => {
-    setEvents((prev) => prev.filter((e) => e.id !== id))
-    if (selectedEventId === id) {
-      const remaining = events.filter((e) => e.id !== id)
-      if (remaining.length > 0) setSelectedEventId(remaining[0].id)
-    }
-  }
-
-  // Calculate start of current week (Monday)
-  const getWeekDays = () => {
-    const d = new Date(currentDate)
-    const day = d.getDay()
-    const diff = d.getDate() - day + (day === 0 ? -6 : 1) // adjust when day is sunday
-    const monday = new Date(d.setDate(diff))
-    return Array.from({ length: 7 }, (_, i) => {
-      const wDay = new Date(monday)
-      wDay.setDate(monday.getDate() + i)
-      return wDay
-    })
-  }
-
-  const weekDays = getWeekDays()
   const formattedMonthYear = `Tháng ${currentDate.getMonth() + 1}, ${currentDate.getFullYear()}`
 
   return (
@@ -132,64 +489,64 @@ export const CalendarView: React.FC = () => {
         minHeight: 0,
         height: '100%',
         overflow: 'hidden',
-        backgroundColor: 'var(--surface, #ffffff)',
+        backgroundColor: 'var(--surface)',
       }}
     >
-      {/* Calendar Sidebar (Outlook Navigation Panel) */}
+      {/* Hidden ICS file picker */}
+      <input
+        ref={icsFileInputRef}
+        type="file"
+        accept=".ics,text/calendar"
+        style={{ display: 'none' }}
+        onChange={handleImportIcsFile}
+      />
+
+      {/* Sidebar */}
       <div
         style={{
-          width: '220px',
-          borderRight: '1px solid var(--border, #e3e6ea)',
-          backgroundColor: 'var(--surface-subtle, #f6f7f9)',
+          width: '235px',
+          borderRight: '1px solid var(--border)',
+          backgroundColor: 'var(--surface-subtle)',
           display: 'flex',
           flexDirection: 'column',
-          padding: '16px 12px',
-          gap: '14px',
+          padding: '14px 12px',
+          gap: '12px',
           flexShrink: 0,
           overflowY: 'auto',
         }}
       >
         <button
           type="button"
+          onClick={() => openNewEventModal()}
           style={{
-            backgroundColor: 'var(--mail-primary-blue, #0077cd)',
-            color: '#ffffff',
+            backgroundColor: 'var(--mail-primary-blue)',
+            color: 'var(--surface)',
             border: 'none',
             borderRadius: '6px',
-            padding: '10px 14px',
+            padding: '9px 12px',
             fontWeight: 600,
             fontSize: '13px',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: '8px',
-            boxShadow: '0 2px 6px rgba(0,119,205,0.25)',
+            gap: '6px',
           }}
-          onClick={handleAddEvent}
         >
           <IconPlus size={15} />
           <span>Sự kiện mới</span>
         </button>
 
-        {/* Mini Calendar Preview / Quick Switch */}
+        {/* Mini Calendar thật */}
         <div
           style={{
-            backgroundColor: 'var(--surface, #ffffff)',
-            border: '1px solid var(--border, #e3e6ea)',
+            backgroundColor: 'var(--surface)',
+            border: '1px solid var(--border)',
             borderRadius: '8px',
             padding: '10px',
           }}
         >
-          <div
-            style={{
-              fontSize: '12px',
-              fontWeight: 700,
-              color: 'var(--text-primary, #232425)',
-              marginBottom: '8px',
-              textAlign: 'center',
-            }}
-          >
+          <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text)', marginBottom: '8px', textAlign: 'center' }}>
             {formattedMonthYear}
           </div>
           <div
@@ -199,17 +556,13 @@ export const CalendarView: React.FC = () => {
               gap: '2px',
               textAlign: 'center',
               fontSize: '10px',
-              color: 'var(--text-muted, #878e96)',
+              color: 'var(--text-muted)',
               marginBottom: '4px',
             }}
           >
-            <div>T2</div>
-            <div>T3</div>
-            <div>T4</div>
-            <div>T5</div>
-            <div>T6</div>
-            <div>T7</div>
-            <div>CN</div>
+            {['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((d) => (
+              <div key={d}>{d}</div>
+            ))}
           </div>
           <div
             style={{
@@ -220,1091 +573,909 @@ export const CalendarView: React.FC = () => {
               fontSize: '11px',
             }}
           >
-            {Array.from({ length: 31 }).map((_, i) => {
-              const dNum = i + 1
-              const isToday = dNum === 16
+            {monthGridDays.map((day, idx) => {
+              const inMonth = day.getMonth() === currentDate.getMonth()
+              const isTodayCell = isSameLocalDay(day, today)
+              const isSelectedDay = isSameLocalDay(day, currentDate)
               return (
                 <div
-                  key={i}
-                  onClick={() => {
-                    const nd = new Date(currentDate)
-                    nd.setDate(dNum)
-                    setCurrentDate(nd)
-                  }}
+                  key={idx}
+                  onClick={() => setCurrentDate(new Date(day))}
                   style={{
                     padding: '3px 0',
                     borderRadius: '4px',
-                    backgroundColor: isToday ? 'var(--mail-primary-blue, #0077cd)' : 'transparent',
-                    color: isToday ? '#ffffff' : 'var(--text-primary, #232425)',
-                    fontWeight: isToday ? 700 : 400,
                     cursor: 'pointer',
+                    backgroundColor: isTodayCell
+                      ? 'var(--mail-primary-blue)'
+                      : isSelectedDay
+                        ? 'var(--mail-primary-blue-soft)'
+                        : 'transparent',
+                    color: isTodayCell
+                      ? 'var(--surface)'
+                      : inMonth
+                        ? 'var(--text)'
+                        : 'var(--text-muted)',
+                    fontWeight: isTodayCell || isSelectedDay ? 700 : 400,
                   }}
                 >
-                  {dNum}
+                  {day.getDate()}
                 </div>
               )
             })}
           </div>
         </div>
 
-        <div>
-          <div
-            style={{
-              fontSize: '11px',
-              fontWeight: 700,
-              color: 'var(--text-muted, #878e96)',
-              textTransform: 'uppercase',
-              marginBottom: '8px',
-              letterSpacing: '0.5px',
-            }}
-          >
-            Lịch của tôi
-          </div>
-          <label
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              fontSize: '12.5px',
-              color: 'var(--text-primary, #232425)',
-              cursor: 'pointer',
-              marginBottom: '8px',
-            }}
-          >
-            <input type="checkbox" defaultChecked />
-            <span>Lịch công tác VuaOffice</span>
-          </label>
-          <label
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              fontSize: '12.5px',
-              color: 'var(--text-primary, #232425)',
-              cursor: 'pointer',
-              marginBottom: '8px',
-            }}
-          >
-            <input type="checkbox" defaultChecked />
-            <span>Họp ban quản trị 360 CORP</span>
-          </label>
-          <label
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              fontSize: '12.5px',
-              color: 'var(--text-primary, #232425)',
-              cursor: 'pointer',
-            }}
-          >
-            <input type="checkbox" defaultChecked />
-            <span>Sinh nhật & Ngày lễ</span>
-          </label>
-        </div>
-
-        <div
-          style={{
-            borderTop: '1px solid var(--border, #e3e6ea)',
-            paddingTop: '12px',
-            marginTop: 'auto',
-          }}
-        >
-          <div
-            style={{
-              fontSize: '11px',
-              fontWeight: 700,
-              color: 'var(--text-muted, #878e96)',
-              textTransform: 'uppercase',
-              marginBottom: '8px',
-            }}
-          >
-            Phân loại màu sắc
-          </div>
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '6px',
-              fontSize: '12px',
-              color: 'var(--text-secondary, #606366)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span
-                style={{
-                  width: '10px',
-                  height: '10px',
-                  borderRadius: '2px',
-                  backgroundColor: 'var(--danger, #d13438)',
-                }}
-              />
-              <span>Khẩn cấp / Quan trọng</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span
-                style={{
-                  width: '10px',
-                  height: '10px',
-                  borderRadius: '2px',
-                  backgroundColor: 'var(--mail-primary-blue, #0077cd)',
-                }}
-              />
-              <span>Công việc / Họp dự án</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span
-                style={{
-                  width: '10px',
-                  height: '10px',
-                  borderRadius: '2px',
-                  backgroundColor: 'var(--mail-brand-green, #00ce2c)',
-                }}
-              />
-              <span>Cá nhân / Đối tác</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Calendar Board */}
-      <div
-        style={{
-          flex: 1,
-          minWidth: 0,
-          minHeight: 0,
-          display: 'flex',
-          flexDirection: 'column',
-          backgroundColor: 'var(--surface, #ffffff)',
-          overflow: 'hidden',
-        }}
-      >
-        {/* Calendar Header / Toolbar */}
-        <div
-          style={{
-            padding: '10px 16px',
-            borderBottom: '1px solid var(--border, #e3e6ea)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            backgroundColor: 'var(--surface, #ffffff)',
-            flexShrink: 0,
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            <h2
-              style={{
-                margin: 0,
-                fontSize: '16px',
-                fontWeight: 700,
-                color: 'var(--text-primary, #232425)',
-              }}
-            >
-              {formattedMonthYear}
-            </h2>
-            <div style={{ display: 'flex', gap: '4px' }}>
-              <button
-                type="button"
-                onClick={handlePrev}
-                style={{
-                  padding: '5px 9px',
-                  border: '1px solid var(--border, #e3e6ea)',
-                  background: 'var(--surface, #ffffff)',
-                  color: 'var(--text-primary, #232425)',
-                  borderRadius: '4px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                }}
-                title="Thời gian trước"
-              >
-                <span style={{ transform: 'rotate(90deg)', display: 'inline-block' }}>
-                  <IconChevronDown size={12} />
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={handleToday}
-                style={{
-                  padding: '5px 12px',
-                  border: '1px solid var(--border, #e3e6ea)',
-                  background: 'var(--surface, #ffffff)',
-                  color: 'var(--text-primary, #232425)',
-                  borderRadius: '4px',
-                  cursor: 'pointer',
-                  fontWeight: 600,
-                  fontSize: '12px',
-                }}
-              >
-                Hôm nay
-              </button>
-              <button
-                type="button"
-                onClick={handleNext}
-                style={{
-                  padding: '5px 9px',
-                  border: '1px solid var(--border, #e3e6ea)',
-                  background: 'var(--surface, #ffffff)',
-                  color: 'var(--text-primary, #232425)',
-                  borderRadius: '4px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                }}
-                title="Thời gian sau"
-              >
-                <IconChevronRight size={12} />
-              </button>
-            </div>
-          </div>
-
-          <div
-            style={{
-              display: 'flex',
-              gap: '4px',
-              backgroundColor: 'var(--surface-subtle, #f6f7f9)',
-              padding: '3px',
-              borderRadius: '6px',
-              border: '1px solid var(--border, #e3e6ea)',
-            }}
-          >
+        {/* Lịch đăng ký iCal & Nhập .ics */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+              Nguồn lịch iCal (.ics)
+            </span>
             <button
               type="button"
-              onClick={() => setViewMode('month')}
+              onClick={handleSyncFeeds}
+              disabled={syncingFeeds}
+              title="Đồng bộ các lịch đăng ký"
+              style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--mail-primary-blue)' }}
+            >
+              <IconRefresh size={13} />
+            </button>
+          </div>
+          {feeds.map((f) => (
+            <div
+              key={f.id}
               style={{
-                padding: '5px 14px',
-                borderRadius: '4px',
-                border: 'none',
-                background:
-                  viewMode === 'month' ? 'var(--mail-primary-blue, #0077cd)' : 'transparent',
-                color: viewMode === 'month' ? '#ffffff' : 'var(--text-primary, #232425)',
-                fontWeight: viewMode === 'month' ? 600 : 500,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '5px 8px',
+                borderRadius: '5px',
+                backgroundColor: 'var(--surface)',
+                border: '1px solid var(--border)',
                 fontSize: '12px',
+                color: 'var(--text)',
+              }}
+            >
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.name}</span>
+              <button
+                type="button"
+                onClick={async () => {
+                  if (window.vuaMail?.removeCalendarFeed) {
+                    await window.vuaMail.removeCalendarFeed(f.id)
+                    await loadAll()
+                  }
+                }}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}
+              >
+                <IconTrash size={12} />
+              </button>
+            </div>
+          ))}
+          <div style={{ display: 'flex', gap: '6px' }}>
+            <button
+              type="button"
+              onClick={() => setFeedModalOpen(true)}
+              style={{
+                flex: 1,
+                padding: '6px 8px',
+                borderRadius: '5px',
+                border: '1px solid var(--border)',
+                backgroundColor: 'var(--surface)',
+                color: 'var(--text)',
+                fontSize: '11.5px',
                 cursor: 'pointer',
               }}
             >
-              Tháng
+              + Link iCal
             </button>
             <button
               type="button"
-              onClick={() => setViewMode('week')}
+              onClick={() => icsFileInputRef.current?.click()}
               style={{
-                padding: '5px 14px',
-                borderRadius: '4px',
-                border: 'none',
-                background:
-                  viewMode === 'week' ? 'var(--mail-primary-blue, #0077cd)' : 'transparent',
-                color: viewMode === 'week' ? '#ffffff' : 'var(--text-primary, #232425)',
-                fontWeight: viewMode === 'week' ? 600 : 500,
-                fontSize: '12px',
+                flex: 1,
+                padding: '6px 8px',
+                borderRadius: '5px',
+                border: '1px solid var(--border)',
+                backgroundColor: 'var(--surface)',
+                color: 'var(--text)',
+                fontSize: '11.5px',
                 cursor: 'pointer',
               }}
             >
-              Tuần
+              Nhập .ics
+            </button>
+          </div>
+          <div style={{ display: 'flex', gap: '6px', marginTop: '4px' }}>
+            <button
+              type="button"
+              onClick={() => void handleSyncCalDav()}
+              disabled={syncingCalDav}
+              style={{
+                flex: 1,
+                padding: '6px 8px',
+                borderRadius: '5px',
+                border: '1px solid var(--border)',
+                backgroundColor: 'var(--surface)',
+                color: 'var(--text)',
+                fontSize: '11.5px',
+                cursor: 'pointer',
+              }}
+              title="Đồng bộ 2 chiều với máy chủ CalDAV (Nextcloud / iCloud / Fastmail)"
+            >
+              {syncingCalDav ? 'Đang đồng bộ...' : 'Đồng bộ CalDAV'}
             </button>
             <button
               type="button"
-              onClick={() => setViewMode('day')}
+              onClick={() => setShowFreeBusy((v) => !v)}
               style={{
-                padding: '5px 14px',
-                borderRadius: '4px',
-                border: 'none',
-                background:
-                  viewMode === 'day' ? 'var(--mail-primary-blue, #0077cd)' : 'transparent',
-                color: viewMode === 'day' ? '#ffffff' : 'var(--text-primary, #232425)',
-                fontWeight: viewMode === 'day' ? 600 : 500,
-                fontSize: '12px',
+                flex: 1,
+                padding: '6px 8px',
+                borderRadius: '5px',
+                border: showFreeBusy ? '1px solid var(--accent)' : '1px solid var(--border)',
+                backgroundColor: showFreeBusy ? 'var(--accent-soft)' : 'var(--surface)',
+                color: showFreeBusy ? 'var(--accent)' : 'var(--text)',
+                fontSize: '11.5px',
+                fontWeight: showFreeBusy ? 600 : 400,
                 cursor: 'pointer',
               }}
             >
-              Ngày
+              Giờ trống
             </button>
           </div>
-        </div>
-
-        {/* Dynamic View Content + Detail Pane */}
-        <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', overflow: 'hidden' }}>
-          {/* Calendar Grid / Schedule Area */}
-          <div
-            style={{
-              flex: 1,
-              minWidth: 0,
-              minHeight: 0,
-              display: 'flex',
-              flexDirection: 'column',
-              overflowY: 'auto',
-              backgroundColor: 'var(--surface, #ffffff)',
-            }}
-          >
-            {/* 1. MONTH VIEW */}
-            {viewMode === 'month' && (
-              <div
-                style={{
-                  flex: 1,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  padding: '12px',
-                  minHeight: 0,
-                }}
-              >
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(7, 1fr)',
-                    gap: '6px',
-                    textAlign: 'center',
-                    marginBottom: '6px',
-                    fontWeight: 600,
-                    fontSize: '12px',
-                    color: 'var(--text-muted, #878e96)',
-                  }}
-                >
-                  <div>Th 2</div>
-                  <div>Th 3</div>
-                  <div>Th 4</div>
-                  <div>Th 5</div>
-                  <div>Th 6</div>
-                  <div style={{ color: 'var(--mail-primary-blue, #0077cd)' }}>Th 7</div>
-                  <div style={{ color: 'var(--danger, #d13438)' }}>CN</div>
-                </div>
-
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(7, 1fr)',
-                    gridAutoRows: 'minmax(85px, 1fr)',
-                    gap: '6px',
-                    flex: 1,
-                  }}
-                >
-                  {Array.from({ length: 31 }).map((_, i) => {
-                    const dayNum = i + 1
-                    const dayEvents = events.filter(
-                      (e) => new Date(e.startIso).getDate() === dayNum,
-                    )
-                    const isToday = dayNum === 16
-
-                    return (
-                      <div
-                        key={i}
-                        onClick={() => {
-                          if (dayEvents.length > 0) {
-                            setSelectedEventId(dayEvents[0].id)
-                          }
-                        }}
-                        style={{
-                          border: isToday
-                            ? '2px solid var(--mail-primary-blue, #0077cd)'
-                            : '1px solid var(--border, #e3e6ea)',
-                          borderRadius: '6px',
-                          padding: '6px',
-                          backgroundColor: isToday
-                            ? 'var(--mail-primary-blue-soft, #e5f3fc)'
-                            : 'var(--surface, #ffffff)',
-                          display: 'flex',
-                          flexDirection: 'column',
-                          gap: '4px',
-                          overflow: 'hidden',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                          }}
-                        >
-                          <span
-                            style={{
-                              fontSize: '12px',
-                              fontWeight: isToday ? 700 : 600,
-                              color: isToday
-                                ? 'var(--mail-primary-blue, #0077cd)'
-                                : 'var(--text-primary, #232425)',
-                            }}
-                          >
-                            {dayNum}
-                          </span>
-                          {isToday && (
-                            <span
-                              style={{
-                                fontSize: '9px',
-                                fontWeight: 700,
-                                backgroundColor: 'var(--mail-primary-blue, #0077cd)',
-                                color: '#fff',
-                                padding: '1px 5px',
-                                borderRadius: '3px',
-                              }}
-                            >
-                              Hôm nay
-                            </span>
-                          )}
-                        </div>
-
-                        <div
-                          style={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: '3px',
-                            overflowY: 'auto',
-                            flex: 1,
-                          }}
-                        >
-                          {dayEvents.map((ev) => (
-                            <div
-                              key={ev.id}
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                setSelectedEventId(ev.id)
-                              }}
-                              style={{
-                                backgroundColor:
-                                  ev.category === 'important'
-                                    ? 'var(--danger, #d13438)'
-                                    : ev.category === 'personal'
-                                      ? 'var(--mail-brand-green, #00ce2c)'
-                                      : 'var(--mail-primary-blue, #0077cd)',
-                                color: '#fff',
-                                fontSize: '11px',
-                                padding: '3px 6px',
-                                borderRadius: '4px',
-                                whiteSpace: 'nowrap',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                cursor: 'pointer',
-                                fontWeight: selectedEventId === ev.id ? 700 : 500,
-                                boxShadow:
-                                  selectedEventId === ev.id
-                                    ? '0 0 0 2px #fff, 0 0 0 3.5px var(--mail-primary-blue, #0077cd)'
-                                    : 'none',
-                              }}
-                              title={`${ev.title} (${new Date(ev.startIso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})`}
-                            >
-                              {new Date(ev.startIso).toLocaleTimeString([], {
-                                hour: '2-digit',
-                                minute: '2-digit',
-                              })}{' '}
-                              {ev.title}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
+          {showFreeBusy && (
+            <div
+              style={{
+                marginTop: '6px',
+                padding: '8px',
+                borderRadius: '6px',
+                border: '1px solid var(--border)',
+                backgroundColor: 'var(--surface)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '4px',
+              }}
+            >
+              <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-secondary)' }}>
+                Khung giờ ({currentDate.toLocaleDateString('vi-VN')})
               </div>
-            )}
-
-            {/* 2. WEEK VIEW */}
-            {viewMode === 'week' && (
-              <div
-                style={{
-                  flex: 1,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  padding: '12px',
-                  minHeight: 0,
-                }}
-              >
+              {todayFreeBusySlots.map((slot) => (
                 <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: '50px repeat(7, 1fr)',
-                    borderBottom: '1px solid var(--border, #e3e6ea)',
-                    paddingBottom: '6px',
-                  }}
-                >
-                  <div
-                    style={{
-                      fontSize: '11px',
-                      fontWeight: 600,
-                      color: 'var(--text-muted, #878e96)',
-                      textAlign: 'center',
-                    }}
-                  >
-                    Giờ
-                  </div>
-                  {weekDays.map((wDay, idx) => {
-                    const isToday = wDay.getDate() === 16
-                    return (
-                      <div key={idx} style={{ textAlign: 'center' }}>
-                        <div style={{ fontSize: '11px', color: 'var(--text-muted, #878e96)' }}>
-                          Th {idx + 2 > 7 ? 'CN' : idx + 2}
-                        </div>
-                        <div
-                          style={{
-                            fontSize: '13px',
-                            fontWeight: isToday ? 700 : 600,
-                            color: isToday
-                              ? 'var(--mail-primary-blue, #0077cd)'
-                              : 'var(--text-primary, #232425)',
-                          }}
-                        >
-                          {wDay.getDate()}/{wDay.getMonth() + 1} {isToday && '•'}
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
-
-                <div
-                  style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}
-                >
-                  {HOURS.map((hour) => (
-                    <div
-                      key={hour}
-                      style={{
-                        display: 'grid',
-                        gridTemplateColumns: '50px repeat(7, 1fr)',
-                        minHeight: '52px',
-                        borderBottom: '1px solid var(--border-subtle, #efefef)',
-                      }}
-                    >
-                      <div
-                        style={{
-                          fontSize: '11px',
-                          color: 'var(--text-muted, #878e96)',
-                          textAlign: 'center',
-                          paddingTop: '4px',
-                        }}
-                      >
-                        {hour.toString().padStart(2, '0')}:00
-                      </div>
-                      {weekDays.map((wDay, dayIdx) => {
-                        const dayEvents = events.filter((e) => {
-                          const evDate = new Date(e.startIso)
-                          return evDate.getDate() === wDay.getDate() && evDate.getHours() === hour
-                        })
-
-                        return (
-                          <div
-                            key={dayIdx}
-                            style={{
-                              borderLeft: '1px solid var(--border, #e3e6ea)',
-                              padding: '2px 4px',
-                              position: 'relative',
-                            }}
-                          >
-                            {dayEvents.map((ev) => (
-                              <div
-                                key={ev.id}
-                                onClick={() => setSelectedEventId(ev.id)}
-                                style={{
-                                  backgroundColor:
-                                    ev.category === 'important'
-                                      ? 'var(--danger, #d13438)'
-                                      : ev.category === 'personal'
-                                        ? 'var(--mail-brand-green, #00ce2c)'
-                                        : 'var(--mail-primary-blue, #0077cd)',
-                                  color: '#fff',
-                                  borderRadius: '4px',
-                                  padding: '4px 6px',
-                                  fontSize: '11px',
-                                  cursor: 'pointer',
-                                  marginBottom: '2px',
-                                  boxShadow:
-                                    selectedEventId === ev.id
-                                      ? '0 0 0 2px #fff, 0 0 0 3px var(--mail-primary-blue, #0077cd)'
-                                      : 'none',
-                                }}
-                              >
-                                <div
-                                  style={{
-                                    fontWeight: 600,
-                                    overflow: 'hidden',
-                                    textOverflow: 'ellipsis',
-                                    whiteSpace: 'nowrap',
-                                  }}
-                                >
-                                  {ev.title}
-                                </div>
-                                <div
-                                  style={{
-                                    fontSize: '9.5px',
-                                    opacity: 0.9,
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: '3px',
-                                  }}
-                                >
-                                  <IconMapPin size={10} /> {ev.location}
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        )
-                      })}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* 3. DAY VIEW */}
-            {viewMode === 'day' && (
-              <div
-                style={{
-                  flex: 1,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  padding: '16px',
-                  minHeight: 0,
-                }}
-              >
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '12px',
-                    marginBottom: '14px',
-                    borderBottom: '1px solid var(--border, #e3e6ea)',
-                    paddingBottom: '8px',
-                  }}
-                >
-                  <div
-                    style={{
-                      fontSize: '26px',
-                      fontWeight: 800,
-                      color: 'var(--mail-primary-blue, #0077cd)',
-                    }}
-                  >
-                    {currentDate.getDate()}
-                  </div>
-                  <div>
-                    <div
-                      style={{
-                        fontSize: '15px',
-                        fontWeight: 700,
-                        color: 'var(--text-primary, #232425)',
-                      }}
-                    >
-                      Thứ {currentDate.getDay() === 0 ? 'Chủ Nhật' : currentDate.getDay() + 1},{' '}
-                      {currentDate.toLocaleDateString('vi-VN')}
-                    </div>
-                    <div style={{ fontSize: '12px', color: 'var(--text-muted, #878e96)' }}>
-                      Có{' '}
-                      {
-                        events.filter(
-                          (e) => new Date(e.startIso).getDate() === currentDate.getDate(),
-                        ).length
-                      }{' '}
-                      sự kiện được lên lịch
-                    </div>
-                  </div>
-                </div>
-
-                <div
-                  style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}
-                >
-                  {HOURS.map((hour) => {
-                    const hourEvents = events.filter((e) => {
-                      const evDate = new Date(e.startIso)
-                      return (
-                        evDate.getDate() === currentDate.getDate() && evDate.getHours() === hour
-                      )
-                    })
-
-                    return (
-                      <div
-                        key={hour}
-                        style={{
-                          display: 'flex',
-                          gap: '12px',
-                          minHeight: '56px',
-                          borderBottom: '1px solid var(--border-subtle, #efefef)',
-                          padding: '4px 0',
-                        }}
-                      >
-                        <div
-                          style={{
-                            width: '50px',
-                            fontSize: '11px',
-                            fontWeight: 600,
-                            color: 'var(--text-muted, #878e96)',
-                            textAlign: 'right',
-                          }}
-                        >
-                          {hour.toString().padStart(2, '0')}:00
-                        </div>
-                        <div
-                          style={{
-                            flex: 1,
-                            borderLeft: '2px solid var(--mail-primary-blue, #0077cd)',
-                            paddingLeft: '10px',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: '4px',
-                          }}
-                        >
-                          {hourEvents.length > 0 ? (
-                            hourEvents.map((ev) => (
-                              <div
-                                key={ev.id}
-                                onClick={() => setSelectedEventId(ev.id)}
-                                style={{
-                                  backgroundColor:
-                                    selectedEventId === ev.id
-                                      ? 'var(--mail-primary-blue-soft, #e5f3fc)'
-                                      : 'var(--surface-subtle, #f6f7f9)',
-                                  border: '1px solid var(--border, #e3e6ea)',
-                                  borderLeft: `4px solid ${ev.category === 'important' ? 'var(--danger, #d13438)' : ev.category === 'personal' ? 'var(--mail-brand-green, #00ce2c)' : 'var(--mail-primary-blue, #0077cd)'}`,
-                                  borderRadius: '6px',
-                                  padding: '8px 12px',
-                                  cursor: 'pointer',
-                                }}
-                              >
-                                <div
-                                  style={{
-                                    display: 'flex',
-                                    justifyContent: 'space-between',
-                                    alignItems: 'center',
-                                  }}
-                                >
-                                  <span
-                                    style={{
-                                      fontWeight: 700,
-                                      fontSize: '12.5px',
-                                      color: 'var(--text-primary, #232425)',
-                                    }}
-                                  >
-                                    {ev.title}
-                                  </span>
-                                  <span
-                                    style={{
-                                      fontSize: '11px',
-                                      color: 'var(--text-muted, #878e96)',
-                                      display: 'inline-flex',
-                                      alignItems: 'center',
-                                      gap: '3px',
-                                    }}
-                                  >
-                                    <IconClock size={11} />{' '}
-                                    {new Date(ev.startIso).toLocaleTimeString([], {
-                                      hour: '2-digit',
-                                      minute: '2-digit',
-                                    })}{' '}
-                                    -{' '}
-                                    {new Date(ev.endIso).toLocaleTimeString([], {
-                                      hour: '2-digit',
-                                      minute: '2-digit',
-                                    })}
-                                  </span>
-                                </div>
-                                <div
-                                  style={{
-                                    fontSize: '11.5px',
-                                    color: 'var(--text-secondary, #606366)',
-                                    marginTop: '3px',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: '4px',
-                                  }}
-                                >
-                                  <IconMapPin size={11} /> {ev.location}
-                                </div>
-                              </div>
-                            ))
-                          ) : (
-                            <div
-                              style={{
-                                fontSize: '11.5px',
-                                color: 'var(--text-muted, #878e96)',
-                                fontStyle: 'italic',
-                                paddingTop: '4px',
-                              }}
-                            >
-                              (Trống lịch)
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Right Detail Pane (Outlook Event Inspector) */}
-          <div
-            style={{
-              width: '320px',
-              borderLeft: '1px solid var(--border, #e3e6ea)',
-              padding: '18px 16px',
-              backgroundColor: 'var(--surface-subtle, #f6f7f9)',
-              overflowY: 'auto',
-              flexShrink: 0,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '16px',
-            }}
-          >
-            {/* Active Selected Event Card */}
-            {selectedEvent ? (
-              <div
-                style={{
-                  padding: '16px',
-                  borderRadius: '8px',
-                  backgroundColor: 'var(--surface, #ffffff)',
-                  border: '1px solid var(--border, #e3e6ea)',
-                  boxShadow: '0 2px 6px rgba(0,0,0,0.04)',
-                }}
-              >
-                <div
+                  key={slot.startIso}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    marginBottom: '8px',
+                    fontSize: '11px',
+                    padding: '2px 5px',
+                    borderRadius: '4px',
+                    backgroundColor:
+                      slot.status === 'busy'
+                        ? 'var(--mail-warning-bg)'
+                        : 'var(--mail-cat-green-soft)',
+                    color:
+                      slot.status === 'busy' ? 'var(--mail-warning)' : 'var(--mail-cat-green)',
                   }}
+                  title={slot.conflictTitles.join(', ') || 'Khung giờ rảnh'}
                 >
-                  <span
-                    style={{
-                      fontSize: '10.5px',
-                      fontWeight: 700,
-                      textTransform: 'uppercase',
-                      padding: '2px 8px',
-                      borderRadius: '10px',
-                      backgroundColor:
-                        selectedEvent.category === 'important'
-                          ? '#fee2e2'
-                          : selectedEvent.category === 'personal'
-                            ? '#dcfce7'
-                            : '#e0f2fe',
-                      color:
-                        selectedEvent.category === 'important'
-                          ? '#b91c1c'
-                          : selectedEvent.category === 'personal'
-                            ? '#15803d'
-                            : '#0369a1',
-                    }}
-                  >
-                    {selectedEvent.category === 'important'
-                      ? 'Quan trọng'
-                      : selectedEvent.category === 'personal'
-                        ? 'Cá nhân'
-                        : 'Công việc'}
+                  <span>
+                    {slot.label}
+                    {slot.secondaryLabel ? ` (${slot.secondaryLabel})` : ''}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteEvent(selectedEvent.id)}
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      color: 'var(--danger, #d13438)',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                    }}
-                    title="Xoá sự kiện này"
-                  >
-                    <IconTrash size={14} />
-                  </button>
+                  <span>{slot.status === 'busy' ? 'Bận' : 'Rảnh'}</span>
                 </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
 
-                <h3
-                  style={{
-                    margin: '0 0 10px 0',
-                    fontSize: '15px',
-                    fontWeight: 700,
-                    color: 'var(--text-primary, #232425)',
-                    lineHeight: '1.4',
-                  }}
-                >
-                  {selectedEvent.title}
-                </h3>
+      {/* Main Calendar Area */}
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, borderRight: '1px solid var(--border)' }}>
+        <div
+          style={{
+            padding: '12px 16px',
+            borderBottom: '1px solid var(--border)',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '10px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <button
+              type="button"
+              onClick={() => setCurrentDate(new Date())}
+              style={{
+                padding: '5px 10px',
+                borderRadius: '5px',
+                border: '1px solid var(--border)',
+                backgroundColor: 'var(--surface)',
+                color: 'var(--text)',
+                fontSize: '12px',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              Hôm nay
+            </button>
+            <button
+              type="button"
+              onClick={handlePrev}
+              style={{ padding: '5px 9px', borderRadius: '5px', border: '1px solid var(--border)', backgroundColor: 'var(--surface)', color: 'var(--text)', cursor: 'pointer' }}
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              onClick={handleNext}
+              style={{ padding: '5px 9px', borderRadius: '5px', border: '1px solid var(--border)', backgroundColor: 'var(--surface)', color: 'var(--text)', cursor: 'pointer' }}
+            >
+              ›
+            </button>
+            <span style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text)', marginLeft: '4px' }}>
+              {viewMode === 'day'
+                ? currentDate.toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })
+                : formattedMonthYear}
+            </span>
+          </div>
 
-                <div
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '6px',
-                    fontSize: '12px',
-                    color: 'var(--text-secondary, #606366)',
-                    marginBottom: '14px',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <IconCalendar size={13} color="var(--mail-primary-blue, #0077cd)" />
-                    <span>
-                      {new Date(selectedEvent.startIso).toLocaleDateString('vi-VN', {
-                        weekday: 'long',
-                        year: 'numeric',
-                        month: 'long',
-                        day: 'numeric',
-                      })}
-                    </span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <IconClock size={13} color="var(--mail-primary-blue, #0077cd)" />
-                    <span style={{ fontWeight: 600, color: 'var(--text-primary, #232425)' }}>
-                      {new Date(selectedEvent.startIso).toLocaleTimeString([], {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}{' '}
-                      -{' '}
-                      {new Date(selectedEvent.endIso).toLocaleTimeString([], {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <IconMapPin size={13} color="var(--mail-primary-blue, #0077cd)" />
-                    <span>{selectedEvent.location}</span>
-                  </div>
-                </div>
-
-                <div
-                  style={{
-                    borderTop: '1px solid var(--border-subtle, #efefef)',
-                    paddingTop: '10px',
-                    marginBottom: '14px',
-                  }}
-                >
-                  <div
-                    style={{
-                      fontSize: '11px',
-                      fontWeight: 700,
-                      color: 'var(--text-muted, #878e96)',
-                      textTransform: 'uppercase',
-                      marginBottom: '4px',
-                    }}
-                  >
-                    Nội dung ghi chú:
-                  </div>
-                  <p
-                    style={{
-                      fontSize: '12px',
-                      color: 'var(--text-primary, #232425)',
-                      margin: 0,
-                      lineHeight: '1.5',
-                      whiteSpace: 'pre-wrap',
-                    }}
-                  >
-                    {selectedEvent.description || 'Không có ghi chú thêm.'}
-                  </p>
-                </div>
-
-                {/* Quick Event Actions */}
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  <button
-                    type="button"
-                    onClick={() => alert(`Đang mở phòng họp: ${selectedEvent.location}`)}
-                    style={{
-                      flex: 1,
-                      backgroundColor: 'var(--mail-primary-blue, #0077cd)',
-                      color: '#ffffff',
-                      border: 'none',
-                      borderRadius: '5px',
-                      padding: '7px 10px',
-                      fontSize: '11.5px',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    Tham gia họp
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      alert(`Đã gửi thông báo nhắc lịch cho sự kiện: ${selectedEvent.title}`)
-                    }
-                    style={{
-                      flex: 1,
-                      backgroundColor: 'var(--surface, #ffffff)',
-                      color: 'var(--text-primary, #232425)',
-                      border: '1px solid var(--border, #e3e6ea)',
-                      borderRadius: '5px',
-                      padding: '7px 10px',
-                      fontSize: '11.5px',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    Gửi thư mời
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div
+          <div style={{ display: 'flex', gap: '4px', backgroundColor: 'var(--surface-subtle)', padding: '3px', borderRadius: '6px' }}>
+            {(['month', 'week', 'day'] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => setViewMode(m)}
                 style={{
-                  padding: '20px',
-                  textAlign: 'center',
-                  color: 'var(--text-muted, #878e96)',
+                  padding: '4px 10px',
+                  borderRadius: '4px',
+                  border: 'none',
                   fontSize: '12px',
+                  fontWeight: viewMode === m ? 600 : 400,
+                  cursor: 'pointer',
+                  backgroundColor: viewMode === m ? 'var(--surface)' : 'transparent',
+                  color: viewMode === m ? 'var(--mail-primary-blue)' : 'var(--text-secondary)',
                 }}
               >
-                Chọn một sự kiện trên lịch để xem chi tiết.
-              </div>
-            )}
+                {m === 'month' ? 'Tháng' : m === 'week' ? 'Tuần' : 'Ngày'}
+              </button>
+            ))}
+          </div>
+        </div>
 
-            {/* List of upcoming events */}
-            <div>
-              <h4
-                style={{
-                  margin: '0 0 10px 0',
-                  fontSize: '12.5px',
-                  fontWeight: 700,
-                  color: 'var(--text-primary, #232425)',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.5px',
-                }}
-              >
-                Tất cả sự kiện ({events.length})
-              </h4>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                {events.map((ev) => (
+        {statusMsg && (
+          <div
+            style={{
+              padding: '6px 16px',
+              backgroundColor: 'var(--mail-primary-blue-soft)',
+              color: 'var(--mail-primary-blue)',
+              fontSize: '12px',
+              display: 'flex',
+              justifyContent: 'space-between',
+            }}
+          >
+            <span>{statusMsg}</span>
+            <button
+              type="button"
+              onClick={() => setStatusMsg(null)}
+              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', fontWeight: 600 }}
+            >
+              Đóng
+            </button>
+          </div>
+        )}
+
+        {/* Month View */}
+        {viewMode === 'month' && (
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(7, 1fr)',
+                borderBottom: '1px solid var(--border)',
+                backgroundColor: 'var(--surface-subtle)',
+                fontSize: '11.5px',
+                fontWeight: 600,
+                color: 'var(--text-secondary)',
+                textAlign: 'center',
+                padding: '6px 0',
+              }}
+            >
+              {['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'].map((d) => (
+                <div key={d}>{d}</div>
+              ))}
+            </div>
+            <div
+              style={{
+                flex: 1,
+                display: 'grid',
+                gridTemplateColumns: 'repeat(7, 1fr)',
+                gridTemplateRows: 'repeat(6, 1fr)',
+                minHeight: 0,
+              }}
+            >
+              {monthGridDays.map((day, idx) => {
+                const dayEvents = visibleEvents.filter((ev) => isSameLocalDay(new Date(ev.startIso), day))
+                const inMonth = day.getMonth() === currentDate.getMonth()
+                const isTodayCell = isSameLocalDay(day, today)
+                return (
                   <div
-                    key={ev.id}
-                    onClick={() => setSelectedEventId(ev.id)}
+                    key={idx}
+                    onDoubleClick={() => openNewEventModal(day)}
                     style={{
-                      padding: '10px 12px',
-                      borderRadius: '6px',
-                      border: '1px solid var(--border, #e3e6ea)',
-                      backgroundColor:
-                        selectedEventId === ev.id
-                          ? 'var(--mail-primary-blue-soft, #e5f3fc)'
-                          : 'var(--surface, #ffffff)',
-                      borderLeft: `3px solid ${selectedEventId === ev.id ? 'var(--mail-primary-blue, #0077cd)' : 'transparent'}`,
-                      cursor: 'pointer',
-                      transition: 'all 0.12s ease',
+                      borderRight: '1px solid var(--border)',
+                      borderBottom: '1px solid var(--border)',
+                      padding: '4px 6px',
+                      overflowY: 'auto',
+                      backgroundColor: inMonth ? 'var(--surface)' : 'var(--surface-subtle)',
                     }}
                   >
                     <div
                       style={{
-                        fontWeight: 600,
-                        fontSize: '12px',
-                        color: 'var(--text-primary, #232425)',
-                        marginBottom: '3px',
-                      }}
-                    >
-                      {ev.title}
-                    </div>
-                    <div
-                      style={{
-                        fontSize: '10.5px',
-                        color: 'var(--text-muted, #878e96)',
+                        fontSize: '11.5px',
+                        fontWeight: isTodayCell ? 700 : 500,
+                        color: isTodayCell ? 'var(--surface)' : inMonth ? 'var(--text)' : 'var(--text-muted)',
+                        backgroundColor: isTodayCell ? 'var(--mail-primary-blue)' : 'transparent',
+                        width: '22px',
+                        height: '22px',
+                        borderRadius: '50%',
                         display: 'flex',
                         alignItems: 'center',
-                        gap: '4px',
+                        justifyContent: 'center',
+                        marginBottom: '4px',
                       }}
                     >
-                      <IconCalendar size={11} /> {new Date(ev.startIso).toLocaleDateString('vi-VN')}{' '}
-                      •{' '}
-                      {new Date(ev.startIso).toLocaleTimeString([], {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
+                      {day.getDate()}
                     </div>
+                    {dayEvents.map((ev) => {
+                      const c = categoryColor(ev.category)
+                      const isCancelled = ev.meetingStatus === 'cancelled'
+                      return (
+                        <div
+                          key={`${ev.id}_${ev.startIso}`}
+                          onClick={() => {
+                            setSelectedEventId(ev.id)
+                            setSelectedOccurrenceIso(ev.recurrenceRule ? ev.startIso : null)
+                          }}
+                          style={{
+                            fontSize: '11px',
+                            padding: '2px 5px',
+                            borderRadius: '4px',
+                            marginBottom: '2px',
+                            cursor: 'pointer',
+                            backgroundColor: c.bg,
+                            color: c.fg,
+                            fontWeight: 600,
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            textDecoration: isCancelled ? 'line-through' : 'none',
+                            opacity: isCancelled ? 0.6 : 1,
+                            outline: selectedEventId === ev.id ? `1.5px solid ${c.fg}` : 'none',
+                          }}
+                        >
+                          {ev.recurrenceRule ? '↻ ' : ''}
+                          {toLocalTimeInput(new Date(ev.startIso))} {ev.title}
+                        </div>
+                      )
+                    })}
                   </div>
-                ))}
+                )
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Week / Day View */}
+        {(viewMode === 'week' || viewMode === 'day') && (
+          <div style={{ flex: 1, overflowY: 'auto' }}>
+            {(() => {
+              const cols = viewMode === 'week' ? weekDays : [currentDate]
+              return (
+                <div style={{ display: 'grid', gridTemplateColumns: `64px repeat(${cols.length}, 1fr)` }}>
+                  <div style={{ borderBottom: '1px solid var(--border)' }} />
+                  {cols.map((d, i) => (
+                    <div
+                      key={i}
+                      style={{
+                        padding: '8px',
+                        textAlign: 'center',
+                        borderBottom: '1px solid var(--border)',
+                        borderLeft: '1px solid var(--border)',
+                        fontSize: '12px',
+                        fontWeight: isSameLocalDay(d, today) ? 700 : 500,
+                        color: isSameLocalDay(d, today) ? 'var(--mail-primary-blue)' : 'var(--text)',
+                      }}
+                    >
+                      {d.toLocaleDateString('vi-VN', { weekday: 'short', day: '2-digit', month: '2-digit' })}
+                    </div>
+                  ))}
+                  {HOURS.map((h) => (
+                    <React.Fragment key={h}>
+                      <div
+                        style={{
+                          padding: '6px 8px',
+                          fontSize: '11px',
+                          color: 'var(--text-muted)',
+                          borderBottom: '1px solid var(--border)',
+                          textAlign: 'right',
+                        }}
+                      >
+                        <div>{String(h).padStart(2, '0')}:00</div>
+                        {secondaryTimeZone && (() => {
+                          const refDate = new Date(currentDate)
+                          refDate.setHours(h, 0, 0, 0)
+                          return (
+                            <div style={{ fontSize: '9.5px', opacity: 0.78 }}>
+                              {formatHourInTimezone(refDate, secondaryTimeZone)}
+                            </div>
+                          )
+                        })()}
+                      </div>
+                      {cols.map((d, ci) => {
+                        const slotEvents = visibleEvents.filter((ev) => {
+                          const s = new Date(ev.startIso)
+                          return isSameLocalDay(s, d) && s.getHours() === h
+                        })
+                        return (
+                          <div
+                            key={ci}
+                            onDoubleClick={() => {
+                              const copy = new Date(d)
+                              copy.setHours(h, 0, 0, 0)
+                              openNewEventModal(copy)
+                            }}
+                            style={{
+                              minHeight: '44px',
+                              padding: '2px 4px',
+                              borderLeft: '1px solid var(--border)',
+                              borderBottom: '1px solid var(--border)',
+                            }}
+                          >
+                            {slotEvents.map((ev) => {
+                              const c = categoryColor(ev.category)
+                              return (
+                                <div
+                                  key={`${ev.id}_${ev.startIso}`}
+                                  onClick={() => {
+                                    setSelectedEventId(ev.id)
+                                    setSelectedOccurrenceIso(ev.recurrenceRule ? ev.startIso : null)
+                                  }}
+                                  style={{
+                                    fontSize: '11px',
+                                    padding: '3px 6px',
+                                    borderRadius: '4px',
+                                    backgroundColor: c.bg,
+                                    color: c.fg,
+                                    fontWeight: 600,
+                                    cursor: 'pointer',
+                                    marginBottom: '2px',
+                                    textDecoration: ev.meetingStatus === 'cancelled' ? 'line-through' : 'none',
+                                  }}
+                                >
+                                  {ev.recurrenceRule ? '↻ ' : ''}
+                                  {ev.title}
+                                </div>
+                              )
+                            })}
+                          </div>
+                        )
+                      })}
+                    </React.Fragment>
+                  ))}
+                </div>
+              )
+            })()}
+          </div>
+        )}
+      </div>
+
+      {/* Right Event Detail Pane */}
+      <div
+        style={{
+          width: '300px',
+          padding: '16px',
+          backgroundColor: 'var(--surface-subtle)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '12px',
+          flexShrink: 0,
+          overflowY: 'auto',
+        }}
+      >
+        {selectedEvent ? (
+          <>
+            <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text)' }}>
+              {selectedEvent.title}
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12.5px', color: 'var(--text-secondary)' }}>
+              <IconClock size={14} />
+              <span>
+                {new Date(selectedEvent.startIso).toLocaleString('vi-VN', {
+                  day: '2-digit',
+                  month: '2-digit',
+                  year: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}{' '}
+                –{' '}
+                {new Date(selectedEvent.endIso).toLocaleTimeString('vi-VN', {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}
+              </span>
+            </div>
+            {selectedEvent.location && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12.5px', color: 'var(--text-secondary)' }}>
+                <IconMapPin size={14} />
+                <span>{selectedEvent.location}</span>
               </div>
+            )}
+            {selectedEvent.meetingUrl && (
+              <a
+                href={selectedEvent.meetingUrl}
+                target="_blank"
+                rel="noreferrer"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '7px 10px',
+                  borderRadius: '6px',
+                  backgroundColor: 'var(--mail-primary-blue-soft)',
+                  color: 'var(--mail-primary-blue)',
+                  fontWeight: 600,
+                  fontSize: '12.5px',
+                  textDecoration: 'none',
+                }}
+              >
+                <IconLink size={14} />
+                <span>Tham gia cuộc họp trực tuyến</span>
+              </a>
+            )}
+            {selectedEvent.meetingStatus === 'cancelled' && (
+              <div
+                style={{
+                  padding: '6px 10px',
+                  borderRadius: '6px',
+                  backgroundColor: 'var(--mail-cat-red-soft)',
+                  color: 'var(--mail-cat-red)',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                }}
+              >
+                Cuộc họp này đã bị huỷ (METHOD:CANCEL)
+              </div>
+            )}
+            {selectedEvent.recurrenceRule && (
+              <div style={{ fontSize: '12px', color: 'var(--mail-primary-blue)', fontWeight: 600 }}>
+                ↻ Chuỗi lặp lại: {selectedEvent.recurrenceRule}
+              </div>
+            )}
+            {typeof selectedEvent.reminderMinutes === 'number' && (
+              <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
+                🔔 Nhắc trước {selectedEvent.reminderMinutes} phút
+              </div>
+            )}
+            {((selectedEvent.attendees && selectedEvent.attendees.length > 0) ||
+              (selectedEvent.optionalAttendees && selectedEvent.optionalAttendees.length > 0)) && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '12px', color: 'var(--text-secondary)' }}>
+                <strong style={{ color: 'var(--text)' }}>Theo dõi phản hồi (RSVP):</strong>
+                {[
+                  ...(selectedEvent.attendees || []).map((email) => ({ email, opt: false })),
+                  ...(selectedEvent.optionalAttendees || []).map((email) => ({ email, opt: true })),
+                ].map(({ email, opt }) => {
+                  const st = selectedEvent.attendeeStatuses?.[email.toLowerCase()] || 'needs_action'
+                  const meta = RSVP_LABEL[st] || RSVP_LABEL.needs_action
+                  return (
+                    <div
+                      key={`${email}-${opt ? 'opt' : 'req'}`}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '6px',
+                        padding: '4px 6px',
+                        borderRadius: '5px',
+                        backgroundColor: 'var(--surface)',
+                        border: '1px solid var(--border)',
+                      }}
+                    >
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {email} {opt ? '(Tùy chọn)' : ''}
+                      </span>
+                      <span
+                        style={{
+                          padding: '1px 6px',
+                          borderRadius: '10px',
+                          fontSize: '10.5px',
+                          fontWeight: 600,
+                          backgroundColor: meta.bg,
+                          color: meta.fg,
+                          flexShrink: 0,
+                        }}
+                      >
+                        {meta.label}
+                      </span>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+            {selectedEvent.description && (
+              <div
+                style={{
+                  padding: '10px',
+                  borderRadius: '6px',
+                  backgroundColor: 'var(--surface)',
+                  border: '1px solid var(--border)',
+                  fontSize: '12.5px',
+                  color: 'var(--text)',
+                  whiteSpace: 'pre-wrap',
+                }}
+              >
+                {selectedEvent.description}
+              </div>
+            )}
+            {selectedEvent.sourceEmailId && onOpenEmail && (
+              <button
+                type="button"
+                onClick={() => onOpenEmail(selectedEvent.sourceEmailId!)}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '7px 10px',
+                  borderRadius: '6px',
+                  border: '1px solid var(--mail-primary-blue)',
+                  backgroundColor: 'var(--surface)',
+                  color: 'var(--mail-primary-blue)',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                <IconMail size={13} />
+                <span>Mở email lời mời gốc</span>
+              </button>
+            )}
+            {selectedEvent.recurrenceRule && selectedOccurrenceIso && (
+              <button
+                type="button"
+                onClick={() => void handleSkipSingleOccurrence(selectedEvent, selectedOccurrenceIso)}
+                style={{
+                  padding: '6px 10px',
+                  borderRadius: '6px',
+                  border: '1px solid var(--border)',
+                  backgroundColor: 'var(--surface)',
+                  color: 'var(--text)',
+                  fontSize: '12px',
+                  cursor: 'pointer',
+                }}
+              >
+                Bỏ qua buổi ngày {new Date(selectedOccurrenceIso).toLocaleDateString('vi-VN')}
+              </button>
+            )}
+            {((selectedEvent.attendees && selectedEvent.attendees.length > 0) ||
+              (selectedEvent.optionalAttendees && selectedEvent.optionalAttendees.length > 0)) &&
+              selectedEvent.meetingStatus !== 'cancelled' && (
+                <div style={{ display: 'flex', gap: '6px' }}>
+                  <button
+                    type="button"
+                    disabled={sendingMeetingAction}
+                    onClick={() => void handleMeetingAction(selectedEvent, 'request')}
+                    style={{
+                      flex: 1,
+                      padding: '6px 8px',
+                      borderRadius: '6px',
+                      border: '1px solid var(--mail-primary-blue)',
+                      backgroundColor: 'var(--mail-primary-blue-soft)',
+                      color: 'var(--mail-primary-blue)',
+                      fontSize: '11.5px',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Gửi cập nhật .ics
+                  </button>
+                  <button
+                    type="button"
+                    disabled={sendingMeetingAction}
+                    onClick={() => void handleMeetingAction(selectedEvent, 'cancel')}
+                    style={{
+                      flex: 1,
+                      padding: '6px 8px',
+                      borderRadius: '6px',
+                      border: '1px solid var(--mail-cat-red)',
+                      backgroundColor: 'var(--mail-cat-red-soft)',
+                      color: 'var(--mail-cat-red)',
+                      fontSize: '11.5px',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Huỷ họp & Báo khách
+                  </button>
+                </div>
+              )}
+            <div style={{ marginTop: 'auto', display: 'flex', gap: '8px', paddingTop: '10px', borderTop: '1px solid var(--border)' }}>
+              <button
+                type="button"
+                onClick={() => openEditEventModal(selectedEvent)}
+                style={{
+                  flex: 1,
+                  padding: '7px 10px',
+                  borderRadius: '6px',
+                  border: '1px solid var(--border)',
+                  backgroundColor: 'var(--surface)',
+                  color: 'var(--text)',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Chỉnh sửa
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDeleteEvent(selectedEvent.id)}
+                style={{
+                  padding: '7px 10px',
+                  borderRadius: '6px',
+                  border: '1px solid var(--mail-cat-red)',
+                  backgroundColor: 'var(--mail-cat-red-soft)',
+                  color: 'var(--mail-cat-red)',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Xoá
+              </button>
+            </div>
+          </>
+        ) : (
+          <div style={{ color: 'var(--text-muted)', fontSize: '13px', margin: 'auto', textAlign: 'center' }}>
+            <IconCalendar size={28} />
+            <div style={{ marginTop: '8px' }}>
+              Chưa có sự kiện nào được chọn. Bấm "Sự kiện mới" hoặc nhấp đúp vào ngày trên lịch để tạo.
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Modal tạo/sửa sự kiện */}
+      {editorOpen && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'var(--modal-backdrop, rgba(0,0,0,0.35))',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1200,
+          }}
+        >
+          <div
+            style={{
+              width: '480px',
+              maxWidth: '94vw',
+              backgroundColor: 'var(--surface)',
+              border: '1px solid var(--border)',
+              borderRadius: '10px',
+              padding: '18px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '10px',
+            }}
+          >
+            <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text)' }}>
+              {editingId ? 'Chỉnh sửa sự kiện' : 'Tạo sự kiện lịch mới'}
+            </div>
+            <input
+              type="text"
+              placeholder="Tiêu đề cuộc họp / sự kiện *"
+              value={evTitle}
+              onChange={(e) => setEvTitle(e.target.value)}
+              style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid var(--border)', backgroundColor: 'var(--surface)', color: 'var(--text)', fontSize: '13px' }}
+            />
+            <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr 1fr', gap: '8px' }}>
+              <input type="date" value={evDate} onChange={(e) => setEvDate(e.target.value)} style={{ padding: '7px 8px', borderRadius: '6px', border: '1px solid var(--border)', backgroundColor: 'var(--surface)', color: 'var(--text)', fontSize: '12px' }} />
+              <input type="time" value={evStartTime} onChange={(e) => setEvStartTime(e.target.value)} style={{ padding: '7px 8px', borderRadius: '6px', border: '1px solid var(--border)', backgroundColor: 'var(--surface)', color: 'var(--text)', fontSize: '12px' }} />
+              <input type="time" value={evEndTime} onChange={(e) => setEvEndTime(e.target.value)} style={{ padding: '7px 8px', borderRadius: '6px', border: '1px solid var(--border)', backgroundColor: 'var(--surface)', color: 'var(--text)', fontSize: '12px' }} />
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+              <input type="text" placeholder="Địa điểm" value={evLocation} onChange={(e) => setEvLocation(e.target.value)} style={{ padding: '7px 10px', borderRadius: '6px', border: '1px solid var(--border)', backgroundColor: 'var(--surface)', color: 'var(--text)', fontSize: '12.5px' }} />
+              <select value={evCategory} onChange={(e) => setEvCategory(e.target.value as any)} style={{ padding: '7px 8px', borderRadius: '6px', border: '1px solid var(--border)', backgroundColor: 'var(--surface)', color: 'var(--text)', fontSize: '12.5px' }}>
+                <option value="work">Công việc</option>
+                <option value="important">Quan trọng</option>
+                <option value="personal">Cá nhân</option>
+              </select>
+            </div>
+            <input type="url" placeholder="Link họp trực tuyến (Google Meet / Teams / Zoom)" value={evMeetingUrl} onChange={(e) => setEvMeetingUrl(e.target.value)} style={{ padding: '7px 10px', borderRadius: '6px', border: '1px solid var(--border)', backgroundColor: 'var(--surface)', color: 'var(--text)', fontSize: '12.5px' }} />
+            <input type="text" placeholder="Khách mời bắt buộc (ngăn cách dấu phẩy)" value={evAttendees} onChange={(e) => setEvAttendees(e.target.value)} style={{ padding: '7px 10px', borderRadius: '6px', border: '1px solid var(--border)', backgroundColor: 'var(--surface)', color: 'var(--text)', fontSize: '12.5px' }} />
+            <input type="text" placeholder="Khách mời tùy chọn (Optional, ngăn cách dấu phẩy)" value={evOptionalAttendees} onChange={(e) => setEvOptionalAttendees(e.target.value)} style={{ padding: '7px 10px', borderRadius: '6px', border: '1px solid var(--border)', backgroundColor: 'var(--surface)', color: 'var(--text)', fontSize: '12.5px' }} />
+            <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr 0.9fr 1.1fr', gap: '6px' }}>
+              <select value={evRecurrenceFreq} onChange={(e) => setEvRecurrenceFreq(e.target.value)} style={{ padding: '7px 6px', borderRadius: '6px', border: '1px solid var(--border)', backgroundColor: 'var(--surface)', color: 'var(--text)', fontSize: '12px' }} aria-label="Tần suất lặp">
+                <option value="NONE">Không lặp lại</option>
+                <option value="DAILY">Lặp hàng ngày</option>
+                <option value="WEEKLY">Lặp hàng tuần</option>
+                <option value="MONTHLY">Lặp hàng tháng</option>
+                <option value="YEARLY">Lặp hàng năm</option>
+              </select>
+              <input type="number" min={1} max={30} disabled={evRecurrenceFreq === 'NONE'} value={evRecurrenceInterval} onChange={(e) => setEvRecurrenceInterval(Math.max(1, Number(e.target.value) || 1))} placeholder="Mỗi N" title="Khoảng cách lặp (Interval)" style={{ padding: '7px 6px', borderRadius: '6px', border: '1px solid var(--border)', backgroundColor: 'var(--surface)', color: 'var(--text)', fontSize: '12px' }} />
+              <input type="number" min={0} max={200} disabled={evRecurrenceFreq === 'NONE'} value={evRecurrenceCount} onChange={(e) => setEvRecurrenceCount(Math.max(0, Number(e.target.value) || 0))} placeholder="Số lần (0=∞)" title="Số lần lặp (0 = không giới hạn)" style={{ padding: '7px 6px', borderRadius: '6px', border: '1px solid var(--border)', backgroundColor: 'var(--surface)', color: 'var(--text)', fontSize: '12px' }} />
+              <select value={evReminderMinutes} onChange={(e) => setEvReminderMinutes(Number(e.target.value))} style={{ padding: '7px 6px', borderRadius: '6px', border: '1px solid var(--border)', backgroundColor: 'var(--surface)', color: 'var(--text)', fontSize: '12px' }} aria-label="Nhắc lịch">
+                <option value={-1}>Không nhắc lịch</option>
+                <option value={0}>Nhắc đúng giờ</option>
+                <option value={5}>Nhắc trước 5 phút</option>
+                <option value={15}>Nhắc trước 15 phút</option>
+                <option value={30}>Nhắc trước 30 phút</option>
+                <option value={60}>Nhắc trước 1 giờ</option>
+                <option value={1440}>Nhắc trước 1 ngày</option>
+              </select>
+            </div>
+            <textarea rows={3} placeholder="Nội dung / chương trình họp..." value={evDescription} onChange={(e) => setEvDescription(e.target.value)} style={{ padding: '7px 10px', borderRadius: '6px', border: '1px solid var(--border)', backgroundColor: 'var(--surface)', color: 'var(--text)', fontSize: '12.5px' }} />
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '6px' }}>
+              <button type="button" onClick={() => setEditorOpen(false)} style={{ padding: '7px 12px', borderRadius: '6px', border: '1px solid var(--border)', backgroundColor: 'var(--surface)', color: 'var(--text)', fontSize: '12.5px', cursor: 'pointer' }}>
+                Huỷ
+              </button>
+              <button type="button" disabled={!evTitle.trim()} onClick={() => handleSaveEvent(false)} style={{ padding: '7px 14px', borderRadius: '6px', border: 'none', backgroundColor: 'var(--mail-primary-blue)', color: 'var(--surface)', fontWeight: 600, fontSize: '12.5px', cursor: 'pointer' }}>
+                Lưu sự kiện
+              </button>
+              {(evAttendees.includes('@') || evOptionalAttendees.includes('@')) && (
+                <button type="button" disabled={!evTitle.trim() || sendingMeetingAction} onClick={() => handleSaveEvent(true)} style={{ padding: '7px 14px', borderRadius: '6px', border: 'none', backgroundColor: 'var(--mail-cat-green)', color: 'var(--surface)', fontWeight: 600, fontSize: '12.5px', cursor: 'pointer' }}>
+                  {editingId ? 'Lưu & Gửi cập nhật .ics' : 'Lưu & Gửi lời mời .ics'}
+                </button>
+              )}
             </div>
           </div>
         </div>
-      </div>
+      )}
+
+      {/* Modal đăng ký nguồn iCal */}
+      {feedModalOpen && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'var(--modal-backdrop, rgba(0,0,0,0.35))',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1200,
+          }}
+        >
+          <form
+            onSubmit={handleAddFeed}
+            style={{
+              width: '440px',
+              maxWidth: '94vw',
+              backgroundColor: 'var(--surface)',
+              border: '1px solid var(--border)',
+              borderRadius: '10px',
+              padding: '18px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '10px',
+            }}
+          >
+            <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text)' }}>
+              Đăng ký lịch từ URL iCal (.ics)
+            </div>
+            <input type="text" placeholder="Tên lịch (VD: Lịch Google công việc)" value={feedName} onChange={(e) => setFeedName(e.target.value)} style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid var(--border)', backgroundColor: 'var(--surface)', color: 'var(--text)', fontSize: '12.5px' }} />
+            <input type="url" required placeholder="https://calendar.google.com/calendar/ical/.../basic.ics" value={feedUrl} onChange={(e) => setFeedUrl(e.target.value)} style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid var(--border)', backgroundColor: 'var(--surface)', color: 'var(--text)', fontSize: '12.5px' }} />
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '4px' }}>
+              <button type="button" onClick={() => setFeedModalOpen(false)} style={{ padding: '7px 12px', borderRadius: '6px', border: '1px solid var(--border)', backgroundColor: 'var(--surface)', color: 'var(--text)', fontSize: '12.5px', cursor: 'pointer' }}>
+                Huỷ
+              </button>
+              <button type="submit" disabled={syncingFeeds} style={{ padding: '7px 14px', borderRadius: '6px', border: 'none', backgroundColor: 'var(--mail-primary-blue)', color: 'var(--surface)', fontWeight: 600, fontSize: '12.5px', cursor: 'pointer' }}>
+                {syncingFeeds ? 'Đang tải...' : 'Đăng ký & Đồng bộ'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   )
 }

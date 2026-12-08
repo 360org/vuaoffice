@@ -1,5 +1,12 @@
-import React, { useState, useEffect } from 'react'
-import type { EmailAccount } from '../../../../shared/types'
+import React, { useState, useEffect, useCallback } from 'react'
+import type {
+  EmailAccount,
+  ImapQuotaInfo,
+  MailDataLocationInfo,
+  MailSecurityMode,
+  MailStorageStats,
+  RepairDbResult,
+} from '../../../../shared/types'
 import {
   IconUsers,
   IconSettings,
@@ -12,6 +19,7 @@ import {
   IconApple,
   IconYahoo,
   IconServer,
+  IconDatabase,
   IconBox,
   IconTemplate,
   IconBell,
@@ -28,28 +36,57 @@ import {
   type EmailTemplate,
 } from '../../services/template-store'
 import { AccountConfigForm } from '../settings/AccountConfigForm'
+import { OAuthWaitingModal } from '../settings/OAuthWaitingModal'
+
+export type ProfileTab = 'accounts' | 'storage' | 'general' | 'signatures' | 'templates' | 'shortcuts'
 
 interface ProfileViewProps {
   accounts: EmailAccount[]
   activeAccountId: string
+  initialTab?: ProfileTab
   onAccountsUpdated: () => void
   onSelectAccount: (accountId: string) => void
   onOpenImportExport?: () => void
   onClose?: () => void
 }
 
-type ProfileTab = 'accounts' | 'general' | 'signatures' | 'templates' | 'shortcuts'
 type AddAccountStep = 'input_email' | 'choose_provider' | 'manual_imap'
+
+function formatBytes(bytes: number): string {
+  if (!bytes || bytes <= 0) return '0 B'
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+  return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`
+}
+
+function formatSecurityBadge(
+  security: MailSecurityMode | undefined,
+  port: number | undefined,
+  implicitTlsPort: number,
+): string {
+  const mode =
+    security ||
+    (port === implicitTlsPort
+      ? 'ssl_tls'
+      : port === 25
+        ? 'none'
+        : 'starttls')
+  if (mode === 'ssl_tls') return 'SSL/TLS'
+  if (mode === 'starttls') return 'STARTTLS'
+  return 'None'
+}
 
 export const ProfileView: React.FC<ProfileViewProps> = ({
   accounts,
   activeAccountId,
+  initialTab = 'accounts',
   onAccountsUpdated,
   onSelectAccount,
   onOpenImportExport,
   onClose,
 }) => {
-  const [activeTab, setActiveTab] = useState<ProfileTab>('accounts')
+  const [activeTab, setActiveTab] = useState<ProfileTab>(initialTab)
   const [isAddingAccount, setIsAddingAccount] = useState(false)
   const [addStep, setAddStep] = useState<AddAccountStep>('input_email')
   const [editingAccount, setEditingAccount] = useState<EmailAccount | null>(null)
@@ -57,13 +94,28 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const [accEmail, setAccEmail] = useState('')
   const [isAuthenticating, setIsAuthenticating] = useState(false)
   const [authStatusMessage, setAuthStatusMessage] = useState<string | null>(null)
+  const [oauthProvider, setOauthProvider] = useState<string>('')
+  const [oauthEmailHint, setOauthEmailHint] = useState<string>('')
 
-  // General settings state
+  // General settings state (persisted via getMailSettings / updateMailSettings)
   const [focusedInboxEnabled, setFocusedInboxEnabled] = useState(true)
   const [notificationSound, setNotificationSound] = useState(true)
   const [autoSummary, setAutoSummary] = useState(true)
   const [smartReplyEnabled, setSmartReplyEnabled] = useState(true)
   const [undoSendSeconds, setUndoSendSeconds] = useState(10)
+
+  // Data File location & Storage stats (Outlook Data Files)
+  const [dataLocation, setDataLocation] = useState<MailDataLocationInfo | null>(null)
+  const [storageStats, setStorageStats] = useState<MailStorageStats | null>(null)
+  const [storageNotice, setStorageNotice] = useState<string | null>(null)
+  const [storageError, setStorageError] = useState<string | null>(null)
+  const [isRelocating, setIsRelocating] = useState(false)
+  const [isRepairing, setIsRepairing] = useState(false)
+  const [repairResult, setRepairResult] = useState<RepairDbResult | null>(null)
+  const [isClearingCache, setIsClearingCache] = useState(false)
+  const [quotaAccountId, setQuotaAccountId] = useState<string>(activeAccountId || accounts[0]?.id || '')
+  const [quotaInfo, setQuotaInfo] = useState<ImapQuotaInfo | null>(null)
+  const [isCheckingQuota, setIsCheckingQuota] = useState(false)
 
   const [signatures, setSignatures] = useState<EmailSignature[]>([])
   const [templates, setTemplates] = useState<EmailTemplate[]>([])
@@ -78,6 +130,28 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const [appVersion, setAppVersion] = useState('')
 
   useEffect(() => {
+    setActiveTab(initialTab)
+  }, [initialTab])
+
+  useEffect(() => {
+    if (!quotaAccountId && accounts[0]?.id) {
+      setQuotaAccountId(accounts[0].id)
+    }
+  }, [accounts, quotaAccountId])
+
+  const loadStorageOverview = useCallback(async () => {
+    if (!window.vuaMail) return
+    try {
+      const [loc, stats] = await Promise.all([
+        window.vuaMail.getDataLocation ? window.vuaMail.getDataLocation() : Promise.resolve(null),
+        window.vuaMail.getStorageStats ? window.vuaMail.getStorageStats() : Promise.resolve(null),
+      ])
+      if (loc) setDataLocation(loc)
+      if (stats) setStorageStats(stats)
+    } catch {}
+  }, [])
+
+  useEffect(() => {
     setSignatures(getStoredSignatures())
     setTemplates(getStoredTemplates())
     if (window.vuaMail?.getAppVersion) {
@@ -88,7 +162,144 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         })
         .catch(() => {})
     }
-  }, [])
+    if (window.vuaMail?.getMailSettings) {
+      window.vuaMail
+        .getMailSettings()
+        .then((s) => {
+          if (!s) return
+          setFocusedInboxEnabled(Boolean(s.focusedInboxEnabled))
+          setNotificationSound(Boolean(s.notificationSound))
+          setAutoSummary(Boolean(s.aiAutoSummarize))
+          setSmartReplyEnabled(Boolean(s.aiSmartReplyEnabled))
+          setUndoSendSeconds(Number(s.undoSendSeconds) || 10)
+        })
+        .catch(() => {})
+    }
+    loadStorageOverview()
+  }, [loadStorageOverview])
+
+  useEffect(() => {
+    if (activeTab === 'storage' || activeTab === 'accounts') {
+      loadStorageOverview()
+    }
+  }, [activeTab, loadStorageOverview])
+
+  const persistGeneralSetting = async (patch: Record<string, any>) => {
+    if (!window.vuaMail?.updateMailSettings) return
+    try {
+      await window.vuaMail.updateMailSettings(patch)
+    } catch {}
+  }
+
+  const handleChangeDataLocation = async (mode: 'migrate' | 'attach') => {
+    if (!window.vuaMail?.pickDataLocation || !window.vuaMail?.changeDataLocation) return
+    setStorageError(null)
+    setStorageNotice(null)
+    const picked = await window.vuaMail.pickDataLocation()
+    if (!picked) return
+    if (mode === 'attach') {
+      const confirmed = confirm(
+        `Chuyển kho dữ liệu VuaOffice Mail sang thư mục:\n${picked}\n\nỨng dụng sẽ đọc trực tiếp tệp dữ liệu hiện có trong thư mục này (không ghi đè dữ liệu tại đó). Tiếp tục?`,
+      )
+      if (!confirmed) return
+    }
+    setIsRelocating(true)
+    try {
+      const res = await window.vuaMail.changeDataLocation(picked, mode)
+      if (!res.ok) {
+        setStorageError(res.error || 'Không thể chuyển thư mục lưu trữ Data File.')
+      } else {
+        setStorageNotice(
+          mode === 'migrate'
+            ? `Đã di chuyển an toàn ${res.migratedFiles ?? 0} tệp dữ liệu sang: ${res.location?.currentDir}`
+            : `Đã gắn kho dữ liệu thành công tại: ${res.location?.currentDir}`,
+        )
+        await loadStorageOverview()
+        onAccountsUpdated()
+      }
+    } catch (err: any) {
+      setStorageError(err?.message || 'Lỗi khi thay đổi vị trí lưu trữ Data File.')
+    } finally {
+      setIsRelocating(false)
+    }
+  }
+
+  const handleResetDataLocation = async () => {
+    if (!window.vuaMail?.resetDataLocation) return
+    const confirmed = confirm(
+      'Di chuyển dữ liệu về lại thư mục mặc định của hệ thống? Toàn bộ CSDL và tệp đính kèm sẽ được sao chép an toàn về vị trí gốc.',
+    )
+    if (!confirmed) return
+    setStorageError(null)
+    setStorageNotice(null)
+    setIsRelocating(true)
+    try {
+      const res = await window.vuaMail.resetDataLocation('migrate')
+      if (!res.ok) {
+        setStorageError(res.error || 'Không thể khôi phục vị trí lưu trữ mặc định.')
+      } else {
+        setStorageNotice(`Đã khôi phục lưu trữ về thư mục mặc định: ${res.location?.currentDir}`)
+        await loadStorageOverview()
+        onAccountsUpdated()
+      }
+    } catch (err: any) {
+      setStorageError(err?.message || 'Lỗi khi khôi phục vị trí lưu trữ.')
+    } finally {
+      setIsRelocating(false)
+    }
+  }
+
+  const handleRepairDb = async () => {
+    if (!window.vuaMail?.repairAndCompactDb) return
+    setIsRepairing(true)
+    setStorageError(null)
+    setRepairResult(null)
+    try {
+      const res = await window.vuaMail.repairAndCompactDb()
+      setRepairResult(res)
+      await loadStorageOverview()
+    } catch (err: any) {
+      setStorageError(err?.message || 'Không thể sửa chữa/nén CSDL SQLite.')
+    } finally {
+      setIsRepairing(false)
+    }
+  }
+
+  const handleEmptyLocalCache = async () => {
+    if (!window.vuaMail?.emptyLocalCache) return
+    const confirmed = confirm(
+      'Xoá bộ nhớ đệm cục bộ của các thư đã đồng bộ từ máy chủ? (Các thư trên máy chủ IMAP không bị xoá và sẽ tải lại ở lần đồng bộ tiếp theo; thư nháp cục bộ được giữ nguyên.)',
+    )
+    if (!confirmed) return
+    setIsClearingCache(true)
+    setStorageError(null)
+    try {
+      const res = await window.vuaMail.emptyLocalCache()
+      setStorageNotice(
+        `Đã dọn ${res.clearedEmails} thư trong bộ nhớ đệm cục bộ, giải phóng ${formatBytes(res.freedBytes)}.`,
+      )
+      await loadStorageOverview()
+      onAccountsUpdated()
+    } catch (err: any) {
+      setStorageError(err?.message || 'Không thể xoá bộ nhớ đệm cục bộ.')
+    } finally {
+      setIsClearingCache(false)
+    }
+  }
+
+  const handleCheckQuota = async () => {
+    if (!window.vuaMail?.getAccountQuota || !quotaAccountId) return
+    setIsCheckingQuota(true)
+    setQuotaInfo(null)
+    try {
+      const res = await window.vuaMail.getAccountQuota(quotaAccountId)
+      setQuotaInfo(res)
+    } catch (err: any) {
+      setStorageError(err?.message || 'Không thể kiểm tra hạn mức hộp thư IMAP.')
+    } finally {
+      setIsCheckingQuota(false)
+    }
+  }
 
   // Trigger OAuth 2.0 / SSO Login Flow
   const handleStartOAuthLogin = async (
@@ -105,6 +316,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   ) => {
     setIsAuthenticating(true)
     const emailToUse = emailHintInput || accEmail
+    setOauthProvider(selectedService)
+    setOauthEmailHint(emailToUse)
     setAuthStatusMessage(`Đang mở kết nối xác thực an toàn với ${selectedService.toUpperCase()}...`)
 
     try {
@@ -121,15 +334,18 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             setAddStep('input_email')
             setIsAuthenticating(false)
             setAuthStatusMessage(null)
+            setOauthProvider('')
           }, 600)
         } else {
           setAuthStatusMessage(result?.error || 'Xác thực không thành công')
           setIsAuthenticating(false)
+          setOauthProvider('')
         }
       }
     } catch (err: any) {
       setAuthStatusMessage(`Lỗi xác thực: ${err.message || 'Không thể hoàn tất đăng nhập'}`)
       setIsAuthenticating(false)
+      setOauthProvider('')
     }
   }
 
@@ -139,6 +355,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     }
     setIsAuthenticating(false)
     setAuthStatusMessage(null)
+    setOauthProvider('')
   }
 
   const handleEmailContinue = () => {
@@ -188,9 +405,15 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     {
       id: 'accounts',
       title: 'Tài khoản & Hộp thư',
-      subtitle: 'OAuth, IMAP & Sync',
+      subtitle: 'OAuth, IMAP/POP3, SSL/TLS',
       icon: <IconUsers size={16} />,
       badge: accounts.length,
+    },
+    {
+      id: 'storage',
+      title: 'Lưu trữ & Tệp dữ liệu',
+      subtitle: 'Vị trí Data File, SQLite, Quota',
+      icon: <IconDatabase size={16} />,
     },
     {
       id: 'general',
@@ -273,6 +496,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           <div className="settings-main-title-box">
             <h2>
               {activeTab === 'accounts' && 'Tài khoản & Xác thực an toàn'}
+              {activeTab === 'storage' && 'Lưu trữ & Tệp dữ liệu (Data Files)'}
               {activeTab === 'general' && 'Tuỳ chọn & Cấu hình ứng dụng'}
               {activeTab === 'signatures' && 'Chữ ký thư điện tử (Email Signatures)'}
               {activeTab === 'templates' && 'Mẫu thư chuẩn (Templates & Quick Parts)'}
@@ -280,7 +504,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             </h2>
             <p>
               {activeTab === 'accounts' &&
-                'Quản lý tài khoản hộp thư Microsoft 365, Google Workspace, Exchange và IMAP/SMTP'}
+                'Quản lý tài khoản Microsoft 365, Google Workspace, Exchange, IMAP/POP3 và cấu hình SSL/TLS'}
+              {activeTab === 'storage' &&
+                'Ánh xạ & di chuyển thư mục lưu Data File cục bộ, quản lý CSDL SQLite FTS5 và hạn mức máy chủ'}
               {activeTab === 'general' &&
                 'Tuỳ biến trải nghiệm đọc, nhận thông báo, sao lưu dữ liệu và trợ lý AI'}
               {activeTab === 'signatures' &&
@@ -506,8 +732,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                               type="button"
                               onClick={handleCancelOAuth}
                               style={{
-                                background: '#fff',
+                                background: 'var(--surface)',
                                 border: '1px solid var(--mail-primary-blue)',
+                                color: 'var(--mail-primary-blue)',
                                 borderRadius: '4px',
                                 padding: '2px 8px',
                                 fontSize: '11px',
@@ -641,8 +868,16 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   const colors = ['#0077cd', '#004c87', '#107c41', '#8b5cf6', '#d97706']
                   const avatarBg = colors[idx % colors.length]
                   const protoLabel = (acc.incomingProtocol || 'imap').toUpperCase()
+                  const inPort = acc.imapPort || (acc.incomingProtocol === 'pop3' ? 995 : 993)
+                  const inSec = formatSecurityBadge(
+                    acc.incomingSecurity,
+                    inPort,
+                    acc.incomingProtocol === 'pop3' ? 995 : 993,
+                  )
+                  const outPort = acc.smtpPort || 587
+                  const outSec = formatSecurityBadge(acc.smtpSecurity, outPort, 465)
                   const serverInfo = acc.imapHost
-                    ? `${protoLabel}: ${acc.imapHost}:${acc.imapPort || (acc.incomingProtocol === 'pop3' ? 995 : 993)}${acc.smtpHost ? ` • SMTP: ${acc.smtpHost}:${acc.smtpPort || 587}` : ''}`
+                    ? `${protoLabel}: ${acc.imapHost}:${inPort} (${inSec})${acc.smtpHost ? ` • SMTP: ${acc.smtpHost}:${outPort} (${outSec})` : ''}${acc.allowSelfSignedCert ? ' • Self-Signed Cert' : ''}`
                     : acc.provider.toUpperCase()
 
                   return (
@@ -764,6 +999,328 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   )
                 })}
               </div>
+
+              {/* Quick Data File Location bar (Outlook Account Settings -> Data Files shortcut) */}
+              {dataLocation && (
+                <div className="settings-card data-file-quick-card">
+                  <div className="data-file-quick-row">
+                    <div>
+                      <div className="data-file-quick-title">
+                        <IconDatabase size={14} color="var(--accent)" />
+                        <span>Vị trí lưu Tệp dữ liệu (Data File Location)</span>
+                        <span
+                          className={`data-file-badge ${dataLocation.isCustom ? 'is-custom' : ''}`}
+                        >
+                          {dataLocation.isCustom ? 'Thư mục tuỳ chỉnh' : 'Mặc định'}
+                        </span>
+                      </div>
+                      <div className="data-file-path-mono">{dataLocation.currentDir}</div>
+                    </div>
+                    <div className="data-file-quick-actions">
+                      <button
+                        type="button"
+                        className="account-config-btn account-config-btn-subtle"
+                        onClick={() => window.vuaMail?.openDataFolder?.()}
+                      >
+                        Mở Finder
+                      </button>
+                      <button
+                        type="button"
+                        className="account-config-btn account-config-btn-outline-accent"
+                        onClick={() => setActiveTab('storage')}
+                      >
+                        Đổi thư mục lưu trữ...
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+
+          {/* ========================================================================= */}
+          {/* TAB 1.5: STORAGE & DATA FILES (OUTLOOK DATA FILES) */}
+          {/* ========================================================================= */}
+          {activeTab === 'storage' && (
+            <>
+              {storageNotice && (
+                <div className="account-config-banner account-config-banner-success">
+                  {storageNotice}
+                </div>
+              )}
+              {storageError && (
+                <div className="account-config-banner account-config-banner-error">
+                  {storageError}
+                </div>
+              )}
+
+              {/* Card 1: Data File Location Mapping */}
+              <div className="settings-card">
+                <div className="settings-card-header">
+                  <div className="settings-card-title">
+                    <IconDatabase size={16} color="var(--accent)" />
+                    <span>Vị trí lưu trữ Tệp dữ liệu (Outlook Data Files Mapping)</span>
+                  </div>
+                  {dataLocation && (
+                    <span
+                      className={`data-file-badge ${dataLocation.isCustom ? 'is-custom' : ''}`}
+                    >
+                      {dataLocation.isCustom ? 'Đang dùng thư mục tuỳ chỉnh' : 'Thư mục mặc định'}
+                    </span>
+                  )}
+                </div>
+
+                <div className="storage-location-box">
+                  <div className="storage-path-row">
+                    <span className="storage-path-label">Thư mục dữ liệu hiện tại:</span>
+                    <code className="storage-path-value">
+                      {dataLocation?.currentDir || 'Đang tải...'}
+                    </code>
+                  </div>
+                  <div className="storage-path-row">
+                    <span className="storage-path-label">Tệp CSDL SQLite:</span>
+                    <code className="storage-path-value">{dataLocation?.dbPath || '—'}</code>
+                  </div>
+                  <div className="storage-path-row">
+                    <span className="storage-path-label">Thư mục tệp đính kèm:</span>
+                    <code className="storage-path-value">
+                      {dataLocation?.attachmentsDir || '—'}
+                    </code>
+                  </div>
+                  {dataLocation?.isCustom && (
+                    <div className="storage-path-row">
+                      <span className="storage-path-label">Thư mục mặc định gốc:</span>
+                      <code className="storage-path-value">{dataLocation.defaultDir}</code>
+                    </div>
+                  )}
+                </div>
+
+                <div className="storage-actions-row">
+                  <button
+                    type="button"
+                    disabled={isRelocating}
+                    onClick={() => handleChangeDataLocation('migrate')}
+                    className="account-config-btn account-config-btn-primary"
+                  >
+                    {isRelocating
+                      ? 'Đang di chuyển dữ liệu...'
+                      : 'Chọn thư mục & Di chuyển dữ liệu...'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isRelocating}
+                    onClick={() => handleChangeDataLocation('attach')}
+                    className="account-config-btn account-config-btn-outline-accent"
+                  >
+                    Gắn kho dữ liệu có sẵn...
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => window.vuaMail?.openDataFolder?.()}
+                    className="account-config-btn account-config-btn-subtle"
+                  >
+                    Mở thư mục trong Finder
+                  </button>
+                  {dataLocation?.isCustom && (
+                    <button
+                      type="button"
+                      disabled={isRelocating}
+                      onClick={handleResetDataLocation}
+                      className="account-config-btn account-config-btn-subtle"
+                    >
+                      Khôi phục vị trí mặc định
+                    </button>
+                  )}
+                </div>
+
+                <div className="storage-help-note">
+                  <strong>Di chuyển dữ liệu:</strong> Tự động khoá sạch WAL, sao chép toàn bộ CSDL{' '}
+                  <code>vuamail-local.sqlite</code> và tệp đính kèm sang thư mục mới (VD: ổ đĩa
+                  ngoài <code>/Volumes/DATA/...</code>) rồi chuyển hướng sử dụng ngay không cần khởi
+                  động lại. <strong>Gắn kho dữ liệu có sẵn:</strong> Trỏ trực tiếp vào thư mục Data
+                  File cũ đã sao lưu sẵn.
+                </div>
+              </div>
+
+              {/* Card 2: Local SQLite WAL + FTS5 Overview & Maintenance */}
+              <div className="settings-card">
+                <div className="settings-card-header">
+                  <div className="settings-card-title">
+                    <IconServer size={16} color="var(--accent)" />
+                    <span>Trạng thái CSDL Cục bộ & Bảo trì (SQLite WAL + FTS5)</span>
+                  </div>
+                  <span className="data-file-badge">
+                    {storageStats?.engine === 'sqlite_wal_fts5'
+                      ? 'SQLite WAL + FTS5'
+                      : 'JSON Fallback'}
+                  </span>
+                </div>
+
+                <div className="storage-metrics-grid">
+                  <div className="storage-metric-tile">
+                    <div className="storage-metric-label">Tổng dung lượng cục bộ</div>
+                    <div className="storage-metric-value">
+                      {formatBytes(
+                        (storageStats?.dbSizeBytes || 0) + (storageStats?.attachmentsSizeBytes || 0),
+                      )}
+                    </div>
+                  </div>
+                  <div className="storage-metric-tile">
+                    <div className="storage-metric-label">Tệp CSDL (SQLite)</div>
+                    <div className="storage-metric-value">
+                      {formatBytes(storageStats?.dbSizeBytes || 0)}
+                    </div>
+                  </div>
+                  <div className="storage-metric-tile">
+                    <div className="storage-metric-label">
+                      Đính kèm tách đĩa ({storageStats?.attachmentsCount || 0} tệp)
+                    </div>
+                    <div className="storage-metric-value">
+                      {formatBytes(storageStats?.attachmentsSizeBytes || 0)}
+                    </div>
+                  </div>
+                  <div className="storage-metric-tile">
+                    <div className="storage-metric-label">Thư đã lập chỉ mục FTS5</div>
+                    <div className="storage-metric-value">
+                      {storageStats?.ftsIndexedCount ?? 0} / {storageStats?.emailCount ?? 0}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="storage-actions-row">
+                  <button
+                    type="button"
+                    disabled={isRepairing}
+                    onClick={handleRepairDb}
+                    className="account-config-btn account-config-btn-outline-accent"
+                  >
+                    {isRepairing ? 'Đang kiểm tra & nén...' : 'Sửa chữa & Nén DB (VACUUM + FTS5)'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isClearingCache}
+                    onClick={handleEmptyLocalCache}
+                    className="account-config-btn account-config-btn-subtle"
+                  >
+                    {isClearingCache ? 'Đang dọn cache...' : 'Xoá bộ nhớ đệm cục bộ'}
+                  </button>
+                  {onOpenImportExport && (
+                    <button
+                      type="button"
+                      onClick={onOpenImportExport}
+                      className="account-config-btn account-config-btn-subtle"
+                    >
+                      Nhập / Xuất PST & EML
+                    </button>
+                  )}
+                </div>
+
+                {repairResult && (
+                  <div
+                    className={`account-config-banner ${
+                      repairResult.ok ? 'account-config-banner-success' : 'account-config-banner-error'
+                    }`}
+                  >
+                    {repairResult.ok ? (
+                      <>
+                        <strong>Kiểm tra toàn vẹn ({repairResult.integrity}):</strong> Đã lập lại
+                        chỉ mục FTS5 cho {repairResult.reindexedCount} thư, dọn{' '}
+                        {repairResult.removedOrphanAttachments} tệp đính kèm mồ côi. Dung lượng:{' '}
+                        {formatBytes(repairResult.sizeBeforeBytes)} →{' '}
+                        {formatBytes(repairResult.sizeAfterBytes)}.
+                      </>
+                    ) : (
+                      <span>{repairResult.error || 'Lỗi bảo trì CSDL.'}</span>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Card 3: IMAP Server Quota */}
+              <div className="settings-card">
+                <div className="settings-card-header">
+                  <div className="settings-card-title">
+                    <IconBox size={16} color="var(--accent)" />
+                    <span>Hạn mức hộp thư máy chủ (IMAP Quota)</span>
+                  </div>
+                </div>
+                <div className="storage-quota-controls">
+                  <select
+                    value={quotaAccountId}
+                    onChange={(e) => {
+                      setQuotaAccountId(e.target.value)
+                      setQuotaInfo(null)
+                    }}
+                    className="account-config-input"
+                  >
+                    {accounts.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.name} ({a.email})
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    disabled={isCheckingQuota || !quotaAccountId}
+                    onClick={handleCheckQuota}
+                    className="account-config-btn account-config-btn-outline-accent"
+                  >
+                    {isCheckingQuota ? 'Đang truy vấn...' : 'Kiểm tra dung lượng máy chủ'}
+                  </button>
+                </div>
+
+                {quotaInfo && (
+                  <div className="storage-quota-bar-wrap">
+                    {quotaInfo.limitBytes > 0 ? (
+                      <>
+                        <div className="storage-quota-bar-head">
+                          <span>
+                            Đã dùng: <strong>{formatBytes(quotaInfo.usedBytes)}</strong> /{' '}
+                            {formatBytes(quotaInfo.limitBytes)}{' '}
+                            ({quotaInfo.source === 'imap_quota' ? 'IMAP QUOTA' : 'Ước tính cục bộ'})
+                          </span>
+                          <strong>{quotaInfo.percent}%</strong>
+                        </div>
+                        <div className="storage-quota-track">
+                          <div
+                            className={`storage-quota-fill ${quotaInfo.percent >= 85 ? 'is-warn' : ''}`}
+                            style={{
+                              width: `${Math.min(100, Math.max(2, quotaInfo.percent || 0))}%`,
+                            }}
+                          />
+                        </div>
+                      </>
+                    ) : (
+                      <div className="storage-help-note">
+                        Đã dùng ước tính cục bộ: <strong>{formatBytes(quotaInfo.usedBytes)}</strong>{' '}
+                        (máy chủ không báo giới hạn IMAP QUOTA).
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Card 4: Folder Size Breakdown */}
+              {storageStats && storageStats.folderSizes.length > 0 && (
+                <div className="settings-card">
+                  <div className="settings-card-header">
+                    <div className="settings-card-title">
+                      <IconMail size={16} color="var(--accent)" />
+                      <span>Phân bổ dung lượng theo thư mục (Folder Size)</span>
+                    </div>
+                  </div>
+                  <div className="storage-folder-list">
+                    {storageStats.folderSizes.slice(0, 15).map((f) => (
+                      <div key={f.folderId} className="storage-folder-row">
+                        <span className="storage-folder-name">{f.name}</span>
+                        <span className="storage-folder-meta">
+                          {f.emailCount} thư • {formatBytes(f.sizeBytes)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </>
           )}
 
@@ -784,7 +1341,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       type="checkbox"
                       className="switch-input"
                       checked={focusedInboxEnabled}
-                      onChange={(e) => setFocusedInboxEnabled(e.target.checked)}
+                      onChange={(e) => {
+                        const checked = e.target.checked
+                        setFocusedInboxEnabled(checked)
+                        persistGeneralSetting({ focusedInboxEnabled: checked })
+                      }}
                     />
                     <span className="switch-slider" />
                   </label>
@@ -889,7 +1450,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                         type="checkbox"
                         className="switch-input"
                         checked={notificationSound}
-                        onChange={(e) => setNotificationSound(e.target.checked)}
+                        onChange={(e) => {
+                          const checked = e.target.checked
+                          setNotificationSound(checked)
+                          persistGeneralSetting({ notificationSound: checked })
+                        }}
                       />
                       <span className="switch-slider" />
                     </label>
@@ -914,7 +1479,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     </div>
                     <select
                       value={undoSendSeconds}
-                      onChange={(e) => setUndoSendSeconds(Number(e.target.value))}
+                      onChange={(e) => {
+                        const sec = Number(e.target.value)
+                        setUndoSendSeconds(sec)
+                        persistGeneralSetting({ undoSendSeconds: sec })
+                      }}
                       style={{
                         padding: '6px 10px',
                         borderRadius: '4px',
@@ -1686,6 +2255,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           )}
         </div>
       </div>
+      <OAuthWaitingModal
+        isOpen={isAuthenticating && !!oauthProvider}
+        provider={oauthProvider}
+        emailHint={oauthEmailHint}
+        statusMessage={authStatusMessage}
+        onCancel={() => void handleCancelOAuth()}
+      />
     </div>
   )
 }

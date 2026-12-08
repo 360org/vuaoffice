@@ -157,19 +157,15 @@ function HtmlIcon() {
 function MailIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 240 240" fill="none" aria-hidden="true">
-      <rect width="240" height="240" rx="48" fill="#0078D4" />
+      <rect width="240" height="240" rx="48" fill="#0077CD" />
       <path
-        d="M48 72C48 65.3726 53.3726 60 60 60H180C186.627 60 192 65.3726 192 72V168C192 174.627 186.627 180 180 180H60C53.3726 180 48 174.627 48 168V72Z"
-        fill="#0078D4"
+        d="M54 78C54 71.3726 59.3726 66 66 66H174C180.627 66 186 71.3726 186 78V84.6L120 128.6L54 84.6V78Z"
+        fill="#fff"
       />
       <path
-        d="M52 76L120 128L188 76"
-        stroke="#ffffff"
-        strokeWidth="14"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        d="M54 100.8V162C54 168.627 59.3726 174 66 174H174C180.627 174 186 168.627 186 162V100.8L125.1 141.4C122.02 143.453 117.98 143.453 114.9 141.4L54 100.8Z"
+        fill="#fff"
       />
-      <rect x="52" y="76" width="136" height="88" rx="8" stroke="#ffffff" strokeWidth="14" fill="none" />
     </svg>
   )
 }

@@ -9,6 +9,7 @@
     ".": "./src/index.ts",
     "./eml": "./src/eml/index.ts",
     "./pst": "./src/pst/index.ts",
+    "./mbox": "./src/mbox/index.ts",
     "./threading": "./src/threading/index.ts",
     "./rules": "./src/rules/index.ts"
   },

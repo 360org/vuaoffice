@@ -70,11 +70,23 @@ export interface OAuthResult {
 export class OAuthClient {
   private static activeServer: Server | null = null
   private static activeCancelFn: (() => void) | null = null
+  private static activeAuthUrl: string | null = null
+
+  /**
+   * Re-opens the currently pending OAuth authorization URL in the system browser
+   * (matches Outlook's "Sign in to Google / Microsoft" retry button on the waiting modal).
+   */
+  static reopenActiveAuthUrl(): boolean {
+    if (!this.activeAuthUrl) return false
+    shell.openExternal(this.activeAuthUrl).catch(() => {})
+    return true
+  }
 
   /**
    * Immediately terminates any running OAuth loopback server to release UI
    */
   static cancelActiveFlow(): boolean {
+    this.activeAuthUrl = null
     if (this.activeCancelFn) {
       this.activeCancelFn()
       this.activeCancelFn = null
@@ -144,6 +156,7 @@ export class OAuthClient {
           OAuthClient.activeServer = null
         }
         OAuthClient.activeCancelFn = null
+        OAuthClient.activeAuthUrl = null
       }
 
       const finish = (result: OAuthResult) => {
@@ -287,6 +300,7 @@ export class OAuthClient {
         }
 
         const fullAuthUrl = `${config.authEndpoint}?${authParams.toString()}`
+        OAuthClient.activeAuthUrl = fullAuthUrl
         shell.openExternal(fullAuthUrl)
       })
 

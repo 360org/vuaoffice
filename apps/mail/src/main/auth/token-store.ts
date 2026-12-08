@@ -7,6 +7,8 @@ export interface StoredCredentials {
   refreshToken?: string
   tokenExpiryEpochMs?: number
   appPassword?: string
+  /** Mật khẩu SMTP riêng nếu tài khoản cấu hình xác thực SMTP khác máy chủ nhận. */
+  smtpPassword?: string
   authType: 'oauth2' | 'app_password' | 'password'
   /**
    * Nhà cung cấp OAuth thật dùng lúc đăng nhập. Tài khoản Outlook.com cá nhân

@@ -2578,27 +2578,16 @@ export function Home() {
   const [showAbout, setShowAbout] = useState(false)
   const [showDiagnosticReport, setShowDiagnosticReport] = useState(false)
   const [appVersion, setAppVersion] = useState('')
-  const [isDevMode, setIsDevMode] = useState(false)
 
   useEffect(() => {
     void window.aiOffice.getAppVersion?.().then((v) => {
       if (v) setAppVersion(v)
-    })
-    void window.aiOffice.getDeveloperMode?.().then((dev) => {
-      if (dev !== undefined) setIsDevMode(!!dev)
-    })
-    void window.aiOffice.getAiSettings?.().then((s) => {
-      if (s?.developerMode !== undefined) setIsDevMode(!!s.developerMode)
-    })
-    const unsubDev = window.aiOffice.onDeveloperModeChanged?.((dev) => {
-      setIsDevMode(dev)
     })
     const unsubDiag = window.aiOffice.onOpenDiagnosticReport?.(() => {
       setShowDiagnosticReport(true)
     })
     return () => {
       unsubDiag?.()
-      unsubDev?.()
     }
   }, [])
   // name in the greeting; omitted when logged out
@@ -3363,7 +3352,6 @@ export function Home() {
       : undefined
 
   const handleNewMail = () => {
-    if (!isDevMode) return
     void window.aiOffice.newMail()
   }
 
@@ -3428,10 +3416,9 @@ export function Home() {
     {
       ext: 'eml',
       title: t('newMail'),
-      sub: isDevMode ? '.pst' : 'Coming Soon',
+      sub: '.pst',
       action: handleNewMail,
-      badge: isDevMode ? 'AI' : 'Soon',
-      disabled: !isDevMode,
+      badge: 'AI',
     },
     {
       ext: 'erp',
@@ -3458,10 +3445,8 @@ export function Home() {
             className={`quick-card${item.disabled ? ' is-disabled' : ''}`}
             onClick={() => void item.action()}
             title={
-              item.disabled
-                ? item.ext === 'erp'
-                  ? 'Dành riêng cho tài khoản Client Instance (gói VuaHeThong Pro)'
-                  : 'Available in Developer Mode'
+              item.disabled && item.ext === 'erp'
+                ? 'Dành riêng cho tài khoản Client Instance (gói VuaHeThong Pro)'
                 : undefined
             }
           >

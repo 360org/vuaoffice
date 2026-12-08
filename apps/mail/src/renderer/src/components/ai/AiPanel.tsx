@@ -1,81 +1,154 @@
-import React, { useState, useRef, useEffect, DragEvent as ReactDragEvent } from 'react'
+import {
+  AI_PANEL_WIDTH_DEFAULT,
+  AI_QUEUE_LABELS,
+  AiComposer,
+  AiModelPicker,
+  AiPanelSideButton,
+  AiQueueStrip,
+  AiSkillChips,
+  AiSkillsMenu,
+  AiTypingIndicator,
+  AiUsageChip,
+  Markdown,
+  addTokenUsage,
+  aiPanelWidthAtPointer,
+  clampAiPanelWidth,
+  createFileNav,
+  loadAiPanelWidth,
+  saveAiPanelWidth,
+  useChatRunQueue,
+  type AiModelPickerBridge,
+  type AiTokenUsageView,
+} from '@genoffice/ui'
+import { useEffect, useRef, useState } from 'react'
 import type {
-  EmailMessage,
-  EmailBody,
-  AttachmentMeta,
-  AttachmentAddResult,
-} from '../../../../shared/types'
-import { AgentLoop, composeSkills, type AgentImage } from '@genoffice/agent-core'
-import { Markdown, AiComposer, AiTypingIndicator } from '@genoffice/ui'
+  DragEvent as ReactDragEvent,
+  PointerEvent as ReactPointerEvent,
+  ReactElement,
+  ReactNode,
+} from 'react'
+import { AgentLoop, composeSkills, withAttachedSkills } from '@genoffice/agent-core'
+import { AttachmentFileIcon } from '../common/AttachmentFileIcon'
+import type { AgentImage } from '@genoffice/agent-core'
+import type { AiSettings } from '@genoffice/ai-provider/browser'
+import { normalizeLang, type Lang } from '@genoffice/i18n'
+import sendEnterOff from '../../assets/send-enter-off.png'
+import sendEnterOn from '../../assets/send-enter-on.png'
+import sendStop from '../../assets/send-stop.png'
+import type { AttachmentAddResult, AttachmentMeta, EmailMessage } from '../../../../shared/types'
+import { GensparkMark } from '../ribbon/GensparkMark'
+import { createFilesSkill, isImageAttachment } from './files-skill'
 import { createMailSkill } from './mail-skill'
 import { createMailTransport } from './mail-transport'
-import { createFilesSkill, isImageAttachment } from './files-skill'
-import { GensparkMark } from '../ribbon/GensparkMark'
-import { IconMail, IconSparkles, IconChevronRight, IconRefresh } from '../common/MailIcons'
-import sendEnterOn from '../../assets/send-enter-on.png'
-import sendEnterOff from '../../assets/send-enter-off.png'
-import sendStop from '../../assets/send-stop.png'
-import attachIcon from '../../assets/attach-icon.png'
 
-interface AiPanelProps {
-  isOpen: boolean
-  onClose: () => void
-  selectedEmail: EmailMessage | null
-  onApplyReply: (replyText: string) => void
-  onCreateTask: (taskTitle: string) => void
-  onCreateCalendar?: (event: any) => void
+const PANEL_WIDTH_KEY = 'mail-ai-panel-width'
+
+const PASTE_MIME_EXT: Record<string, string> = {
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+  'image/gif': 'gif',
+  'image/webp': 'webp',
 }
 
 interface ToolActivity {
   name: string
   summary: string
-  running?: boolean
   isError?: boolean
+  output?: string
 }
 
 interface ChatEntry {
   role: 'user' | 'assistant'
   text: string
-  error?: string
   streaming?: boolean
+  isError?: boolean
+  /** Lượt chạy lỗi và tin nhắn người dùng đã được hoàn tác khỏi context của model */
+  undelivered?: boolean
   tools?: ToolActivity[]
   attachments?: AttachmentMeta[]
+  skills?: string[]
+  usage?: AiTokenUsageView
 }
 
-const STARTER_PROMPTS = [
-  'Tóm tắt các điểm chính của email này',
-  'Soạn thư đồng ý và xác nhận cuộc hẹn',
-  'Trích xuất việc cần làm (To-Do) từ email',
-  'Lên lịch họp theo thông tin trong email',
-]
+type Phase = 'thinking' | 'replying' | 'working'
 
-export const AiPanel: React.FC<AiPanelProps> = ({
-  isOpen,
-  onClose,
+const MODEL_BRIDGE: AiModelPickerBridge = {
+  getSettings: () =>
+    window.vuaMail?.getAiSettings?.() ??
+    Promise.resolve({ provider: 'gsk', model: '' } as unknown as AiSettings),
+  setSettings: (settings) => window.vuaMail?.setAiSettings?.(settings) ?? Promise.resolve(),
+  onSettingsChanged: (handler) => window.vuaMail?.onAiSettingsChanged?.(handler) ?? (() => {}),
+  gskLoggedIn: () =>
+    window.vuaMail?.gskStatus?.().then((s) => !!s?.loggedIn) ?? Promise.resolve(false),
+  openModelSettings: () => window.vuaMail?.openAiModelSettings?.().catch(() => {}),
+}
+
+export interface AiPanelProps {
+  onCollapse: () => void
+  selectedEmail: EmailMessage | null
+  /** Nút AI trên Ribbon đẩy prompt chạy ngay; nonce mới kích hoạt lượt chạy */
+  preset?: { text: string; nonce: number } | null
+  onApplyReply: (replyText: string) => void
+  onCreateTask?: (title: string) => void
+  onCreateCalendar?: (event: {
+    title: string
+    dateIso: string
+    time?: string
+    location?: string
+  }) => void
+}
+
+export function AiPanel({
+  onCollapse,
   selectedEmail,
+  preset,
   onApplyReply,
   onCreateTask,
   onCreateCalendar,
-}) => {
-  const [chat, setChat] = useState<ChatEntry[]>([
-    {
-      role: 'assistant',
-      text: 'Xin chào Sếp! Em là VuaAI Pro Mail Agent. Em có thể hỗ trợ Sếp tóm tắt email, soạn thư trả lời chuyên nghiệp, tạo công việc To-Do hoặc lên lịch họp Calendar.',
-    },
-  ])
-  const [input, setInput] = useState('')
+}: AiPanelProps): ReactElement {
+  const [lang, setLang] = useState<Lang>(() =>
+    normalizeLang(typeof document !== 'undefined' ? document.documentElement.lang : 'vi'),
+  )
+  const [chat, setChat] = useState<ChatEntry[]>([])
+  const [prompt, setPrompt] = useState('')
+  const [attachedSkills, setAttachedSkills] = useState<string[]>([])
+  const attachedSkillsRef = useRef(attachedSkills)
+  attachedSkillsRef.current = attachedSkills
   const [busy, setBusy] = useState(false)
-  const [panelWidth, setPanelWidth] = useState(360)
+  const [phase, setPhase] = useState<Phase>('thinking')
   const [attachments, setAttachments] = useState<AttachmentMeta[]>([])
   const [attachNotice, setAttachNotice] = useState<string | null>(null)
   const [dragOver, setDragOver] = useState(false)
+  const chatRef = useRef<HTMLDivElement>(null)
+  const stickToBottomRef = useRef(true)
 
-  const isDraggingRef = useRef(false)
-  const startXRef = useRef(0)
-  const startWidthRef = useRef(360)
-  const logRef = useRef<HTMLDivElement>(null)
-  const loopRef = useRef<AgentLoop | null>(null)
-  const aiSettingsRef = useRef<any>(null)
+  const msgQueue = useChatRunQueue<void>({
+    busy,
+    submit: (text) => {
+      const loop = loopRef.current
+      if (!loop || loop.busy) return false
+      send(text)
+      return true
+    },
+  })
+
+  useEffect(() => {
+    let alive = true
+    void window.vuaMail
+      ?.getLanguage?.()
+      .then((l) => {
+        if (alive && l) setLang(l)
+      })
+      .catch(() => {})
+    const off = window.vuaMail?.onLanguageChanged?.((l) => {
+      if (alive && l) setLang(l)
+    })
+    return () => {
+      alive = false
+      off?.()
+    }
+  }, [])
+
   const attachmentsRef = useRef(attachments)
   attachmentsRef.current = attachments
   const sentAttachmentsRef = useRef<AttachmentMeta[]>([])
@@ -86,178 +159,115 @@ export const AiPanel: React.FC<AiPanelProps> = ({
     )
   }
 
-  // Resizing logic for AI Dock
+  const runUsageRef = useRef<AiTokenUsageView | undefined>(undefined)
+  const [sessionUsage, setSessionUsage] = useState<AiTokenUsageView | undefined>(undefined)
+
+  // Chiều rộng ưu tiên (lưu localStorage) và chiều rộng hiển thị khớp cửa sổ hiện tại
+  const preferredWidthRef = useRef(loadAiPanelWidth(PANEL_WIDTH_KEY) ?? AI_PANEL_WIDTH_DEFAULT)
+  const [panelWidth, setPanelWidth] = useState(() => clampAiPanelWidth(preferredWidthRef.current))
+  const [resizing, setResizing] = useState(false)
+  const asideRef = useRef<HTMLElement>(null)
+
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!isDraggingRef.current) return
-      const delta = startXRef.current - e.clientX
-      const newWidth = Math.min(Math.max(280, startWidthRef.current + delta), 600)
-      setPanelWidth(newWidth)
-    }
+    const dock = asideRef.current?.closest('.ai-dock') as HTMLElement | null
+    dock?.style.setProperty('--ai-panel-width', `${panelWidth}px`)
+  }, [panelWidth])
 
-    const handleMouseUp = () => {
-      isDraggingRef.current = false
-      document.body.style.cursor = ''
-      document.body.style.userSelect = ''
-    }
+  const settingsRef = useRef<AiSettings | null>(null)
+  const selectedEmailRef = useRef(selectedEmail)
+  selectedEmailRef.current = selectedEmail
+  const onApplyReplyRef = useRef(onApplyReply)
+  onApplyReplyRef.current = onApplyReply
+  const onCreateTaskRef = useRef(onCreateTask)
+  onCreateTaskRef.current = onCreateTask
+  const onCreateCalendarRef = useRef(onCreateCalendar)
+  onCreateCalendarRef.current = onCreateCalendar
 
-    window.addEventListener('mousemove', handleMouseMove)
-    window.addEventListener('mouseup', handleMouseUp)
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove)
-      window.removeEventListener('mouseup', handleMouseUp)
-    }
-  }, [])
-
-  const handleStartResize = (e: React.MouseEvent) => {
-    isDraggingRef.current = true
-    startXRef.current = e.clientX
-    startWidthRef.current = panelWidth
-    document.body.style.cursor = 'col-resize'
-    document.body.style.userSelect = 'none'
+  const patchLast = (patch: Partial<ChatEntry> | ((last: ChatEntry) => Partial<ChatEntry>)) => {
+    setChat((prev) => {
+      const next = [...prev]
+      const last = next[next.length - 1]
+      if (!last || last.role !== 'assistant') return prev
+      next[next.length - 1] = { ...last, ...(typeof patch === 'function' ? patch(last) : patch) }
+      return next
+    })
   }
 
-  // Load AI Settings on mount
-  useEffect(() => {
-    async function loadSettings() {
-      if (window.vuaMail?.getAiSettings) {
-        try {
-          const s = await window.vuaMail.getAiSettings()
-          aiSettingsRef.current = s
-        } catch {
-          // ignore
-        }
-      }
-    }
-    loadSettings()
-  }, [])
-
-  // Auto-scroll chat log
-  useEffect(() => {
-    if (logRef.current) {
-      logRef.current.scrollTo({ top: logRef.current.scrollHeight, behavior: 'smooth' })
-    }
-  }, [chat])
-
-  // Instantiate AgentLoop with MailSkill & Transport
-  useEffect(() => {
-    const mailSkill = createMailSkill({
-      getSelectedEmail: () => selectedEmail,
-      getEmailBody: async (emailId: string): Promise<EmailBody | null> => {
-        if (!window.vuaMail) return null
-        return window.vuaMail.getEmailBody(emailId)
-      },
-      onDraftReply: (replyText: string) => {
-        onApplyReply(replyText)
-      },
-      onCreateTodo: (taskTitle: string) => {
-        onCreateTask(taskTitle)
-      },
-      onCreateCalendarEvent: (evt) => {
-        if (onCreateCalendar) onCreateCalendar(evt)
-      },
-    })
-
-    const combinedSkill = composeSkills('mail+files', 'Mail actions and local file attachments', [
-      mailSkill,
-      createFilesSkill(availableAttachments),
-    ])
-
-    const transport = createMailTransport(() => aiSettingsRef.current)
-
+  // Khởi tạo AgentLoop đúng một lần; mọi giá trị thay đổi đều đi qua ref getter
+  const loopRef = useRef<AgentLoop | null>(null)
+  if (!loopRef.current) {
     loopRef.current = new AgentLoop({
-      skill: combinedSkill,
-      transport,
+      transport: createMailTransport(() => settingsRef.current!),
+      skill: composeSkills('mail+files', '', [
+        createMailSkill({
+          getSelectedEmail: () => selectedEmailRef.current,
+          getEmailBody: async (emailId) => {
+            if (!window.vuaMail) return null
+            return window.vuaMail.getEmailBody(emailId)
+          },
+          onDraftReply: (replyText) => onApplyReplyRef.current(replyText),
+          onCreateTodo: (title) => onCreateTaskRef.current?.(title),
+          onCreateCalendarEvent: (ev) => onCreateCalendarRef.current?.(ev),
+        }),
+        createFilesSkill(availableAttachments),
+      ]),
       events: {
-        onText: (text: string) => {
-          setChat((prev) => {
-            const next = [...prev]
-            const last = next.at(-1)
-            if (last && last.role === 'assistant') {
-              next[next.length - 1] = {
-                ...last,
-                text,
-              }
-            }
-            return next
-          })
+        onText: (text) => {
+          setPhase('replying')
+          patchLast({ text })
         },
-        onToolStart: (call) => {
-          setChat((prev) => {
-            const next = [...prev]
-            const last = next.at(-1)
-            if (last && last.role === 'assistant') {
-              const currentTools = last.tools || []
-              next[next.length - 1] = {
-                ...last,
-                tools: [
-                  ...currentTools,
-                  { name: call.name, summary: `Đang thực hiện ${call.name}...`, running: true },
-                ],
-              }
-            }
-            return next
-          })
-        },
-        onToolExecuted: (event) => {
-          setChat((prev) => {
-            const next = [...prev]
-            const last = next.at(-1)
-            if (last && last.role === 'assistant') {
-              const currentTools = (last.tools || []).map((tl) =>
-                tl.name === event.call.name && tl.running
-                  ? {
-                      ...tl,
-                      summary: event.execution.summary || event.call.name,
-                      running: false,
-                      isError: event.execution.isError,
-                    }
-                  : tl,
-              )
-              next[next.length - 1] = {
-                ...last,
-                tools: currentTools,
-              }
-            }
-            return next
-          })
+        onToolExecuted: ({ call, execution }) => {
+          setPhase('working')
+          patchLast((last) => ({
+            tools: [
+              ...(last.tools ?? []),
+              {
+                name: call.name,
+                summary: execution.summary,
+                isError: execution.isError,
+                output: execution.output?.slice(0, 2000),
+              },
+            ],
+          }))
         },
         onTurnEnd: () => {
-          setChat((prev) => {
-            const next = [...prev]
-            const last = next.at(-1)
-            if (last && last.role === 'assistant') {
-              next[next.length - 1] = { ...last, streaming: false }
-            }
-            return [...next, { role: 'assistant', text: '', streaming: true }]
-          })
+          setPhase('thinking')
+          patchLast({ streaming: false })
+          setChat((prev) => [...prev, { role: 'assistant', text: '', streaming: true }])
         },
-        onDone: ({ text, cancelled }) => {
-          setChat((prev) => {
-            const next = [...prev]
-            const last = next.at(-1)
-            if (last && last.role === 'assistant') {
-              next[next.length - 1] = {
-                ...last,
-                streaming: false,
-                text: text || last.text || (cancelled ? 'Đã dừng xử lý.' : 'Đã hoàn tất tác vụ.'),
-                tools: last.tools?.filter((tl) => !tl.running),
-              }
-            }
-            return next
-          })
+        onUsage: (usage) => {
+          runUsageRef.current = addTokenUsage(runUsageRef.current, usage)
+          setSessionUsage((prev) => addTokenUsage(prev, usage))
+          patchLast({ usage: runUsageRef.current })
+        },
+        onDone: ({ text, cancelled, turnLimit, truncated }) => {
+          const base = turnLimit
+            ? [text, 'Đã đạt giới hạn lượt xử lý.'].filter(Boolean).join('\n\n')
+            : text || (cancelled ? 'Đã dừng phản hồi.' : '')
+          const final = truncated
+            ? [base, 'Phản hồi bị cắt ngắn do chạm giới hạn độ dài đầu ra.']
+                .filter(Boolean)
+                .join('\n\n')
+            : base
+          patchLast((last) => ({
+            streaming: false,
+            text: final || (last.tools?.length ? last.text : '(Không có phản hồi)'),
+          }))
           setBusy(false)
         },
-        onError: (error: string) => {
+        onError: (error) => {
           setChat((prev) => {
             const next = [...prev]
-            const last = next.at(-1)
-            if (last && last.role === 'assistant') {
-              next[next.length - 1] = {
-                ...last,
-                streaming: false,
-                error: error || 'Lỗi xử lý yêu cầu.',
+            for (let i = next.length - 1; i >= 0; i--) {
+              const entry = next[i]!
+              if (entry.role === 'user') {
+                next[i] = { ...entry, undelivered: true }
+                break
               }
+            }
+            const last = next.at(-1)
+            if (last?.role === 'assistant') {
+              next[next.length - 1] = { ...last, streaming: false, text: error, isError: true }
             }
             return next
           })
@@ -265,11 +275,37 @@ export const AiPanel: React.FC<AiPanelProps> = ({
         },
       },
     })
+  }
 
-    return () => {
-      loopRef.current?.cancel()
+  useEffect(() => {
+    if (stickToBottomRef.current) {
+      chatRef.current?.scrollTo({ top: chatRef.current.scrollHeight })
     }
-  }, [selectedEmail, onApplyReply, onCreateTask, onCreateCalendar])
+  }, [chat, busy])
+
+  const onChatScroll = (): void => {
+    const el = chatRef.current
+    if (!el) return
+    stickToBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48
+  }
+
+  const withSkillBodies = async (instruction: string, names: readonly string[]) => {
+    if (names.length === 0) return instruction
+    const bodies = await Promise.all(
+      names.map(async (name) => {
+        try {
+          const body = await window.vuaMail?.skillText?.(name)
+          return body != null ? { name, body } : null
+        } catch {
+          return null
+        }
+      }),
+    )
+    return withAttachedSkills(
+      instruction,
+      bodies.filter((b): b is { name: string; body: string } => b !== null),
+    )
+  }
 
   const collectAgentImages = async (atts: AttachmentMeta[]): Promise<AgentImage[]> => {
     const out: AgentImage[] = []
@@ -279,6 +315,69 @@ export const AiPanel: React.FC<AiPanelProps> = ({
       if (img?.ok && img.base64 && img.mime) out.push({ base64: img.base64, mime: img.mime })
     }
     return out
+  }
+
+  const send = (text: string, attachSkills = false): void => {
+    const instruction = text.trim()
+    const loop = loopRef.current
+    if (!instruction || !loop || loop.busy) return
+    const sentAttachments = [...attachmentsRef.current]
+    stickToBottomRef.current = true
+    sentAttachmentsRef.current = availableAttachments()
+    runUsageRef.current = undefined
+    const sentSkills = attachSkills ? attachedSkillsRef.current : []
+    if (sentSkills.length > 0) setAttachedSkills([])
+    setChat((prev) => [
+      ...prev,
+      {
+        role: 'user',
+        text: instruction,
+        attachments: sentAttachments,
+        ...(sentSkills.length > 0 ? { skills: sentSkills } : {}),
+      },
+      { role: 'assistant', text: '', streaming: true },
+    ])
+    setAttachments([])
+    setPrompt('')
+    setBusy(true)
+    setPhase('thinking')
+    void (async () => {
+      try {
+        settingsRef.current = (await window.vuaMail?.getAiSettings?.()) ?? null
+        const images = await collectAgentImages(sentAttachments)
+        await loop.run(await withSkillBodies(instruction, sentSkills), images)
+      } catch (err) {
+        patchLast({
+          streaming: false,
+          text: err instanceof Error ? err.message : String(err),
+          isError: true,
+        })
+        setBusy(false)
+      }
+    })()
+  }
+
+  const stop = (): void => {
+    msgQueue.hold()
+    loopRef.current?.cancel()
+  }
+
+  const listSkillsForMenu = async () =>
+    ((await window.vuaMail?.skillsList?.()) ?? []).map(({ name, description }) => ({
+      name,
+      description,
+    }))
+
+  const toggleSkill = (name: string) =>
+    setAttachedSkills((prev) =>
+      prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name],
+    )
+
+  const enqueueDraft = () => {
+    const text = prompt.trim()
+    if (!text) return
+    msgQueue.enqueue(text, undefined)
+    setPrompt('')
   }
 
   const mergeAttachments = (result: AttachmentAddResult | null | undefined): void => {
@@ -295,314 +394,335 @@ export const AiPanel: React.FC<AiPanelProps> = ({
     }
   }
 
-  const pickAttachments = async (): Promise<void> => {
-    const res = await window.vuaMail?.pickAttachments?.()
-    mergeAttachments(res)
-  }
+  const pickAttachments = async (): Promise<void> =>
+    mergeAttachments(await window.vuaMail?.pickAttachments?.())
 
   const onDrop = async (e: ReactDragEvent): Promise<void> => {
     e.preventDefault()
     e.stopPropagation()
     setDragOver(false)
-    const files = Array.from(e.dataTransfer.files)
-    const paths = files
-      .map((f) =>
-        window.vuaMail?.getPathForFile ? window.vuaMail.getPathForFile(f) : (f as any).path,
-      )
-      .filter(Boolean) as string[]
-    if (paths.length > 0) {
-      const res = await window.vuaMail?.addAttachmentPaths?.(paths)
-      mergeAttachments(res)
-    }
+    const paths = Array.from(e.dataTransfer.files)
+      .map((f) => window.vuaMail?.getPathForFile?.(f) ?? '')
+      .filter(Boolean)
+    if (paths.length > 0) mergeAttachments(await window.vuaMail?.addAttachmentPaths?.(paths))
   }
 
   const onPasteFiles = async (files: File[]): Promise<void> => {
     const paths: string[] = []
     for (const f of files) {
-      const path = window.vuaMail?.getPathForFile
-        ? window.vuaMail.getPathForFile(f)
-        : (f as any).path
+      const path = window.vuaMail?.getPathForFile?.(f)
       if (path) {
         paths.push(path)
-      } else {
-        const ext = f.name.includes('.') ? f.name.split('.').pop()!.toLowerCase() : 'png'
-        const buf = await f.arrayBuffer()
-        const res = await window.vuaMail?.addPastedImage?.(buf, ext)
-        mergeAttachments(res)
+        continue
       }
+      const ext = PASTE_MIME_EXT[f.type] ?? f.name.split('.').pop()?.toLowerCase() ?? 'bin'
+      mergeAttachments(await window.vuaMail?.addPastedImage?.(await f.arrayBuffer(), ext))
     }
-    if (paths.length > 0) {
-      const res = await window.vuaMail?.addAttachmentPaths?.(paths)
-      mergeAttachments(res)
+    if (paths.length > 0) mergeAttachments(await window.vuaMail?.addAttachmentPaths?.(paths))
+  }
+
+  const removeAttachment = (path: string): void =>
+    setAttachments((prev) => prev.filter((a) => a.path !== path))
+
+  useEffect(() => {
+    if (!preset) return
+    if (loopRef.current?.busy) setPrompt(preset.text)
+    else send(preset.text)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- chạy đúng một lần cho mỗi nonce
+  }, [preset?.nonce])
+
+  useEffect(() => {
+    const onResize = (): void => setPanelWidth(clampAiPanelWidth(preferredWidthRef.current))
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+
+  const resizeCleanupRef = useRef<(() => void) | null>(null)
+  useEffect(() => () => resizeCleanupRef.current?.(), [])
+
+  const startResize = (e: ReactPointerEvent<HTMLDivElement>): void => {
+    e.preventDefault()
+    const resizer = e.currentTarget
+    setResizing(true)
+    document.body.style.cursor = 'col-resize'
+    document.body.style.userSelect = 'none'
+    const onMove = (ev: PointerEvent): void => {
+      const w = clampAiPanelWidth(aiPanelWidthAtPointer(ev.clientX))
+      preferredWidthRef.current = w
+      setPanelWidth(w)
     }
-  }
-
-  const runWith = (query: string) => {
-    const trimmed = query.trim()
-    const loop = loopRef.current
-    if (!trimmed || busy || !loop) return
-
-    const sentAttachments = [...attachmentsRef.current]
-    sentAttachmentsRef.current = availableAttachments()
-    setInput('')
-    setAttachments([])
-    setChat((prev) => [
-      ...prev,
-      { role: 'user', text: trimmed, attachments: sentAttachments },
-      { role: 'assistant', text: '', streaming: true },
-    ])
-    setBusy(true)
-
-    void (async () => {
-      try {
-        const images = await collectAgentImages(sentAttachments)
-        await loop.run(trimmed, images)
-      } catch (err) {
-        setChat((prev) => {
-          const next = [...prev]
-          const last = next.at(-1)
-          if (last && last.role === 'assistant') {
-            next[next.length - 1] = {
-              ...last,
-              streaming: false,
-              error: err instanceof Error ? err.message : String(err),
-            }
-          }
-          return next
-        })
-        setBusy(false)
-      }
-    })()
-  }
-
-  const handleStop = () => {
-    if (loopRef.current && busy) {
-      loopRef.current.cancel()
-      setBusy(false)
+    let done = false
+    const cleanup = (): void => {
+      if (done) return
+      done = true
+      resizeCleanupRef.current = null
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', cleanup)
+      window.removeEventListener('pointercancel', cleanup)
+      resizer.removeEventListener('lostpointercapture', cleanup)
+      document.body.style.cursor = ''
+      document.body.style.userSelect = ''
+      setResizing(false)
+      saveAiPanelWidth(PANEL_WIDTH_KEY, preferredWidthRef.current)
     }
+    resizeCleanupRef.current = cleanup
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', cleanup)
+    window.addEventListener('pointercancel', cleanup)
+    resizer.addEventListener('lostpointercapture', cleanup)
+    resizer.setPointerCapture(e.pointerId)
   }
 
-  const handleNewChat = () => {
-    if (loopRef.current) {
-      loopRef.current.reset()
-    }
-    setBusy(false)
-    setChat([
-      {
-        role: 'assistant',
-        text: 'Cuộc trò chuyện mới đã bắt đầu. Sếp muốn em hỗ trợ xử lý email nào?',
-      },
-    ])
-  }
+  const typingLabel =
+    phase === 'replying'
+      ? 'Đang trả lời…'
+      : phase === 'working'
+        ? 'Đang xử lý…'
+        : 'Đang suy nghĩ…'
 
-  if (!isOpen) {
-    return (
-      <aside className="ai-dock collapsed" style={{ width: 34 }}>
-        <button className="ai-rail" onClick={onClose} title="Mở VuaAI Pro Mail">
-          <GensparkMark size={18} />
-          <span className="ai-rail-text">VUAOFFICE AI</span>
-        </button>
-      </aside>
-    )
-  }
+  const fileNav = createFileNav((path) => {
+    void window.vuaMail?.openSourcePath?.(path)
+  })
 
   return (
     <aside
-      className={`ai-dock ${dragOver ? 'ai-panel-dragover' : ''}`}
-      style={{ width: panelWidth }}
+      ref={asideRef}
+      className={`copilot${dragOver ? ' ai-panel-dragover' : ''}${resizing ? ' ai-panel-resizing' : ''}`}
+      style={{ width: '100%' }}
+      dir={lang === 'ar' || lang === 'he' ? 'rtl' : undefined}
       onDragOver={(e) => {
-        e.preventDefault()
-        e.stopPropagation()
-        setDragOver(true)
+        if (e.dataTransfer.types.includes('Files')) {
+          e.preventDefault()
+          e.stopPropagation()
+          setDragOver(true)
+        }
       }}
       onDragLeave={(e) => {
-        e.preventDefault()
-        e.stopPropagation()
-        setDragOver(false)
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragOver(false)
       }}
       onDrop={onDrop}
     >
-      {/* Resizer handle */}
-      <div className="ai-dock-resizer" onMouseDown={handleStartResize} />
-
-      <div className="ai-dock-content">
-        {/* Header */}
-        <div className="ai-panel-header">
-          <div className="ai-header-left">
-            <GensparkMark size={18} />
-            <span>VuaAI Pro</span>
-          </div>
-          <div className="ai-header-actions">
+      <div
+        className="ai-panel-resizer"
+        onPointerDown={startResize}
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="VuaAI Pro"
+      />
+      <header className="ai-panel-header">
+        <span className="ai-panel-title">
+          <GensparkMark size={22} />
+          VuaAI Pro
+        </span>
+        <div className="ai-panel-header-actions">
+          <AiPanelSideButton
+            lang={lang}
+            onMove={(side) =>
+              window.vuaMail?.setAiPanelPrefs
+                ? window.vuaMail.setAiPanelPrefs({ side })
+                : Promise.resolve({
+                    side,
+                    fontSize: 'default',
+                    customFontSize: 14,
+                    spellcheck: true,
+                    showAiSidebar: true,
+                    showAiAskTrigger: true,
+                    openInNewDocs: true,
+                  })
+            }
+          />
+          {chat.length > 0 && (
             <button
-              className="ai-action-btn"
-              onClick={handleNewChat}
-              title="Làm mới cuộc trò chuyện"
+              type="button"
+              className="ai-header-btn"
+              onClick={() => {
+                stop()
+                loopRef.current?.reset()
+                msgQueue.clear()
+                setBusy(false)
+                setChat([])
+                setAttachedSkills([])
+              }}
+              data-tip="Cuộc trò chuyện mới"
+              aria-label="Cuộc trò chuyện mới"
             >
-              <IconRefresh size={14} />
+              <IconNewChat />
             </button>
-            <button className="ai-action-btn" onClick={onClose} title="Thu nhỏ AI">
-              <IconChevronRight size={16} />
-            </button>
-          </div>
+          )}
+          <button
+            type="button"
+            className="ai-header-btn ai-panel-collapse"
+            onClick={onCollapse}
+            data-tip="Thu gọn bảng AI"
+            aria-label="Thu gọn bảng AI"
+          >
+            <IconCollapse />
+          </button>
         </div>
+      </header>
 
-        {/* Selected Email Context Banner */}
-        {selectedEmail && (
-          <div className="ai-context-banner">
-            <IconMail size={13} color="var(--mail-primary-blue, #0077cd)" />
-            <span className="context-subject">{selectedEmail.subject || '(Không có tiêu đề)'}</span>
-            <span className="context-badge">{selectedEmail.senderName}</span>
+      <div className="ai-chat" ref={chatRef} onScroll={onChatScroll}>
+        {chat.length === 0 && (
+          <div className="ai-chat-empty">
+            <div className="ai-chat-empty-title">Trợ lý VuaAI Pro</div>
+            <div className="ai-chat-empty-body">
+              {selectedEmail
+                ? `Đang chọn thư: "${selectedEmail.subject}". Yêu cầu tóm tắt, soạn phản hồi hoặc trích xuất công việc.`
+                : 'Chọn một email hoặc đặt câu hỏi để tóm tắt thư, soạn phản hồi, tạo việc làm và lên lịch họp.'}
+            </div>
+            <div className="ai-quick-actions">
+              <button
+                type="button"
+                className="ai-quick-btn"
+                onClick={() => send('Tóm tắt các ý chính và hành động cần làm từ email đang chọn.')}
+              >
+                Tóm tắt email
+              </button>
+              <button
+                type="button"
+                className="ai-quick-btn"
+                onClick={() =>
+                  send('Soạn thư phản hồi chuyên nghiệp cho email đang chọn và đưa vào khung soạn thảo.')
+                }
+              >
+                Soạn phản hồi
+              </button>
+              <button
+                type="button"
+                className="ai-quick-btn"
+                onClick={() => send('Trích xuất các công việc cần làm từ email đang chọn vào To-Do.')}
+              >
+                Trích xuất To-Do
+              </button>
+            </div>
           </div>
         )}
-
-        {/* Messages Log */}
-        <div className="ai-messages-scroll" ref={logRef}>
-          {chat.map((msg, idx) => (
-            <div key={idx} className={`ai-message-bubble-wrapper ${msg.role}`}>
-              {/* Tool activity indicators */}
-              {msg.tools && msg.tools.length > 0 && (
-                <div
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '4px',
-                    marginBottom: '6px',
-                  }}
-                >
-                  {msg.tools.map((tl, tIdx) => (
-                    <div
-                      key={tIdx}
-                      style={{
-                        fontSize: '11px',
-                        padding: '3px 8px',
-                        borderRadius: '4px',
-                        backgroundColor: 'var(--surface-subtle, #f6f7f9)',
-                        border: '1px solid var(--border, #e3e6ea)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        color: tl.isError ? '#d32f2f' : 'var(--text-secondary, #606366)',
-                      }}
-                    >
-                      {tl.running ? (
-                        <span className="ai-spinner-dot" />
-                      ) : (
-                        <IconSparkles size={11} color="var(--mail-primary-blue, #0077cd)" />
-                      )}
-                      <span>{tl.summary}</span>
-                    </div>
-                  ))}
+        {chat.map((entry, i) => {
+          if (entry.role === 'user') {
+            return (
+              <div key={i} className="ai-msg ai-msg-user">
+                {entry.attachments && entry.attachments.length > 0 && (
+                  <SentAttachments atts={entry.attachments} />
+                )}
+                {entry.skills && <AiSkillChips lang={lang} names={entry.skills} />}
+                <span dir="auto">{entry.text}</span>
+                {entry.undelivered && (
+                  <div className="ai-msg-undelivered">
+                    Chưa gửi được
+                    {!busy && (
+                      <button
+                        type="button"
+                        className="ai-retry-btn"
+                        onClick={() => send(entry.text)}
+                      >
+                        Thử lại
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )
+          }
+          const hasTools = (entry.tools?.length ?? 0) > 0
+          if (!entry.text && !hasTools) return null
+          return (
+            <div
+              key={i}
+              className={`ai-msg ai-msg-assistant${entry.isError ? ' ai-msg-error' : ''}`}
+            >
+              {hasTools && <ToolChipList tools={entry.tools!} />}
+              {entry.usage && (
+                <div className="ai-message-usage">
+                  <AiUsageChip usage={entry.usage} lang={lang} />
                 </div>
               )}
-
-              {/* Message text with Markdown rendering */}
-              {msg.attachments && msg.attachments.length > 0 && (
-                <SentAttachments atts={msg.attachments} />
-              )}
-              {msg.text && (
-                <div className="ai-message-bubble">
-                  {msg.role === 'assistant' ? (
-                    <Markdown text={msg.text} />
-                  ) : (
-                    <span>{msg.text}</span>
-                  )}
-                </div>
-              )}
-
-              {/* Starter Prompts list when starting chat with an email */}
-              {idx === 0 && chat.length === 1 && selectedEmail && (
-                <div className="ai-starter-list">
-                  {STARTER_PROMPTS.map((prompt, pIdx) => (
-                    <button key={pIdx} className="ai-starter" onClick={() => runWith(prompt)}>
-                      <IconSparkles size={13} color="var(--mail-primary-blue, #0077cd)" />
-                      <span>{prompt}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {/* Streaming Indicator */}
-              {msg.streaming && !msg.text && (
-                <div className="ai-processing-state">
-                  <AiTypingIndicator label="Đang suy nghĩ" />
-                </div>
-              )}
-
-              {/* Error notification */}
-              {msg.error && (
-                <div
-                  style={{
-                    color: '#d32f2f',
-                    fontSize: '11.5px',
-                    padding: '4px 8px',
-                    borderRadius: '4px',
-                    backgroundColor: 'rgba(211, 47, 47, 0.08)',
-                    marginTop: '4px',
-                  }}
-                >
-                  {msg.error}
+              {entry.text && (
+                <div dir="auto">
+                  <Markdown text={entry.text} navs={[fileNav]} />
                 </div>
               )}
             </div>
-          ))}
-        </div>
+          )
+        })}
+        {busy && <AiTypingIndicator label={typingLabel} />}
+      </div>
 
-        {/* Unified VuaOffice AiComposer */}
-        <div style={{ padding: '0 12px 12px' }}>
-          {attachments.length > 0 && (
-            <div className="ai-attachments">
-              {attachments.map((a) => (
-                <span key={a.path} className="ai-attachment-chip" title={a.path}>
-                  <span
-                    style={{
-                      maxWidth: 160,
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {a.name}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label={`Xoá ${a.name}`}
-                    onClick={() => setAttachments((prev) => prev.filter((x) => x.path !== a.path))}
-                  >
-                    ×
-                  </button>
-                </span>
-              ))}
-            </div>
-          )}
-          {attachNotice && <div className="ai-attach-notice">{attachNotice}</div>}
-          <AiComposer
-            value={input}
-            onChange={setInput}
-            onSend={() => runWith(input)}
-            onStop={handleStop}
-            onPasteFiles={onPasteFiles}
-            busy={busy}
-            placeholder="Hỏi hoặc yêu cầu VuaAI Pro Mail..."
-            hintIdle=""
-            hintBusy=""
-            sendLabel="Gửi"
-            stopLabel="Dừng"
-            iconOnly
-            sendIconEnabled={<img src={sendEnterOn} alt="Gửi" aria-hidden />}
-            sendIconDisabled={<img src={sendEnterOff} alt="" aria-hidden />}
-            stopIcon={<img src={sendStop} alt="Dừng" aria-hidden />}
-            footerStart={
+      <div className="ai-composer">
+        {attachNotice && <div className="ai-attach-notice">{attachNotice}</div>}
+        {attachments.length > 0 && (
+          <div className="ai-attachments">
+            {attachments.map((a) => (
+              <span key={a.path} className="ai-attachment-chip" title={a.path}>
+                <AttachmentFileIcon filename={a.name} size={14} />
+                <span>{a.name}</span>
+                <button
+                  type="button"
+                  onClick={() => removeAttachment(a.path)}
+                  aria-label={`Remove ${a.name}`}
+                >
+                  ×
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
+        <AiComposer
+          queueStrip={
+            <AiQueueStrip
+              items={msgQueue.queued}
+              labels={AI_QUEUE_LABELS[lang]}
+              onUpdate={msgQueue.update}
+              onRemove={msgQueue.remove}
+              onClear={msgQueue.clear}
+              paused={msgQueue.paused}
+              onTogglePause={msgQueue.togglePaused}
+              onMove={msgQueue.move}
+            />
+          }
+          onQueue={enqueueDraft}
+          queuePlaceholder={AI_QUEUE_LABELS[lang].queuePlaceholder}
+          value={prompt}
+          busy={busy}
+          header={
+            attachedSkills.length > 0 ? (
+              <AiSkillChips lang={lang} names={attachedSkills} onRemove={toggleSkill} />
+            ) : undefined
+          }
+          placeholder="Hỏi VuaAI Pro bất cứ điều gì về email…"
+          hintIdle="Enter để gửi · Shift+Enter xuống dòng"
+          hintBusy="Đang trả lời… Nhấn Enter để xếp hàng"
+          sendLabel="Gửi"
+          stopLabel="Dừng"
+          iconOnly
+          footerStart={
+            <>
               <button
                 type="button"
                 className="ai-attach-btn"
-                title="Đính kèm tài liệu tham khảo"
                 onClick={pickAttachments}
+                aria-label="Đính kèm tệp"
               >
-                <img src={attachIcon} alt="" aria-hidden />
+                +
               </button>
-            }
-          />
-        </div>
+              <AiModelPicker bridge={MODEL_BRIDGE} lang={lang} />
+              {sessionUsage && <AiUsageChip usage={sessionUsage} session lang={lang} />}
+              <AiSkillsMenu
+                lang={lang}
+                listSkills={listSkillsForMenu}
+                selected={attachedSkills}
+                onToggle={toggleSkill}
+                onManage={() => void window.vuaMail?.openSkillsSettings?.().catch(() => {})}
+              />
+            </>
+          }
+          sendIconEnabled={<img src={sendEnterOn} alt="" aria-hidden />}
+          sendIconDisabled={<img src={sendEnterOff} alt="" aria-hidden />}
+          stopIcon={<img src={sendStop} alt="" aria-hidden />}
+          onPasteFiles={onPasteFiles}
+          onChange={setPrompt}
+          onSend={() => send(prompt, true)}
+          onStop={stop}
+        />
       </div>
     </aside>
   )
@@ -613,9 +733,185 @@ function SentAttachments({ atts }: { atts: AttachmentMeta[] }) {
     <div className="ai-msg-attachments">
       {atts.map((a) => (
         <span key={a.path} className="ai-attachment-chip sent" title={a.path}>
-          {a.name}
+          <AttachmentFileIcon filename={a.name} size={14} />
+          <span>{a.name}</span>
         </span>
       ))}
     </div>
+  )
+}
+
+function StepIcon({ status }: { status: 'running' | 'done' | 'error' }) {
+  if (status === 'running') {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        width="14"
+        height="14"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden
+      >
+        <path d="M6.5 3.5h11M6.5 20.5h11M8 3.5v3.2c0 2.6 4 4.2 4 5.3 0 1.1 4 2.7 4 5.3v3.2M16 3.5v3.2c0 2.6-4 4.2-4 5.3 0 1.1-4 2.7-4 5.3v3.2" />
+      </svg>
+    )
+  }
+  if (status === 'error') {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        width="14"
+        height="14"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden
+      >
+        <circle cx="12" cy="12" r="9" />
+        <path d="m9.2 9.2 5.6 5.6M14.8 9.2l-5.6 5.6" />
+      </svg>
+    )
+  }
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="14"
+      height="14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <circle cx="12" cy="12" r="9" />
+      <path d="m8.5 12.4 2.4 2.4 4.6-5" />
+    </svg>
+  )
+}
+
+function ToolChipList({ tools }: { tools: ToolActivity[] }) {
+  const [expanded, setExpanded] = useState<Set<number>>(new Set())
+  const [userOpen, setUserOpen] = useState<boolean | null>(null)
+
+  const toggle = (j: number) => {
+    setExpanded((prev) => {
+      const next = new Set(prev)
+      if (next.has(j)) next.delete(j)
+      else next.add(j)
+      return next
+    })
+  }
+
+  const open = userOpen ?? false
+  const label = `Đã thực hiện · ${tools.length} bước`
+
+  return (
+    <div className="ai-work-group">
+      <button
+        type="button"
+        className="ai-work-group-summary"
+        aria-expanded={open}
+        onClick={() => setUserOpen(!open)}
+      >
+        <span className="ai-work-group-label">{label}</span>
+        <span className={`ai-tool-chip-caret${open ? ' open' : ''}`} aria-hidden>
+          ›
+        </span>
+      </button>
+      <div className={`ai-work-group-body${open ? ' open' : ''}`}>
+        <div className="ai-work-group-body-inner">
+          {tools.map((tool, j) => {
+            const hasOutput = !!tool.output
+            const isOpen = expanded.has(j)
+            const stepStatus = tool.isError ? 'error' : 'done'
+            return (
+              <div key={j} className="ai-step-row">
+                <span className={`ai-step-icon ${stepStatus}`} aria-hidden>
+                  <StepIcon status={stepStatus} />
+                </span>
+                <div className="ai-step-content">
+                  {hasOutput ? (
+                    <button
+                      type="button"
+                      className="ai-step-title clickable"
+                      data-tip={tool.name}
+                      aria-expanded={isOpen}
+                      onClick={() => toggle(j)}
+                    >
+                      {tool.summary}
+                    </button>
+                  ) : (
+                    <span className="ai-step-title" data-tip={tool.name}>
+                      {tool.summary}
+                    </span>
+                  )}
+                  {hasOutput && isOpen && (
+                    <div className="ai-step-detail">
+                      <div className="ai-tool-output">
+                        <div className="ai-tool-output-pre">{tool.output}</div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function Svg({ children }: { children: ReactNode }): ReactElement {
+  return (
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.2"
+      strokeLinecap="round"
+      aria-hidden
+    >
+      {children}
+    </svg>
+  )
+}
+
+function IconNewChat(): ReactElement {
+  return (
+    <Svg>
+      <path
+        d="M13.5 7.2v-3A1.7 1.7 0 0 0 11.8 2.5H4.2a1.7 1.7 0 0 0-1.7 1.7v6.1a1.7 1.7 0 0 0 1.7 1.7h1.1v2l2.6-2h1.3"
+        strokeLinejoin="round"
+      />
+      <path d="M12.2 9.4v4M10.2 11.4h4" />
+    </Svg>
+  )
+}
+
+function IconCollapse(): ReactElement {
+  return (
+    <svg
+      width={15}
+      height={15}
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.2"
+      strokeLinecap="round"
+      aria-hidden
+    >
+      <rect x="1.5" y="2.5" width="13" height="11" rx="1" />
+      <path d="M5.5 2.5v11" />
+      <path d="M12.5 8H8.1M9.8 5.9 7.7 8l2.1 2.1" strokeWidth="1.3" strokeLinejoin="round" />
+    </svg>
   )
 }

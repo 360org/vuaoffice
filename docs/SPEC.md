@@ -117,6 +117,56 @@ vuaoffice/
 - **Cơ sở dữ liệu**: SQLite cục bộ lưu trữ metadata, full-text search index và hàng đợi offline OpQueue.
 - **Khả năng AI**: Tóm tắt chuỗi email dài, tạo bản thảo phản hồi thông minh và phân loại email quan trọng (Focused Inbox).
 
+#### 3.6.1 Đối chiếu Đợt 1 với Outlook for Mac 15.26 (REA Wave 1 — Đã hoàn thành 2026-12-07)
+Nguồn bằng chứng (chỉ đọc metadata qua REA, KHÔNG sao chép mã): `Outlook.sdef`, `en.lproj/ZStrings.strings`, danh sách `*.nib`. Toàn bộ các mục Đợt 1 (Outbox & gửi lại, Lightbox & lưu đính kèm thật, Cờ 3 trạng thái, 6 Danh mục màu, Tìm kiếm toán tử, Hội thoại Inbox+Sent, Độ ưu tiên, Yêu cầu xác nhận đã đọc khi gửi, Auto-Reply, Quy tắc thư, Hẹn giờ gửi, Hoàn tác gửi, Chặn người gửi, CRUD thư mục cục bộ, Snooze, Quick Steps, List-Unsubscribe, `@mention`, Xem nguồn thư, Chặn ảnh ngoài, Mở `.eml`) **đã hoàn thành** và được bảo vệ tự động trong `tools/check-360-features.mjs`.
+
+#### 3.6.2 Đặc tả Khoảng trống Tính năng Đợt 2 — Quét Sâu 8 Phân hệ Outlook 15.26 (REA Deep Audit, 2026-12-07)
+Bổ sung bằng chứng REA từ `Contents/Info.plist`, `Contents/Resources/Infobars.plist` (171 mẫu Infobar), `Contents/Resources/en.lproj/ZStrings.strings` (3.234 khoá), `OlkUIKit.framework` (`Localizable.strings` 2.471 khoá + `ZStrings.strings` 2.125 khoá), `OutlookCore.framework` (`ZStrings.strings` 1.064 khoá) và 80 native frameworks, đối chiếu trực tiếp với mã nguồn `apps/mail/src` và `packages/mail-engine/src`:
+
+1. **Nhóm A — Giao thức IMAP/SMTP Hai Chiều & Lưu Trữ Thực (P0–P1)**:
+   - **A1 (P0)**: Đồng bộ thao tác ngược lên máy chủ IMAP (`UID STORE` cờ `\Seen`/`\Flagged`/`\Answered`, `UID MOVE`/`UID COPY`, `EXPUNGE`, và `APPEND` thư đã gửi/nháp vào thư mục `Sent`/`Drafts` trên server). Hiện `NativeImapClient` mới đọc 1 chiều và `flushPendingOps` mới đẩy `send_draft`.
+   - **A2 (P0)**: Đồng bộ cây thư mục IMAP thật (`LIST`/`LSUB`/`CREATE`/`RENAME`/`DELETE`/`SUBSCRIBE` + ánh xạ `SPECIAL-USE` RFC 6154) và tải thư trên mọi thư mục thay vì chỉ lấy 25 thư đầu của `INBOX`.
+   - **A3 (P1)**: IMAP `IDLE` (RFC 2177) nhận thư đẩy tức thì + phân trang tải thêm thư cũ (`Load older messages` theo dải UID) & tải thân thư/đính kèm lớn theo yêu cầu (`Infobar [10, 241]`).
+   - **A4 (P1)**: Nâng cấp `SQLiteMailStorage` từ tệp đơn `mail-local-store.json` sang SQLite thực + chỉ mục FTS5, tách blob đính kèm ra đĩa và bổ sung công cụ nén/sửa chữa DB (`repair`, `empty cache`).
+   - **A5 (P1)**: Chế độ Ngoại tuyến chủ động (`Work Offline` / `Go Online`) & hiển thị hạn mức dung lượng hộp thư (`IMAP GETQUOTAROOT` / kích thước thư mục).
+2. **Nhóm B — Khung Đọc Thư, Hệ Thống Infobars & Liên Thông VuaOffice Suite (P1–P3)**:
+   - **B1 (P1)**: Thẻ lời mời họp `.ics` tương tác ngay trong `ReadingPane` (`Accept` / `Tentative` / `Decline` / `Propose New Time`, kiểm tra xung đột lịch `Infobar [200]` và gửi phản hồi iMIP `METHOD:REPLY`).
+   - **B2 (P1)**: Mở trực tiếp tệp đính kèm `.docx`/`.xlsx`/`.pptx`/`.pdf`/`.md` sang tab tương ứng của **VuaOffice Suite**, nút **Lưu tất cả đính kèm (`Save All` / `.zip`)**, kéo-thả tệp ra Finder và gỡ đính kèm khỏi thư đã nhận (`Infobar [0]`).
+   - **B3 (P1)**: Trả lời lồng ngay trong khung đọc (`Inline / Nested Compose` — `outlook/nestedCompose`) không cần mở hộp thoại đè lên chuỗi thư.
+   - **B4 (P1)**: Infobar lịch sử tương tác (`Bạn đã trả lời / chuyển tiếp thư này vào lúc... [Xem thư]` — `Infobars [1..5]`) & hộp thoại phản hồi biên nhận đã đọc MDN (`message/disposition-notification`) khi người gửi yêu cầu.
+   - **B5 (P2)**: Tìm kiếm trong nội dung thư đang mở (`Cmd+F` — `WebViewSearchPanel.nib`), thu phóng cỡ chữ đọc thư (`Zoom %`), dịch nhanh & đọc thành tiếng (`Read Aloud`).
+   - **B6 (P2)**: Phân tích `Authentication-Results` (SPF/DKIM/DMARC) cảnh báo giả mạo/lừa đảo (Anti-Phishing) & hiển thị nhãn độ nhạy cảm (`Sensitivity: Personal / Private / Confidential` — `Infobars [2000..2002]`).
+   - **B7 (P3)**: Xác thực chữ ký số & giải mã S/MIME (`multipart/signed`, `application/pkcs7-mime` — `Infobars [20..44]`).
+3. **Nhóm C — Soạn Thảo, Định Địa Chỉ & Kiểm Soát Gửi Đi (P1–P2)**:
+   - **C1 (P1)**: Tự động lưu nháp định kỳ vào thư mục `Drafts` (`Auto-save Drafts` theo `draftId`, khôi phục khi mở lại hoặc sự cố tắt ngang).
+   - **C2 (P1)**: Tuỳ chọn dán thông minh (`Keep Source` / `Match Destination` / `Plain Text` — `RoosterEditor/pasteOption`), tự nén/đổi cỡ ảnh chèn inline và kiểm tra tổng dung lượng đính kèm vượt ngưỡng SMTP (`Infobar [1100]`).
+   - **C3 (P2)**: Kéo-thả chip người nhận giữa `To`/`Cc`/`Bcc`, đặt `Reply-To` riêng, chọn địa chỉ gửi phụ (`Alias / Send As`) và chuyển tiếp nguyên gốc (`Redirect / Resend` — `Resent-From`).
+   - **C4 (P2)**: Dải `MailTips` trước khi gửi (cảnh báo người nhận ngoài tên miền công ty, nhóm đông người nhận, trả lời tất cả khi mình ở `Bcc` — `outlook/mailtips`).
+   - **C5 (P2)**: Gợi ý hoàn thành câu AI khi gõ (`Ghost Text Prediction` nhấn `Tab` — `RoosterEditor/TextPrediction`), bảng gõ tắt `AutoCorrect` & kiểm tra trợ năng/Alt-text ảnh (`Infobar [2004]`).
+   - **C6 (P2)**: Gắn header `Sensitivity` (`Normal`/`Personal`/`Private`/`Confidential`) và yêu cầu biên nhận chuyển phát SMTP (`Delivery Receipt / DSN`).
+4. **Nhóm D — Quản Trị Danh Sách, Xử Lý Hàng Loạt & Tổ Chức Thông Minh (P1–P2)**:
+   - **D1 (P1)**: Chọn nhiều thư (`Checkbox`, `Shift+Click`, `Cmd/Ctrl+A`) + thanh thao tác hàng loạt (Xoá, Lưu trữ, Đánh dấu đã đọc, Di chuyển, Gắn nhãn/Cờ) kèm tiến trình (`BatchOperationProgressPane`).
+   - **D2 (P1)**: Sắp xếp đa tiêu chí (`Arrange By`: Ngày, Người gửi, Tiêu đề, Dung lượng, Cờ, Danh mục, Đính kèm, Chưa đọc) & gom nhóm theo mốc thời gian (`Hôm nay`, `Hôm qua`, `Tuần này`, `Tháng trước`, `Cũ hơn`).
+   - **D3 (P1)**: Chuyển đổi bố cục khung đọc (`Bên phải` / `Bên dưới` / `Tắt`), ghim/bỏ ghim **Thư mục Yêu thích (`Favorites`)** từ menu chuột phải và kéo-thả thư vào thư mục trên cây.
+   - **D4 (P2)**: **Thư mục Tìm kiếm Thông minh (`Smart Folders / Saved Searches`)** trên thanh bên + hộp thoại dựng điều kiện tìm kiếm trực quan nhiều dòng (`AdvancedSearchView`).
+   - **D5 (P2)**: Bộ công cụ dọn hộp thư: `Ignore / Mute Conversation` (tự chuyển mọi thư trả lời sau này vào Thùng rác), `Clean Up Thread` (lược bỏ thư con đã nằm trọn trong trích dẫn) & `Sweep` theo người gửi.
+   - **D6 (P2)**: Cờ theo dõi gắn `Ngày bắt đầu`, `Hạn chót` & `Nhắc chuông` (`Infobars [60..77, 500..502]`) + quản lý CRUD Danh mục màu tuỳ chỉnh (`CreateCategory.nib`).
+5. **Nhóm E — Lịch Biểu & Điều Phối Họp Chuẩn Doanh Nghiệp (P1–P2)**:
+   - **E1 (P1)**: Luồng họp qua email chuẩn iTIP/iMIP (`METHOD:REQUEST`/`REPLY`/`CANCEL`): gửi thư mời họp cho người tham dự Bắt buộc/Tuỳ chọn, cập nhật/huỷ buổi họp và thống kê trạng thái RSVP từng người.
+   - **E2 (P1)**: Lịch lặp lại chuẩn RFC 5545 `RRULE` (sửa 1 buổi lẻ vs sửa cả chuỗi — `Infobars [115, 124, 134]`) & cửa sổ nhắc việc/lịch nổi có `Snooze`/`Dismiss` (`ReminderWindow.nib`).
+   - **E3 (P2)**: Đồng bộ Lịch 2 chiều (`CalDAV` / Google Calendar API / Microsoft Graph), hiển thị múi giờ kép (`Dual Timezone`) và khung kiểm tra rảnh/bận (`Scheduling Assistant`).
+6. **Nhóm F — Danh Bạ & Sơ Đồ Tổ Chức (P1–P2)**:
+   - **F1 (P1)**: **Nhóm liên hệ / Danh sách phân phối (`Contact Groups / Distribution Lists`)** — tạo nhóm phòng ban và bung tự động khi nhập trong `To`/`Cc`/`Bcc`.
+   - **F2 (P1)**: Nhập/xuất danh bạ `.vcf` (vCard) & `.csv`, phát hiện & gộp liên hệ trùng lặp (`Duplicate Merge`), cùng thẻ lịch sử trao đổi (mọi email & lịch họp chung với liên hệ đó).
+   - **F3 (P2)**: Đồng bộ danh bạ 2 chiều (`CardDAV` / Google / Microsoft) & tra cứu danh bạ nội bộ doanh nghiệp (`LDAP` + đồng bộ `res.partner` từ **VuaHeThong Pro / Odoo**).
+7. **Nhóm G — Phân Hệ Ghi Chú (`Notes`) & Mở Rộng Công Việc (`To-Do`) (P2)**:
+   - **G1 (P2)**: Bổ sung phân hệ **Ghi chú (`Notes`)** lên `AppRail` (`NoteListView` + `NoteEditorView`, gắn màu, ghim, tìm kiếm, chuyển nhanh email thành ghi chú).
+   - **G2 (P2)**: Công việc lặp lại (`Task Recurrence`), việc con (`Subtasks`), mức ưu tiên/nhãn màu cho `To-Do` và kéo-thả email trực tiếp vào biểu tượng `To-Do` / `Calendar` trên `AppRail`.
+8. **Nhóm H — Di Chuyển Dữ Liệu, Tích Hợp Hệ Điều Hành & Tự Động Cấu Hình (P1–P2)**:
+   - **H1 (P1)**: Parser & Exporter thật cho hộp thư `.mbox`, `.pst`, `.olm` và tệp mẫu `.emltpl` trong `packages/mail-engine` (thay cho stub `PstContainerReader` hiện tại).
+   - **H2 (P1)**: Đăng ký URI scheme `mailto:` (ứng dụng Mail mặc định của OS), liên kết tệp `.ics`/`.vcf` và cập nhật huy hiệu số thư chưa đọc (`Badge Count`) trên biểu tượng Dock/Taskbar & tab VuaOffice.
+   - **H3 (P2)**: Tự động dò cấu hình máy chủ IMAP/SMTP cho tên miền riêng (`Autodiscover / Autoconfig` DNS SRV & ISPDB) + chế độ **Hồ sơ Tập trung (`Focus Profiles`)** lọc tài khoản theo ca làm việc.
+
 ---
 
 ## 4. Đặc tả Tích hợp AI Provider & Gateway (`@genoffice/ai-provider`)
