@@ -3,6 +3,30 @@
 Tất cả các thay đổi đáng chú ý đối với dự án whitelabel VuaOffice sẽ được ghi lại trong tài liệu này.
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/) và dự án này tuân thủ [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.67] - 2026-12-08
+
+### [NEW] Ra mắt chính thức AI Mail cho mọi người dùng & Nâng cấp toàn diện Docs, Sheets, PDF, Slides
+
+- **[NEW] Mở khoá chính thức AI Mail (VuaOffice Mail)**:
+  - Thẻ **AI Mail** hiển thị và sử dụng trực tiếp trên màn hình chính cho mọi người dùng mà không cần bật chế độ nhà phát triển.
+  - Đồng bộ giao diện và Trợ lý **VuaAI Pro** thống nhất cùng bộ ứng dụng văn phòng: tóm tắt thư dài, soạn nháp phản hồi theo ngữ cảnh, hỏi đáp và quản lý hộp thư thông minh.
+  - Trang bị đầy đủ tính năng email doanh nghiệp: đồng bộ thư hai chiều thời gian thực, quản lý cây thư mục, tự động lưu bản nháp, chuỗi hội thoại Inbox & Đã gửi, tìm kiếm thông minh tức thì, hẹn giờ gửi, hoàn tác gửi, tạm hoãn thư, chặn ảnh ngoài bảo vệ quyền riêng tư, bộ chữ ký chuyên nghiệp, quy tắc lọc tự động, chế độ làm việc ngoại tuyến, tuỳ chọn thư mục lưu trữ dữ liệu và mở trực tiếp tệp `.eml` từ hệ thống.
+  - Hoàn thiện bộ công cụ làm việc tích hợp ngay trong Mail: **Lịch biểu** (hỗ trợ tệp lịch `.ics` và phản hồi lời mời họp), **Danh bạ**, **Việc cần làm** đồng bộ hai chiều với thư gắn cờ và phân hệ **Ghi chú**.
+  - Bổ sung trình **Di chuyển hộp thư doanh nghiệp**: chuyển dữ liệu thư từ hệ thống cũ hoặc tệp lưu trữ sang tài khoản mới, tự động chuẩn hoá địa chỉ người nhận và chống trùng lặp.
+- **[IMPROVE] VuaHeThong Pro: Điều hướng liên kết thông minh**:
+  - Tự động mở các liên kết nội bộ ngay trong cửa sổ ứng dụng và mở liên kết bên ngoài bằng trình duyệt mặc định một cách an toàn.
+- **[NEW] Soạn thảo tài liệu (Docs)**:
+  - Bổ sung thanh **Thiết kế bảng (Table Design)** chuẩn Word kèm nhóm viền và **Cọ vẽ viền (Border Painter)**.
+  - Bổ sung công cụ trích dẫn nhanh **Zotero**, khung quản lý thư viện và tự động làm mới khi mở tài liệu.
+  - Hỗ trợ kéo thả ảnh trực tiếp vào văn bản (giữ Option/Alt để nhân bản), cải thiện căn chỉnh cột, bảng ở cuối trang và chế độ Tập trung viết.
+- **[NEW] Bảng tính (Sheets)**:
+  - Bổ sung thẻ **Xem (View)** chuẩn Excel với chế độ **Bố cục trang (Page Layout)** và **Chia cửa sổ (Split)**.
+  - Nâng cấp giao diện thanh công cụ thẻ nổi, tiêu đề hàng/cột, viền vùng chọn, thanh cuộn và thanh trạng thái quen thuộc như Excel; hỗ trợ in 2 mặt, bảo toàn bộ lọc bảng và làm mới truy vấn web.
+- **[NEW] PDF, Slides & Markdown**:
+  - Hộp thoại in PDF mới hỗ trợ in sách nhỏ (**Booklet**), in áp phích (**Poster**), in nhiều trang trên một tờ, xem trước trực tiếp, thiết lập trang và in 2 mặt thủ công; chỉnh sửa văn bản PDF giữ nguyên phông chữ và ô bảng.
+  - Thanh công cụ Slides tự co giãn gọn gàng theo kích thước cửa sổ, bổ sung tuỳ chọn xem ảnh cỡ lớn từ menu chuột phải và giữ nguyên chất lượng ảnh khi xuất PDF.
+  - Markdown hỗ trợ chọn khổ trang trực tiếp khi xuất/in PDF và tối ưu trải nghiệm đọc tài liệu dài.
+
 ## [1.0.66] - 2026-12-03
 
 ### [NEW] VuaHeThong Pro trên thanh công cụ, Tối ưu Bộ đệm AI & Nâng cấp Soạn thảo Tài liệu

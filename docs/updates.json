@@ -1,5 +1,28 @@
 [
   {
+    "version": "1.0.67",
+    "date": "08/12/2026",
+    "highlight": "Chính thức mở khóa AI Mail cho toàn bộ người dùng với trọn bộ tính năng email doanh nghiệp, trình di chuyển hộp thư thông minh, cùng nâng cấp toàn diện cho Docs, Sheets, PDF và Slides.",
+    "features": [
+      {
+        "title": "Chính thức ra mắt AI Mail (VuaOffice Mail) ngay trên màn hình chính",
+        "desc": "Mở và sử dụng trực tiếp không cần bật chế độ thử nghiệm: đồng bộ thư hai chiều thời gian thực, tìm kiếm tức thì, chuỗi hội thoại liền mạch, tự động lưu nháp, hẹn giờ & hoàn tác gửi, chặn ảnh ngoài bảo vệ quyền riêng tư, bộ chữ ký chuyên nghiệp, Lịch biểu, Danh bạ, Công việc, Ghi chú và Trợ lý VuaAI Pro đồng nhất."
+      },
+      {
+        "title": "Di chuyển hộp thư doanh nghiệp mượt mà & Mở trực tiếp tệp thư",
+        "desc": "Hỗ trợ chuyển toàn bộ hộp thư từ hệ thống thư cũ hoặc tệp lưu trữ sang tài khoản mới tự động chuẩn hoá người nhận và chống trùng lặp; cho phép bấm mở trực tiếp tệp thư (.eml) ngay từ máy tính."
+      },
+      {
+        "title": "Docs & Bảng tính: Thiết kế bảng chuẩn Word, Bố cục trang & Chia cửa sổ chuẩn Excel",
+        "desc": "Bổ sung thanh Thiết kế bảng kèm Cọ vẽ viền, kéo thả ảnh trực tiếp vào văn bản và quản lý trích dẫn Zotero trên Docs; bổ sung thẻ Xem với Bố cục trang, Chia cửa sổ, in 2 mặt, bảo toàn bộ lọc bảng và giao diện thanh công cụ thẻ nổi hiện đại trên Sheets."
+      },
+      {
+        "title": "PDF, Slides, Markdown & VuaHeThong Pro nâng cao trải nghiệm",
+        "desc": "Hộp thoại in PDF mới hỗ trợ in sách nhỏ (Booklet), in áp phích (Poster), nhiều trang trên một tờ và xem trước trực tiếp; thanh công cụ Slides tự co giãn gọn gàng kèm xem ảnh cỡ lớn; Markdown cho phép chọn khổ trang in; VuaHeThong Pro tự phân luồng mở liên kết nội bộ ngay trong ứng dụng và liên kết ngoài trên trình duyệt."
+      }
+    ]
+  },
+  {
     "version": "1.0.66",
     "date": "03/12/2026",
     "highlight": "Tích hợp thanh menu hệ thống VuaHeThong Pro ngay trên thanh công cụ VuaOffice, tối ưu bộ đệm AI tiết kiệm chi phí, bảo toàn công thức toán học và vị trí đọc khi lưu tài liệu Docs cùng hàng loạt cải tiến hiệu năng toàn diện.",
