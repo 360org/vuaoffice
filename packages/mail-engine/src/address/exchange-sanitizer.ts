@@ -424,11 +424,11 @@ export function sanitizeSingleAddress(
   }
 
   // Strip Outlook mailto bracket wrappers like [mailto:user@dom.com] or <SMTP:user@dom.com>
-  let working = original.replace(/\[\s*mailto:([^\]]+)\]/gi, '<$1>').trim()
+  const working = original.replace(/\[\s*mailto:([^\]]+)\]/gi, '<$1>').trim()
 
   // Parse "Display Name <inner>" or bare token
   let rawName = ''
-  let rawAddr = ''
+  let rawAddr: string
   const angleMatch = /^(.*?)<\s*([^<>]+?)\s*>\s*$/.exec(working)
   if (angleMatch) {
     rawName = angleMatch[1].trim()
@@ -438,7 +438,7 @@ export function sanitizeSingleAddress(
   }
 
   const cleanedName = stripOuterQuotes(rawName)
-  let cleanedAddr = stripOuterQuotes(rawAddr)
+  const cleanedAddr = stripOuterQuotes(rawAddr)
     .replace(/^mailto:/i, '')
     .replace(/^smtp:/i, '')
     .trim()

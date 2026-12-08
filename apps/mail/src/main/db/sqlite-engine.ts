@@ -20,6 +20,7 @@ interface SqliteDatabaseLike {
 function loadNodeSqlite(): { DatabaseSync: new (file: string) => SqliteDatabaseLike } | null {
   try {
     // ponytail: dùng node:sqlite tích hợp sẵn trong Electron 43 (Node 24+) và Node 22+, không cần native C++ addon
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const mod = require('node:sqlite')
     if (mod && typeof mod.DatabaseSync === 'function') {
       return mod

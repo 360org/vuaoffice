@@ -98,6 +98,7 @@ const VUAOFFICE_DOC_EXTS = new Set([
 
 function sanitizeAttachmentName(filename: string): string {
   const base = basename(String(filename || '').trim())
+    // eslint-disable-next-line no-control-regex
     .replace(/[\x00-\x1f<>:"/\\|?*]+/g, '_')
     .replace(/^\.+/, '')
     .trim()

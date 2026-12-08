@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { resolveInlineCidImages } from '@genoffice/mail-engine'
 import {
   getMailColorCategory,
-  MAIL_COLOR_CATEGORIES,
   type CalendarEvent,
   type CustomMailCategory,
   type EmailAttachment,

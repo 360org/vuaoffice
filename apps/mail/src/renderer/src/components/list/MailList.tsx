@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import {
   getMailColorCategory,
-  MAIL_COLOR_CATEGORIES,
   type CustomMailCategory,
   type EmailFlagStatus,
   type EmailMessage,
@@ -21,7 +20,6 @@ import {
 import { renderHighlightedText, type SmartSearchScope } from '../ribbon/SmartSearchBar'
 import {
   IconRefresh,
-  IconStar,
   IconPaperclip,
   IconMail,
   IconMailUnread,

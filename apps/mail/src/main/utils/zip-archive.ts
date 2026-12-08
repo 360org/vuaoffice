@@ -49,6 +49,7 @@ export function createZipBuffer(entries: ZipEntryInput[]): Buffer {
 
   for (const entry of entries) {
     // Khử path traversal & trùng tên file trong ZIP
+    // eslint-disable-next-line no-control-regex
     const baseName = (entry.name || 'file.bin').replace(/^.*[\\/]/, '').replace(/[<>:"|?*\x00-\x1f]/g, '_') || 'file.bin'
     let uniqueName = baseName
     let suffix = 2

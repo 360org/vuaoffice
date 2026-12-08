@@ -115,6 +115,7 @@ export class PstContainerReader {
       const latin = buf.toString('latin1')
       // Quét các khối thư RFC 822 hoàn chỉnh (bắt đầu bằng From:/Return-Path:/Received: kèm Subject:)
       const blockRe =
+        // eslint-disable-next-line no-control-regex
         /(?:^|\x00|\r\n)((?:Return-Path|Delivered-To|From|Subject|Date):[^\x00]{20,65536}?)(?=\x00{2,}|$)/gi
       let match: RegExpExecArray | null
       while ((match = blockRe.exec(latin)) !== null) {

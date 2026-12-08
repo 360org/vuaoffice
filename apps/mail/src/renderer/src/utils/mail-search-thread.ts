@@ -941,7 +941,7 @@ export function sortEmailsByCriteria(
     if (sortBy === 'date' && Boolean(a.isPinned) !== Boolean(b.isPinned)) {
       return a.isPinned ? -1 : 1
     }
-    let cmp = 0
+    let cmp: number
     switch (sortBy) {
       case 'sender':
         cmp = (a.senderName || a.senderEmail || '').localeCompare(
