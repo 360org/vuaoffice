@@ -167,7 +167,7 @@ export function buildIcsInvite(event: {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//360 CORP//GenOffice Mail Calendar//VI',
+    'PRODID:-//360 CORP//VuaOffice Mail Calendar//VI',
     'METHOD:REQUEST',
     'BEGIN:VEVENT',
     `UID:${uid}`,
@@ -220,7 +220,7 @@ export function buildIcsReply(params: {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//360 CORP//GenOffice Mail Calendar//VI',
+    'PRODID:-//360 CORP//VuaOffice Mail Calendar//VI',
     `METHOD:${method}`,
     'BEGIN:VEVENT',
     `UID:${params.uid || `${Date.now()}@vuaoffice.com`}`,

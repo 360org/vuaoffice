@@ -467,10 +467,10 @@ export const ReadingPane: React.FC<ReadingPaneProps> = ({
         if (res?.ok && res.content?.trim()) {
           setTranslatedText(res.content.trim())
         } else {
-          setTranslatedText(res?.error || 'Vui lòng cấu hình Genspark AI để dịch thư tự động.')
+          setTranslatedText(res?.error || 'Vui lòng cấu hình VuaAI Pro để dịch thư tự động.')
         }
       } else {
-        setTranslatedText('Chưa kết nối được dịch vụ Genspark AI.')
+        setTranslatedText('Chưa kết nối được dịch vụ VuaAI Pro.')
       }
     } catch (err: any) {
       setTranslatedText(err?.message || 'Lỗi dịch nội dung thư.')
@@ -1121,7 +1121,7 @@ export const ReadingPane: React.FC<ReadingPaneProps> = ({
                   type="button"
                   className="reading-tool-btn is-ai"
                   onClick={onTriggerAiSummary}
-                  title="Tóm tắt nội dung email bằng Genspark AI"
+                  title="Tóm tắt nội dung email bằng VuaAI Pro"
                 >
                   <IconSparkles size={14} />
                   <span>Tóm tắt AI</span>
@@ -2244,7 +2244,7 @@ export const ReadingPane: React.FC<ReadingPaneProps> = ({
           <div className="ai-summary-card">
             <div className="ai-summary-title">
               <IconSparkles size={14} color="var(--accent)" />
-              <span>Genspark AI Summary</span>
+              <span>VuaAI Pro Summary</span>
             </div>
             <div className="ai-summary-text">{aiSummary}</div>
           </div>
@@ -2592,7 +2592,7 @@ export const ReadingPane: React.FC<ReadingPaneProps> = ({
             <div className="attachments-list">
               {email.attachments.map((att) => {
                 const imgDataUrl = isImageAttachment(att) ? getAttachmentDataUrl(att) : null
-                const openInGenOffice = !imgDataUrl && isVuaOfficeOpenable(att)
+                const openInVuaOffice = !imgDataUrl && isVuaOfficeOpenable(att)
                 const handleQuickPreview = () => {
                   if (imgDataUrl) {
                     setLightboxAtt(att)
@@ -2640,13 +2640,13 @@ export const ReadingPane: React.FC<ReadingPaneProps> = ({
                         title={
                           imgDataUrl
                             ? 'Xem ảnh trực tiếp'
-                            : openInGenOffice
-                              ? 'Mở trực tiếp trong Tab GenOffice (Docs/Sheets/Slides/PDF)'
+                            : openInVuaOffice
+                              ? 'Mở trực tiếp trong Tab VuaOffice (Docs/Sheets/Slides/PDF)'
                               : 'Mở nhanh tệp đính kèm'
                         }
                       >
                         <IconExternalLink size={11} />
-                        <span>{openInGenOffice ? 'Mở GenOffice' : 'Xem nhanh'}</span>
+                        <span>{openInVuaOffice ? 'Mở VuaOffice' : 'Xem nhanh'}</span>
                       </button>
                       <button
                         type="button"

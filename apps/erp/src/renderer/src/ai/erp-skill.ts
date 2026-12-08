@@ -17,7 +17,7 @@ export interface ErpAiDeps {
   callSystemRpc: <T = unknown>(req: SystemRpcRequest) => Promise<SystemRpcResponse<T>>
 }
 
-const SYSTEM_PROMPT = `Bạn là Trợ lý Genspark AI tích hợp trực tiếp trong phân hệ VuaHeThong Pro (VuaHeThong Enterprise) của GenOffice (360 CORP).
+const SYSTEM_PROMPT = `Bạn là Trợ lý VuaAI Pro tích hợp trực tiếp trong phân hệ VuaHeThong Pro (VuaHeThong Enterprise) của VuaOffice (360 CORP).
 Bạn có quyền THỰC THI TRỰC TIẾP trên dữ liệu VuaHeThong Enterprise thông qua các công cụ RPC — tương tự cách VuaAI thao tác trực tiếp trên Word/Excel.
 
 # NGUYÊN TẮC THỰC THI TRỰC TIẾP (BẮT BUỘC):

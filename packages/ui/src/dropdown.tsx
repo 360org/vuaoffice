@@ -11,7 +11,7 @@
  * size the control via `className` on the wrapper.
  */
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { useDismissablePopover } from './popover-dismiss'
+import { useDismissablePopover, useEscapeLayer } from './popover-dismiss'
 
 export interface DropdownOption<K extends string = string> {
   readonly value: K
@@ -49,7 +49,12 @@ export function reconcileActiveIndex(
 }
 
 function foldStr(s: string): string {
-  return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim()
+  return s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/đ/g, 'd')
+    .trim()
 }
 
 export function filterOptions<T extends { readonly value: string; readonly label: string }>(
@@ -107,11 +112,15 @@ export function Dropdown<K extends string>({
   )
   const popRef = useRef<HTMLDivElement>(null)
   const wrapRef = useRef<HTMLSpanElement>(null)
+  // Focus stays on the trigger (menu-button pattern), so the open listbox and
+  // the option the arrows are on are referenced by id instead of by focus.
   const listId = useId()
-  const optionId = (index: number) => `${listId}-opt-${index}`
-
+  const optionId = (index: number): string => `${listId}-option-${index}`
+  // guarded (capture-phase) dismissal: a press on another dropdown's trigger
+  // must close this one even though that trigger stops mousedown propagation
   useDismissablePopover(open, () => setOpen(false), { inside: () => [wrapRef.current] })
-
+  // the list is the innermost layer of whatever menu or panel holds it
+  useEscapeLayer(open, () => setOpen(false))
   useEffect(() => {
     if (!open) {
       setQuery('')
@@ -120,11 +129,9 @@ export function Dropdown<K extends string>({
     // optional chaining on the call: jsdom elements have no scrollIntoView
     popRef.current?.querySelectorAll('.gs-dd-item')[active]?.scrollIntoView?.({ block: 'nearest' })
   }, [open, active])
-
   useEffect(() => {
     setActive((current) => reconcileActiveIndex(visible, current, value))
   }, [visible, value])
-
   // No fallback to options[0]: an off-list value (e.g. a document-only font)
   // must read as itself, not masquerade as the first option
   const current = all.find((o) => o.value === value)
@@ -139,23 +146,20 @@ export function Dropdown<K extends string>({
   useEffect(() => {
     if (open && isSearchEnabled) searchRef.current?.focus()
   }, [open, isSearchEnabled])
-
   const pick = (o: DropdownOption<K>) => {
     if (o.disabled) return
     setOpen(false)
     setQuery('')
     onPick(o.value)
   }
-
   const move = (step: 1 | -1) => {
     setActive((i) => {
-      const cur = i >= 0 && i < visible.length ? i : -1
-      const start = cur < 0 ? (step === 1 ? 0 : visible.length - 1) : cur + step
+      const current = i >= 0 && i < visible.length ? i : -1
+      const start = current < 0 ? (step === 1 ? 0 : visible.length - 1) : current + step
       const next = nextEnabledIndex(visible, start, step)
-      return next < 0 ? reconcileActiveIndex(visible, cur, value) : next
+      return next < 0 ? reconcileActiveIndex(visible, current, value) : next
     })
   }
-
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (!open) {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
@@ -191,7 +195,6 @@ export function Dropdown<K extends string>({
     // close the hosting modal, bubbling arrows would nudge canvas elements
     e.stopPropagation()
   }
-
   return (
     <span ref={wrapRef} className={`gs-dd${className ? ` ${className}` : ''}`}>
       <button

@@ -579,13 +579,13 @@ export function ErpApp(): React.ReactElement {
           className={`rb-big ai-entry${aiOpen ? ' active' : ''}`}
           disabled={!status.hasInstance}
           onClick={() => setAiOpen((v) => !v)}
-          data-tip="Mở / ẩn trợ lý Genspark AI"
-          aria-label="Genspark AI"
+          data-tip="Mở / ẩn trợ lý VuaAI Pro"
+          aria-label="VuaAI Pro"
         >
           <span className="rb-big-icon">
             <VuaAiMark size={26} />
           </span>
-          <span>Genspark AI</span>
+          <span>VuaAI Pro</span>
         </button>
 
         {status.hasInstance && (

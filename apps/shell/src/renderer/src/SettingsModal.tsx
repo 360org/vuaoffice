@@ -400,7 +400,7 @@ function ShortcutsPane({ t }: { t: TFunc }) {
           </div>
           <div className="set-hotkey-master-desc">
             Cho phép chụp ảnh màn hình từ bất kỳ cửa sổ hoặc ứng dụng nào mà không cần chuyển về
-            GenOffice
+            VuaOffice
           </div>
         </div>
         <button
@@ -1208,7 +1208,7 @@ export function SettingsModal({
                       <span className="set-ai-meta-label">Gói AI</span>
                       <span className="set-ai-meta-val">
                         {aiStatus?.packName ||
-                          (aiStatus?.hasPack ? 'Gói Genspark AI' : 'Chưa gán gói AI')}
+                          (aiStatus?.hasPack ? 'Gói VuaAI Pro' : 'Chưa gán gói AI')}
                       </span>
                     </div>
                     <div className="set-ai-meta-item">
@@ -1714,7 +1714,7 @@ export function SettingsModal({
                       fontSize: '12px',
                     }}
                   >
-                    GenOffice v{appVersion} · Phát triển bởi 360 CORP (support@360.org.vn)
+                    VuaOffice v{appVersion} · Phát triển bởi 360 CORP (support@360.org.vn)
                   </div>
                 )}
               </>

@@ -539,7 +539,7 @@ export const ImportExportModal: React.FC<ImportExportModalProps> = ({
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                   {(
                     [
-                      { id: 'local_mailbox_to_imap', label: 'Hộp thư đang lưu trên GenOffice' },
+                      { id: 'local_mailbox_to_imap', label: 'Hộp thư đang lưu trên VuaOffice' },
                       { id: 'exchange_server_to_imap', label: 'Máy chủ Exchange / IMAP cũ' },
                       { id: 'files_to_imap', label: 'Tệp xuất (.eml / .mbox)' },
                     ] as const
@@ -597,7 +597,7 @@ export const ImportExportModal: React.FC<ImportExportModalProps> = ({
                           checked={useSavedSourceAccount}
                           onChange={(e) => setUseSavedSourceAccount(e.target.checked)}
                         />
-                        <span>Dùng tài khoản Exchange/IMAP đã lưu trên GenOffice</span>
+                        <span>Dùng tài khoản Exchange/IMAP đã lưu trên VuaOffice</span>
                       </label>
                     )}
 
@@ -785,7 +785,7 @@ export const ImportExportModal: React.FC<ImportExportModalProps> = ({
                       checked={useSavedTargetAccount}
                       onChange={(e) => setUseSavedTargetAccount(e.target.checked)}
                     />
-                    <span>Đẩy trực tiếp vào tài khoản IMAP đã cấu hình trên GenOffice</span>
+                    <span>Đẩy trực tiếp vào tài khoản IMAP đã cấu hình trên VuaOffice</span>
                   </label>
                 )}
 
@@ -1135,7 +1135,7 @@ export const ImportExportModal: React.FC<ImportExportModalProps> = ({
             <>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 <span style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
-                  Chọn file từ máy tính để import vào hộp thư GenOffice Mail:
+                  Chọn file từ máy tính để import vào hộp thư VuaOffice Mail:
                 </span>
                 <input
                   type="file"

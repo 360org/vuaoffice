@@ -390,7 +390,7 @@ export function registerMailIpc(
     async (_evt, attachment: EmailAttachment, _emailId?: string) => {
       try {
         const hydrated = storage.hydrateAttachment(attachment)
-        const tempDir = join(app.getPath('temp'), 'GenOffice-Attachments')
+        const tempDir = join(app.getPath('temp'), 'VuaOffice-Attachments')
         if (!existsSync(tempDir)) {
           mkdirSync(tempDir, { recursive: true })
         }
@@ -515,7 +515,7 @@ export function registerMailIpc(
     (evt, attachment: EmailAttachment, _emailId?: string) => {
       try {
         const hydrated = storage.hydrateAttachment(attachment)
-        const tempDir = join(app.getPath('temp'), 'GenOffice-Attachments', 'drag')
+        const tempDir = join(app.getPath('temp'), 'VuaOffice-Attachments', 'drag')
         if (!existsSync(tempDir)) mkdirSync(tempDir, { recursive: true })
         const safeName = sanitizeAttachmentName(hydrated.filename)
         const targetPath = join(tempDir, safeName)
@@ -873,7 +873,7 @@ export function registerMailIpc(
     const email = storage.storage.getEmailById(emailId)
     if (!email) return false
     const subject = (email.subject || '').trim() || '(Không có tiêu đề)'
-    const title = `${subject} — GenOffice Mail`
+    const title = `${subject} — VuaOffice Mail`
     if (openEmailPopoutWindow) {
       return openEmailPopoutWindow(emailId, title)
     }
@@ -894,7 +894,7 @@ export function registerMailIpc(
       <html>
         <head>
           <meta charset="utf-8" />
-          <title>${email?.subject || 'GenOffice Mail'}</title>
+          <title>${email?.subject || 'VuaOffice Mail'}</title>
           <style>
             body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 20px; color: #000; }
             .header { border-bottom: 2px solid #333; padding-bottom: 12px; margin-bottom: 16px; }
@@ -1167,7 +1167,7 @@ export function registerMailIpc(
   ipcMain.handle(VUA_MAIL_IPC.PICK_DATA_LOCATION, async () => {
     const info = await storage.getDataLocationInfo()
     const result = await dialog.showOpenDialog({
-      title: 'Chọn thư mục lưu trữ Tệp dữ liệu (GenOffice Mail Data File)',
+      title: 'Chọn thư mục lưu trữ Tệp dữ liệu (VuaOffice Mail Data File)',
       defaultPath: info.currentDir,
       properties: ['openDirectory', 'createDirectory', 'promptToCreate'],
     })

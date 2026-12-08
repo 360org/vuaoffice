@@ -275,12 +275,12 @@ export async function runAiDraftRequest(
           finish(
             text
               ? { ok: true, content: text }
-              : { ok: false, error: primaryError || 'Genspark AI không trả về nội dung.' },
+              : { ok: false, error: primaryError || 'VuaAI Pro không trả về nội dung.' },
           )
         } else if (chunk.type === 'error') {
           finish({
             ok: false,
-            error: chunk.error || primaryError || 'Lỗi gọi Genspark AI.',
+            error: chunk.error || primaryError || 'Lỗi gọi VuaAI Pro.',
           })
         }
       })
@@ -293,14 +293,14 @@ export async function runAiDraftRequest(
           messages: [{ role: 'user', content: user }],
         }),
       ).catch((err: any) => {
-        finish({ ok: false, error: err?.message || primaryError || 'Lỗi kết nối Genspark AI.' })
+        finish({ ok: false, error: err?.message || primaryError || 'Lỗi kết nối VuaAI Pro.' })
       })
     })
   }
 
   return {
     ok: false,
-    error: primaryError || 'Genspark AI không trả về nội dung. Vui lòng kiểm tra Cài đặt AI.',
+    error: primaryError || 'VuaAI Pro không trả về nội dung. Vui lòng kiểm tra Cài đặt AI.',
   }
 }
 
@@ -1550,7 +1550,7 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
             <span
               style={{ fontWeight: 700, fontSize: '13.5px', color: 'var(--text-primary, #232425)' }}
             >
-              {draftIdRef.current ? 'Soạn tiếp thư nháp (GenOffice Mail)' : 'Soạn thư mới (GenOffice Mail)'}
+              {draftIdRef.current ? 'Soạn tiếp thư nháp (VuaOffice Mail)' : 'Soạn thư mới (VuaOffice Mail)'}
             </span>
             {isSavingDraft ? (
               <span style={{ fontSize: '11px', color: 'var(--text-muted, #878e96)' }}>
@@ -1707,7 +1707,7 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
               <IconSparkles size={14} color="var(--mail-primary-blue, #0077cd)" />
               <input
                 type="text"
-                placeholder="Yêu cầu Genspark AI viết nháp thư..."
+                placeholder="Yêu cầu VuaAI Pro viết nháp thư..."
                 value={aiPrompt}
                 onChange={(e) => setAiPrompt(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleAiDraft()}

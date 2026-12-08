@@ -199,7 +199,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     if (!picked) return
     if (mode === 'attach') {
       const confirmed = confirm(
-        `Chuyển kho dữ liệu GenOffice Mail sang thư mục:\n${picked}\n\nỨng dụng sẽ đọc trực tiếp tệp dữ liệu hiện có trong thư mục này (không ghi đè dữ liệu tại đó). Tiếp tục?`,
+        `Chuyển kho dữ liệu VuaOffice Mail sang thư mục:\n${picked}\n\nỨng dụng sẽ đọc trực tiếp tệp dữ liệu hiện có trong thư mục này (không ghi đè dữ liệu tại đó). Tiếp tục?`,
       )
       if (!confirmed) return
     }
@@ -452,7 +452,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <IconSettings size={18} color="var(--mail-primary-blue, #0077cd)" />
             <span>Cài đặt & Hồ sơ</span>
           </div>
-          <div className="settings-sidebar-subtitle">Hệ thống quản trị thư điện tử GenOffice</div>
+          <div className="settings-sidebar-subtitle">Hệ thống quản trị thư điện tử VuaOffice</div>
         </div>
 
         <div className="settings-nav-group">
@@ -484,7 +484,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         </div>
 
         <div className="settings-sidebar-footer">
-          <span>GenOffice Mail v{appVersion || '1.0.10'}</span>
+          <span>VuaOffice Mail v{appVersion || '1.0.10'}</span>
           <span style={{ color: 'var(--mail-brand-green)', fontWeight: 600 }}>● Trực tuyến</span>
         </div>
       </div>
@@ -1364,7 +1364,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <div className="settings-card-header">
                   <div className="settings-card-title">
                     <IconSparkles size={16} color="var(--mail-primary-blue)" />
-                    <span>Trợ lý thông minh Genspark AI</span>
+                    <span>Trợ lý thông minh VuaAI Pro</span>
                   </div>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>

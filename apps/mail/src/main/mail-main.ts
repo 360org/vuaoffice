@@ -234,7 +234,7 @@ export async function openEmlFilePopout(filePath: string): Promise<boolean> {
       rawHeaders: rawEml.split(/\r?\n\r?\n/)[0] || undefined,
     }
     asyncStorage.storage.registerEphemeralEml(email, body)
-    return openEmailPopoutWindow(ephemeralId, `${email.subject} — GenOffice Mail`)
+    return openEmailPopoutWindow(ephemeralId, `${email.subject} — VuaOffice Mail`)
   } catch (err) {
     console.error('[VuaMail] Failed to open .eml file:', filePath, err)
     return false
@@ -336,7 +336,7 @@ export function startMailStandalone(): void {
       height: 800,
       minWidth: 900,
       minHeight: 600,
-      title: 'GenOffice Mail',
+      title: 'VuaOffice Mail',
       webPreferences: {
         preload: runtime.preloadPath,
         contextIsolation: true,

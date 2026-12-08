@@ -35,6 +35,7 @@ export const tMain = createI18n({
     autosaveDiscard: '放弃',
     closeUnsavedMsg: '此演示文稿有未保存的更改。',
     closeUnsavedDetail: '关闭前是否保存？',
+    linkedSaveMsg: '是否将更改保存到 {path}？',
     btnDontSave: '不保存',
     btnCancel: '取消',
     mediaUnsupportedTitle: '视频可能无法在应用内播放',
@@ -43,13 +44,13 @@ export const tMain = createI18n({
     mediaAviBody:
       'AVI 格式不受内置播放器支持，无法在应用内播放。文件会原样嵌入，导出后在 PowerPoint 中仍可播放。',
     pptImportDetail:
-      'GenOffice 编辑的是 .pptx，不是 PowerPoint 97-2003 演示文稿。幻灯片、文字、形状、图片、表格和背景会保留；备注、动画、切换效果和超链接暂不保留。原文件不会被改动，转换出的 .pptx 是一个独立副本，之后的保存都写入它。',
+      'VuaOffice 编辑的是 .pptx，不是 PowerPoint 97-2003 演示文稿。幻灯片、文字、形状、图片、表格和背景会保留；备注、动画、切换效果和超链接暂不保留。原文件不会被改动，转换出的 .pptx 是一个独立副本，之后的保存都写入它。',
     pptImportFailedTitle: '无法转换这个 .ppt',
     pptImportFailedBody: '文件可能已损坏，或不是有效的 PowerPoint 97-2003 演示文稿。',
     legacyPptTitle: '无法打开 .ppt 旧格式',
     odpImportMsg: '转换 .{ext} 演示文稿？',
     odpImportDetail:
-      'GenOffice 只编辑 .pptx，不编辑 ODF。每页会变成一张幻灯片，文字框和图片按原位置摆放；母版、占位符版式、表格和图形样式不会保留。原文件不会被修改，转换出的 .pptx 是一份独立副本，之后的保存都写入它。',
+      'VuaOffice 只编辑 .pptx，不编辑 ODF。每页会变成一张幻灯片，文字框和图片按原位置摆放；母版、占位符版式、表格和图形样式不会保留。原文件不会被修改，转换出的 .pptx 是一份独立副本，之后的保存都写入它。',
     odpImportConvertBtn: '转换并打开',
     importSkipConfirm: '下次直接转换，不再提示',
     odpImportFailedTitle: '无法转换 .odp',
@@ -85,10 +86,10 @@ export const tMain = createI18n({
     errParseFailed: '文件解析失败',
     errImageNoText: '图片附件不提供文本,已作为图像随用户消息发送,直接看图即可',
     errNotImage: '不是支持的图片类型',
-    errGskNotLoggedIn: '未登录 Genspark:请点击下方「登录 Genspark」完成登录后重试',
+    errGskNotLoggedIn: '未登录 VuaOffice:请点击下方「登录 VuaOffice」完成登录后重试',
     errNoApiKey: '未配置 {provider} 的 API Key',
     errNoModel: '未配置模型名称',
-    errGskCli: 'gsk 未登录:请先运行 gsk login 登录 Genspark 账号',
+    errGskCli: 'gsk 未登录:请先运行 gsk login 登录 VuaOffice 账号',
     errNoDeckAppend:
       '当前没有可追加的文稿（会话不存在）。请先用 mode:"replace" 生成首页，或改用原生工具新增页面。',
     errAppendFailed: '追加失败：{reason}',
@@ -163,6 +164,7 @@ export const tMain = createI18n({
     autosaveDiscard: 'Discard',
     closeUnsavedMsg: 'This presentation has unsaved changes.',
     closeUnsavedDetail: 'Do you want to save them before closing?',
+    linkedSaveMsg: 'Want to save your changes to {path}?',
     btnDontSave: "Don't Save",
     btnCancel: 'Cancel',
     mediaUnsupportedTitle: 'This video may not play inside the app',
@@ -171,13 +173,13 @@ export const tMain = createI18n({
     mediaAviBody:
       'The AVI format is not supported by the built-in player, so it cannot be played inside the app. The file is embedded as-is and still plays in PowerPoint after export.',
     pptImportDetail:
-      'GenOffice edits .pptx, not PowerPoint 97-2003 presentations. Slides, text, shapes, pictures, tables and backgrounds carry over; speaker notes, animations, transitions and hyperlinks are not preserved yet. The original file is never changed; the converted .pptx is a separate copy that later saves write to.',
+      'VuaOffice edits .pptx, not PowerPoint 97-2003 presentations. Slides, text, shapes, pictures, tables and backgrounds carry over; speaker notes, animations, transitions and hyperlinks are not preserved yet. The original file is never changed; the converted .pptx is a separate copy that later saves write to.',
     pptImportFailedTitle: 'Cannot convert this .ppt',
     pptImportFailedBody: 'The file may be damaged or not a valid PowerPoint 97-2003 presentation.',
     legacyPptTitle: 'Cannot open legacy .ppt',
     odpImportMsg: 'Convert this .{ext} presentation?',
     odpImportDetail:
-      'GenOffice edits .pptx, not ODF. Each page becomes a slide with its text boxes and pictures placed at their original positions; masters, placeholder layouts, tables and shape styling are not preserved. The original file is never changed; the converted .pptx is a separate copy that later saves write to.',
+      'VuaOffice edits .pptx, not ODF. Each page becomes a slide with its text boxes and pictures placed at their original positions; masters, placeholder layouts, tables and shape styling are not preserved. The original file is never changed; the converted .pptx is a separate copy that later saves write to.',
     odpImportConvertBtn: 'Convert and open',
     importSkipConfirm: 'Convert without asking next time',
     odpImportFailedTitle: 'Cannot convert this .odp',
@@ -214,7 +216,7 @@ export const tMain = createI18n({
     errImageNoText: 'Image attachments have no text; the image is sent along with the user message',
     errNotImage: 'not a supported image type',
     errGskNotLoggedIn:
-      'Not signed in to GenOffice: click “Sign in to Genspark” below, sign in, then retry',
+      'Not signed in to VuaOffice: click “Sign in to VuaOffice” below, sign in, then retry',
     errNoApiKey: 'No API key configured for {provider}',
     errNoModel: 'No model name configured',
     errGskCli: 'gsk not signed in: run gsk login to sign in to your Genspark account first',
@@ -292,6 +294,7 @@ export const tMain = createI18n({
     autosaveDiscard: 'Bỏ qua',
     closeUnsavedMsg: 'Bản trình bày này có những thay đổi chưa được lưu.',
     closeUnsavedDetail: 'Bạn có muốn lưu các thay đổi trước khi đóng không?',
+    linkedSaveMsg: 'Bạn có muốn lưu các thay đổi vào {path} không?',
     btnDontSave: 'Không lưu',
     btnCancel: 'Hủy',
     mediaUnsupportedTitle: 'Video này có thể không phát được bên trong ứng dụng',
@@ -300,14 +303,14 @@ export const tMain = createI18n({
     mediaAviBody:
       'Định dạng AVI không được trình phát tích hợp hỗ trợ, vì vậy nó không thể phát bên trong ứng dụng. Tệp được nhúng nguyên trạng và vẫn phát được trong PowerPoint sau khi xuất.',
     pptImportDetail:
-      'GenOffice chỉnh sửa .pptx, không phải bản trình bày PowerPoint 97-2003. Slide, văn bản, hình khối, hình ảnh, bảng và nền được giữ lại; ghi chú, hoạt ảnh, hiệu ứng chuyển tiếp và siêu liên kết chưa được giữ lại. Tệp gốc không bị thay đổi; tệp .pptx đã chuyển đổi là bản sao riêng mà các lần lưu sau ghi vào.',
+      'VuaOffice chỉnh sửa .pptx, không phải bản trình bày PowerPoint 97-2003. Slide, văn bản, hình khối, hình ảnh, bảng và nền được giữ lại; ghi chú, hoạt ảnh, hiệu ứng chuyển tiếp và siêu liên kết chưa được giữ lại. Tệp gốc không bị thay đổi; tệp .pptx đã chuyển đổi là bản sao riêng mà các lần lưu sau ghi vào.',
     pptImportFailedTitle: 'Không thể chuyển đổi tệp .ppt này',
     pptImportFailedBody:
       'Tệp có thể bị hỏng hoặc không phải bản trình bày PowerPoint 97-2003 hợp lệ.',
     legacyPptTitle: 'Không thể mở tệp .ppt phiên bản cũ',
     odpImportMsg: 'Chuyển đổi bản trình bày .{ext} này?',
     odpImportDetail:
-      'GenOffice chỉnh sửa .pptx chứ không chỉnh sửa ODF. Mỗi trang trở thành một slide với hộp văn bản và hình ảnh đặt đúng vị trí gốc; mẫu trình chiếu, bố cục giữ chỗ, bảng và kiểu hình khối không được giữ lại. Tệp gốc không bao giờ bị sửa; bản .pptx sau chuyển đổi là một bản sao độc lập để tiếp tục chỉnh sửa và lưu.',
+      'VuaOffice chỉnh sửa .pptx chứ không chỉnh sửa ODF. Mỗi trang trở thành một slide với hộp văn bản và hình ảnh đặt đúng vị trí gốc; mẫu trình chiếu, bố cục giữ chỗ, bảng và kiểu hình khối không được giữ lại. Tệp gốc không bao giờ bị sửa; bản .pptx sau chuyển đổi là một bản sao độc lập để tiếp tục chỉnh sửa và lưu.',
     odpImportConvertBtn: 'Chuyển đổi và mở',
     importSkipConfirm: 'Lần sau chuyển đổi ngay, không hỏi lại',
     odpImportFailedTitle: 'Không thể chuyển đổi .odp này',
@@ -427,6 +430,7 @@ export const tMain = createI18n({
     autosaveDiscard: 'Yoksay',
     closeUnsavedMsg: 'Bu sunuda kaydedilmemiş değişiklikler var.',
     closeUnsavedDetail: 'Kapatmadan önce kaydetmek istiyor musunuz?',
+    linkedSaveMsg: 'Değişikliklerinizi {path} dosyasına kaydetmek istiyor musunuz?',
     btnDontSave: 'Kaydetme',
     btnCancel: 'İptal',
     mediaUnsupportedTitle: 'Bu video uygulama içinde oynatılamayabilir',
@@ -435,14 +439,14 @@ export const tMain = createI18n({
     mediaAviBody:
       'AVI biçimi yerleşik oynatıcı tarafından desteklenmiyor; bu nedenle uygulama içinde oynatılamaz. Dosya olduğu gibi gömülür ve dışa aktarıldıktan sonra PowerPoint’te yine oynatılır.',
     pptImportDetail:
-      'GenOffice, PowerPoint 97-2003 sunularını değil .pptx dosyalarını düzenler. Slaytlar, metin, şekiller, görseller, tablolar ve arka planlar aktarılır; konuşmacı notları, animasyonlar, geçişler ve köprüler henüz aktarılmaz. Özgün dosya değiştirilmez; dönüştürülen .pptx, sonraki kayıtların yazıldığı ayrı bir kopyadır.',
+      'VuaOffice, PowerPoint 97-2003 sunularını değil .pptx dosyalarını düzenler. Slaytlar, metin, şekiller, görseller, tablolar ve arka planlar aktarılır; konuşmacı notları, animasyonlar, geçişler ve köprüler henüz aktarılmaz. Özgün dosya değiştirilmez; dönüştürülen .pptx, sonraki kayıtların yazıldığı ayrı bir kopyadır.',
     pptImportFailedTitle: 'Bu .ppt dosyası dönüştürülemiyor',
     pptImportFailedBody:
       'Dosya hasarlı olabilir veya geçerli bir PowerPoint 97-2003 sunumu olmayabilir.',
     legacyPptTitle: 'Eski .ppt dosyası açılamıyor',
     odpImportMsg: 'Bu .{ext} sunusu dönüştürülsün mü?',
     odpImportDetail:
-      'GenOffice ODF değil .pptx düzenler. Her sayfa, metin kutuları ve resimleri özgün konumlarına yerleştirilmiş bir slayt olur; asıl slaytlar, yer tutucu düzenleri, tablolar ve şekil stilleri korunmaz. Özgün dosya hiçbir zaman değiştirilmez; dönüştürülen .pptx, sonraki kayıtların yazıldığı ayrı bir kopyadır.',
+      'VuaOffice ODF değil .pptx düzenler. Her sayfa, metin kutuları ve resimleri özgün konumlarına yerleştirilmiş bir slayt olur; asıl slaytlar, yer tutucu düzenleri, tablolar ve şekil stilleri korunmaz. Özgün dosya hiçbir zaman değiştirilmez; dönüştürülen .pptx, sonraki kayıtların yazıldığı ayrı bir kopyadır.',
     odpImportConvertBtn: 'Dönüştür ve aç',
     importSkipConfirm: 'Bir dahaki sefere sormadan dönüştür',
     odpImportFailedTitle: 'Bu .odp dönüştürülemiyor',
@@ -557,6 +561,7 @@ export const tMain = createI18n({
     autosaveDiscard: 'Elvetés',
     closeUnsavedMsg: 'Ez a bemutató nem mentett módosításokat tartalmaz.',
     closeUnsavedDetail: 'Bezárás előtt mented őket?',
+    linkedSaveMsg: 'Menti a módosításokat ide: {path}?',
     btnDontSave: 'Mentés nélkül',
     btnCancel: 'Mégse',
     mediaUnsupportedTitle: 'Előfordulhat, hogy ez a videó nem játszható le az alkalmazásban',
@@ -565,14 +570,14 @@ export const tMain = createI18n({
     mediaAviBody:
       'Az AVI formátumot nem támogatja a beépített lejátszó, ezért az alkalmazáson belül nem játszható le. A fájl változatlan formában ágyazódik be, és exportálás után a PowerPointban továbbra is lejátszható.',
     pptImportDetail:
-      'A GenOffice a bemutatót szerkeszthető szövegdobozokként építi újra, az eredeti diasorrendben és -méretben; az alakzatok geometriája, a képek és a szövegformázás egyelőre nem kerül át. Az eredeti fájl soha nem módosul; a konvertált .pptx külön másolat, amelybe a későbbi mentések íródnak.',
+      'A VuaOffice a bemutatót szerkeszthető szövegdobozokként építi újra, az eredeti diasorrendben és -méretben; az alakzatok geometriája, a képek és a szövegformázás egyelőre nem kerül át. Az eredeti fájl soha nem módosul; a konvertált .pptx külön másolat, amelybe a későbbi mentések íródnak.',
     pptImportFailedTitle: 'Ez a .ppt nem konvertálható',
     pptImportFailedBody:
       'Lehet, hogy a fájl sérült, vagy nem érvényes PowerPoint 97-2003 bemutató.',
     legacyPptTitle: 'A régi .ppt nem nyitható meg',
     odpImportMsg: 'Átalakítjuk ezt a .{ext} bemutatót?',
     odpImportDetail:
-      'A GenOffice .pptx fájlokat szerkeszt, nem ODF-et. Minden oldal diává alakul, a szövegdobozokkal és képekkel az eredeti helyükön; a diaminták, a helyőrzős elrendezések, a táblázatok és az alakzatstílusok nem maradnak meg. Az eredeti fájl soha nem módosul; a konvertált .pptx külön másolat, amelybe a későbbi mentések íródnak.',
+      'A VuaOffice .pptx fájlokat szerkeszt, nem ODF-et. Minden oldal diává alakul, a szövegdobozokkal és képekkel az eredeti helyükön; a diaminták, a helyőrzős elrendezések, a táblázatok és az alakzatstílusok nem maradnak meg. Az eredeti fájl soha nem módosul; a konvertált .pptx külön másolat, amelybe a későbbi mentések íródnak.',
     odpImportConvertBtn: 'Átalakítás és megnyitás',
     importSkipConfirm: 'Átalakítás a jövőben kérdés nélkül',
     odpImportFailedTitle: 'Ez az .odp nem konvertálható',
@@ -692,6 +697,7 @@ export const tMain = createI18n({
     autosaveDiscard: '破棄',
     closeUnsavedMsg: 'このプレゼンテーションに未保存の変更があります。',
     closeUnsavedDetail: '閉じる前に保存しますか？',
+    linkedSaveMsg: '{path} への変更を保存しますか？',
     btnDontSave: '保存しない',
     btnCancel: 'キャンセル',
     mediaUnsupportedTitle: 'このビデオはアプリ内で再生できない可能性があります',
@@ -700,14 +706,14 @@ export const tMain = createI18n({
     mediaAviBody:
       'AVI 形式は内蔵プレーヤーでサポートされていないため、アプリ内では再生できません。ファイルはそのまま埋め込まれ、エクスポート後は PowerPoint で再生できます。',
     pptImportDetail:
-      'GenOffice が編集するのは .pptx で、PowerPoint 97-2003 プレゼンテーションではありません。スライド、テキスト、図形、画像、表、背景は引き継がれます。ノート、アニメーション、画面切り替え、ハイパーリンクはまだ反映されません。元のファイルは変更されず、変換された .pptx はそれ以降の保存先となる独立したコピーです。',
+      'VuaOffice が編集するのは .pptx で、PowerPoint 97-2003 プレゼンテーションではありません。スライド、テキスト、図形、画像、表、背景は引き継がれます。ノート、アニメーション、画面切り替え、ハイパーリンクはまだ反映されません。元のファイルは変更されず、変換された .pptx はそれ以降の保存先となる独立したコピーです。',
     pptImportFailedTitle: 'この .ppt を変換できません',
     pptImportFailedBody:
       'ファイルが壊れているか、有効な PowerPoint 97-2003 プレゼンテーションではない可能性があります。',
     legacyPptTitle: '.ppt 形式は開けません',
     odpImportMsg: 'この .{ext} プレゼンテーションを変換しますか？',
     odpImportDetail:
-      'GenOffice は ODF ではなく .pptx を編集します。各ページがスライドになり、テキストボックスと画像は元の位置に配置されます。マスター・プレースホルダーレイアウト・表・図形スタイルは保持されません。元のファイルは変更されず、変換後の .pptx は独立したコピーとして以後の保存先になります。',
+      'VuaOffice は ODF ではなく .pptx を編集します。各ページがスライドになり、テキストボックスと画像は元の位置に配置されます。マスター・プレースホルダーレイアウト・表・図形スタイルは保持されません。元のファイルは変更されず、変換後の .pptx は独立したコピーとして以後の保存先になります。',
     odpImportConvertBtn: '変換して開く',
     importSkipConfirm: '次回から確認せずに変換する',
     odpImportFailedTitle: 'この .odp を変換できません',
@@ -746,7 +752,7 @@ export const tMain = createI18n({
       '画像添付はテキストを提供しません。画像としてユーザー メッセージと一緒に送信済みのため、そのまま画像をご覧ください',
     errNotImage: 'サポートされていない画像形式です',
     errGskNotLoggedIn:
-      'Genspark にサインインしていません。下の「Genspark にサインイン」からサインインして再試行してください',
+      'VuaOffice にサインインしていません。下の「VuaOffice にサインイン」からサインインして再試行してください',
     errNoApiKey: '{provider} の API キーが設定されていません',
     errNoModel: 'モデル名が設定されていません',
     errGskCli:
@@ -828,6 +834,7 @@ export const tMain = createI18n({
     autosaveDiscard: '취소',
     closeUnsavedMsg: '이 프레젠테이션에 저장하지 않은 변경 사항이 있습니다.',
     closeUnsavedDetail: '닫기 전에 저장하시겠습니까?',
+    linkedSaveMsg: '변경 내용을 {path}에 저장하시겠습니까?',
     btnDontSave: '저장 안 함',
     btnCancel: '취소',
     mediaUnsupportedTitle: '이 비디오는 앱 내에서 재생되지 않을 수 있습니다',
@@ -836,14 +843,14 @@ export const tMain = createI18n({
     mediaAviBody:
       'AVI 형식은 내장 플레이어에서 지원되지 않아 앱 내에서 재생할 수 없습니다. 파일은 원본 그대로 삽입되며 내보낸 후 PowerPoint에서는 재생할 수 있습니다.',
     pptImportDetail:
-      'GenOffice는 PowerPoint 97-2003 프레젠테이션이 아닌 .pptx를 편집합니다. 슬라이드, 텍스트, 도형, 그림, 표, 배경은 그대로 옮겨집니다. 발표자 노트, 애니메이션, 전환 효과, 하이퍼링크는 아직 옮겨지지 않습니다. 원본 파일은 변경되지 않으며, 변환된 .pptx는 이후 저장이 기록되는 별도의 사본입니다.',
+      'VuaOffice는 PowerPoint 97-2003 프레젠테이션이 아닌 .pptx를 편집합니다. 슬라이드, 텍스트, 도형, 그림, 표, 배경은 그대로 옮겨집니다. 발표자 노트, 애니메이션, 전환 효과, 하이퍼링크는 아직 옮겨지지 않습니다. 원본 파일은 변경되지 않으며, 변환된 .pptx는 이후 저장이 기록되는 별도의 사본입니다.',
     pptImportFailedTitle: '이 .ppt를 변환할 수 없습니다',
     pptImportFailedBody:
       '파일이 손상되었거나 유효한 PowerPoint 97-2003 프레젠테이션이 아닐 수 있습니다.',
     legacyPptTitle: '.ppt 형식을 열 수 없음',
     odpImportMsg: '이 .{ext} 프레젠테이션을 변환할까요?',
     odpImportDetail:
-      'GenOffice은 ODF가 아니라 .pptx를 편집합니다. 각 페이지가 슬라이드가 되고 텍스트 상자와 이미지는 원래 위치에 배치됩니다. 마스터, 자리 표시자 레이아웃, 표, 도형 스타일은 유지되지 않습니다. 원본 파일은 변경되지 않으며, 변환된 .pptx는 이후 저장이 기록되는 독립적인 사본입니다.',
+      'VuaOffice은 ODF가 아니라 .pptx를 편집합니다. 각 페이지가 슬라이드가 되고 텍스트 상자와 이미지는 원래 위치에 배치됩니다. 마스터, 자리 표시자 레이아웃, 표, 도형 스타일은 유지되지 않습니다. 원본 파일은 변경되지 않으며, 변환된 .pptx는 이후 저장이 기록되는 독립적인 사본입니다.',
     odpImportConvertBtn: '변환 후 열기',
     importSkipConfirm: '다음부터 묻지 않고 변환',
     odpImportFailedTitle: '이 .odp을 변환할 수 없습니다',
@@ -881,7 +888,7 @@ export const tMain = createI18n({
       '이미지 첨부는 텍스트를 제공하지 않으며, 이미지로 사용자 메시지와 함께 전송되었으니 이미지를 직접 확인하세요',
     errNotImage: '지원되는 이미지 형식이 아님',
     errGskNotLoggedIn:
-      'GenOffice에 로그인되어 있지 않습니다. 아래 "Genspark 로그인"을 눌러 로그인한 뒤 다시 시도하세요',
+      'VuaOffice에 로그인되어 있지 않습니다. 아래 "VuaOffice 로그인"을 눌러 로그인한 뒤 다시 시도하세요',
     errNoApiKey: '{provider}의 API 키가 설정되지 않았습니다',
     errNoModel: '모델 이름이 설정되지 않았습니다',
     errGskCli:
@@ -960,6 +967,7 @@ export const tMain = createI18n({
     autosaveDiscard: 'Ignorer',
     closeUnsavedMsg: 'Cette présentation contient des modifications non enregistrées.',
     closeUnsavedDetail: 'Voulez-vous les enregistrer avant de fermer ?',
+    linkedSaveMsg: 'Voulez-vous enregistrer vos modifications dans {path} ?',
     btnDontSave: 'Ne pas enregistrer',
     btnCancel: 'Annuler',
     mediaUnsupportedTitle: 'Cette vidéo peut ne pas être lue dans l’application',
@@ -968,14 +976,14 @@ export const tMain = createI18n({
     mediaAviBody:
       'Le format AVI n’est pas pris en charge par le lecteur intégré : lecture impossible dans l’application. Le fichier est incorporé tel quel et reste lisible dans PowerPoint après export.',
     pptImportDetail:
-      'GenOffice modifie les .pptx, pas les présentations PowerPoint 97-2003. Les diapositives, le texte, les formes, les images, les tableaux et les arrière-plans sont conservés ; les notes, les animations, les transitions et les liens hypertexte ne le sont pas encore. Le fichier d’origine n’est jamais modifié ; le .pptx converti est une copie distincte sur laquelle les enregistrements suivants écrivent.',
+      'VuaOffice modifie les .pptx, pas les présentations PowerPoint 97-2003. Les diapositives, le texte, les formes, les images, les tableaux et les arrière-plans sont conservés ; les notes, les animations, les transitions et les liens hypertexte ne le sont pas encore. Le fichier d’origine n’est jamais modifié ; le .pptx converti est une copie distincte sur laquelle les enregistrements suivants écrivent.',
     pptImportFailedTitle: 'Impossible de convertir ce .ppt',
     pptImportFailedBody:
       'Le fichier est peut-être endommagé ou n’est pas une présentation PowerPoint 97-2003 valide.',
     legacyPptTitle: 'Impossible d’ouvrir le format .ppt',
     odpImportMsg: 'Convertir cette présentation .{ext} ?',
     odpImportDetail:
-      'GenOffice modifie des .pptx, pas de l’ODF. Chaque page devient une diapositive, avec les zones de texte et les images à leur position d’origine ; les masques, les dispositions d’espaces réservés, les tableaux et les styles de formes ne sont pas conservés. Le fichier d’origine n’est jamais modifié ; le .pptx converti est une copie distincte où s’effectuent les enregistrements suivants.',
+      'VuaOffice modifie des .pptx, pas de l’ODF. Chaque page devient une diapositive, avec les zones de texte et les images à leur position d’origine ; les masques, les dispositions d’espaces réservés, les tableaux et les styles de formes ne sont pas conservés. Le fichier d’origine n’est jamais modifié ; le .pptx converti est une copie distincte où s’effectuent les enregistrements suivants.',
     odpImportConvertBtn: 'Convertir et ouvrir',
     importSkipConfirm: 'La prochaine fois, convertir sans demander',
     odpImportFailedTitle: 'Impossible de convertir ce .odp',
@@ -1014,7 +1022,7 @@ export const tMain = createI18n({
       "Les pièces jointes image ne fournissent pas de texte ; l'image a été envoyée avec le message de l'utilisateur, consultez-la directement",
     errNotImage: "n'est pas un type d'image pris en charge",
     errGskNotLoggedIn:
-      'Non connecté à GenOffice : cliquez sur « Se connecter à Genspark » ci-dessous, connectez-vous puis réessayez',
+      'Non connecté à VuaOffice : cliquez sur « Se connecter à VuaOffice » ci-dessous, connectez-vous puis réessayez',
     errNoApiKey: 'Aucune clé API configurée pour {provider}',
     errNoModel: 'Aucun nom de modèle configuré',
     errGskCli:
@@ -1098,6 +1106,7 @@ export const tMain = createI18n({
     autosaveDiscard: 'Verwerfen',
     closeUnsavedMsg: 'Diese Präsentation enthält ungespeicherte Änderungen.',
     closeUnsavedDetail: 'Vor dem Schließen speichern?',
+    linkedSaveMsg: 'Möchten Sie Ihre Änderungen in {path} speichern?',
     btnDontSave: 'Nicht speichern',
     btnCancel: 'Abbrechen',
     mediaUnsupportedTitle: 'Dieses Video kann in der App möglicherweise nicht wiedergegeben werden',
@@ -1106,14 +1115,14 @@ export const tMain = createI18n({
     mediaAviBody:
       'Das AVI-Format wird vom integrierten Player nicht unterstützt und kann in der App nicht wiedergegeben werden. Die Datei wird unverändert eingebettet und ist nach dem Export in PowerPoint weiterhin abspielbar.',
     pptImportDetail:
-      'GenOffice bearbeitet .pptx, keine PowerPoint 97-2003-Präsentationen. Folien, Text, Formen, Bilder, Tabellen und Hintergründe werden übernommen; Notizen, Animationen, Übergänge und Hyperlinks werden noch nicht übernommen. Die Originaldatei wird nie verändert; die konvertierte .pptx ist eine separate Kopie, in die spätere Speicherungen schreiben.',
+      'VuaOffice bearbeitet .pptx, keine PowerPoint 97-2003-Präsentationen. Folien, Text, Formen, Bilder, Tabellen und Hintergründe werden übernommen; Notizen, Animationen, Übergänge und Hyperlinks werden noch nicht übernommen. Die Originaldatei wird nie verändert; die konvertierte .pptx ist eine separate Kopie, in die spätere Speicherungen schreiben.',
     pptImportFailedTitle: 'Diese .ppt kann nicht konvertiert werden',
     pptImportFailedBody:
       'Die Datei ist möglicherweise beschädigt oder keine gültige PowerPoint-97-2003-Präsentation.',
     legacyPptTitle: '.ppt kann nicht geöffnet werden',
     odpImportMsg: 'Diese .{ext}-Präsentation konvertieren?',
     odpImportDetail:
-      'GenOffice bearbeitet .pptx, nicht ODF. Jede Seite wird eine Folie, mit Textfeldern und Bildern an ihren ursprünglichen Positionen; Masters, Platzhalterlayouts, Tabellen und Formatstile werden nicht übernommen. Die Originaldatei bleibt unverändert; die konvertierte .pptx-Kopie ist eigenständig, und spätere Speicherungen landen in ihr.',
+      'VuaOffice bearbeitet .pptx, nicht ODF. Jede Seite wird eine Folie, mit Textfeldern und Bildern an ihren ursprünglichen Positionen; Masters, Platzhalterlayouts, Tabellen und Formatstile werden nicht übernommen. Die Originaldatei bleibt unverändert; die konvertierte .pptx-Kopie ist eigenständig, und spätere Speicherungen landen in ihr.',
     odpImportConvertBtn: 'Konvertieren und öffnen',
     importSkipConfirm: 'Nächstes Mal ohne Nachfrage konvertieren',
     odpImportFailedTitle: 'Diese .odp-Datei kann nicht konvertiert werden',
@@ -1152,7 +1161,7 @@ export const tMain = createI18n({
       'Bildanlagen liefern keinen Text; das Bild wurde mit der Benutzernachricht gesendet, bitte direkt ansehen',
     errNotImage: 'kein unterstütztes Bildformat',
     errGskNotLoggedIn:
-      'Nicht bei GenOffice angemeldet: Klicken Sie unten auf „Bei Genspark anmelden“, melden Sie sich an und versuchen Sie es erneut',
+      'Nicht bei VuaOffice angemeldet: Klicken Sie unten auf „Bei VuaOffice anmelden“, melden Sie sich an und versuchen Sie es erneut',
     errNoApiKey: 'Kein API-Schlüssel für {provider} konfiguriert',
     errNoModel: 'Kein Modellname konfiguriert',
     errGskCli:
@@ -1235,6 +1244,7 @@ export const tMain = createI18n({
     autosaveDiscard: 'Descartar',
     closeUnsavedMsg: 'Esta presentación tiene cambios sin guardar.',
     closeUnsavedDetail: '¿Desea guardarlos antes de cerrar?',
+    linkedSaveMsg: '¿Desea guardar los cambios en {path}?',
     btnDontSave: 'No guardar',
     btnCancel: 'Cancelar',
     mediaUnsupportedTitle: 'Es posible que este video no se reproduzca dentro de la aplicación',
@@ -1243,14 +1253,14 @@ export const tMain = createI18n({
     mediaAviBody:
       'El formato AVI no es compatible con el reproductor integrado y no se puede reproducir en la aplicación. El archivo se incrusta tal cual y sigue reproduciéndose en PowerPoint tras exportar.',
     pptImportDetail:
-      'GenOffice edita .pptx, no presentaciones de PowerPoint 97-2003. Las diapositivas, el texto, las formas, las imágenes, las tablas y los fondos se conservan; las notas, las animaciones, las transiciones y los hipervínculos aún no se conservan. El archivo original nunca se modifica; el .pptx convertido es una copia aparte en la que se escriben los guardados posteriores.',
+      'VuaOffice edita .pptx, no presentaciones de PowerPoint 97-2003. Las diapositivas, el texto, las formas, las imágenes, las tablas y los fondos se conservan; las notas, las animaciones, las transiciones y los hipervínculos aún no se conservan. El archivo original nunca se modifica; el .pptx convertido es una copia aparte en la que se escriben los guardados posteriores.',
     pptImportFailedTitle: 'No se puede convertir este .ppt',
     pptImportFailedBody:
       'El archivo puede estar dañado o no ser una presentación válida de PowerPoint 97-2003.',
     legacyPptTitle: 'No se puede abrir el formato .ppt',
     odpImportMsg: '¿Convertir esta presentación .{ext}?',
     odpImportDetail:
-      'GenOffice edita .pptx, no ODF. Cada página se convierte en una diapositiva, con los cuadros de texto y las imágenes en su posición original; los patrones, los diseños de marcadores de posición, las tablas y los estilos de forma no se conservan. El archivo original nunca se modifica; el .pptx convertido es una copia independiente en la que se guardan los cambios posteriores.',
+      'VuaOffice edita .pptx, no ODF. Cada página se convierte en una diapositiva, con los cuadros de texto y las imágenes en su posición original; los patrones, los diseños de marcadores de posición, las tablas y los estilos de forma no se conservan. El archivo original nunca se modifica; el .pptx convertido es una copia independiente en la que se guardan los cambios posteriores.',
     odpImportConvertBtn: 'Convertir y abrir',
     importSkipConfirm: 'La próxima vez, convertir sin preguntar',
     odpImportFailedTitle: 'No se puede convertir este .odp',
@@ -1288,7 +1298,7 @@ export const tMain = createI18n({
       'Las imágenes adjuntas no proporcionan texto; la imagen se envió junto con el mensaje del usuario, consúltala directamente',
     errNotImage: 'no es un tipo de imagen compatible',
     errGskNotLoggedIn:
-      'No has iniciado sesión en GenOffice: pulsa «Iniciar sesión en Genspark» abajo, inicia sesión y vuelve a intentarlo',
+      'No has iniciado sesión en VuaOffice: pulsa «Iniciar sesión en VuaOffice» abajo, inicia sesión y vuelve a intentarlo',
     errNoApiKey: 'No hay clave de API configurada para {provider}',
     errNoModel: 'No hay nombre de modelo configurado',
     errGskCli:
@@ -1370,6 +1380,7 @@ export const tMain = createI18n({
     autosaveDiscard: 'ละทิ้ง',
     closeUnsavedMsg: 'งานนำเสนอนี้มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก',
     closeUnsavedDetail: 'ต้องการบันทึกก่อนปิดหรือไม่?',
+    linkedSaveMsg: 'ต้องการบันทึกการเปลี่ยนแปลงลงใน {path} หรือไม่?',
     btnDontSave: 'ไม่บันทึก',
     btnCancel: 'ยกเลิก',
     mediaUnsupportedTitle: 'วิดีโอนี้อาจเล่นในแอปไม่ได้',
@@ -1378,13 +1389,13 @@ export const tMain = createI18n({
     mediaAviBody:
       'รูปแบบ AVI ไม่รองรับโดยเครื่องเล่นในตัว จึงเล่นในแอปไม่ได้ ไฟล์จะถูกฝังตามต้นฉบับและยังเล่นได้ใน PowerPoint หลังส่งออก',
     pptImportDetail:
-      'GenOffice แก้ไขไฟล์ .pptx ไม่ใช่งานนำเสนอ PowerPoint 97-2003 สไลด์ ข้อความ รูปทรง รูปภาพ ตาราง และพื้นหลังจะถูกนำมาด้วย; บันทึกย่อ ภาพเคลื่อนไหว การเปลี่ยนสไลด์ และไฮเปอร์ลิงก์ยังไม่ถูกนำมาด้วย ไฟล์ต้นฉบับจะไม่ถูกแก้ไข; ไฟล์ .pptx ที่แปลงแล้วเป็นสำเนาแยกต่างหากที่การบันทึกครั้งถัดไปจะเขียนลงไป',
+      'VuaOffice แก้ไขไฟล์ .pptx ไม่ใช่งานนำเสนอ PowerPoint 97-2003 สไลด์ ข้อความ รูปทรง รูปภาพ ตาราง และพื้นหลังจะถูกนำมาด้วย; บันทึกย่อ ภาพเคลื่อนไหว การเปลี่ยนสไลด์ และไฮเปอร์ลิงก์ยังไม่ถูกนำมาด้วย ไฟล์ต้นฉบับจะไม่ถูกแก้ไข; ไฟล์ .pptx ที่แปลงแล้วเป็นสำเนาแยกต่างหากที่การบันทึกครั้งถัดไปจะเขียนลงไป',
     pptImportFailedTitle: 'ไม่สามารถแปลงไฟล์ .ppt นี้',
     pptImportFailedBody: 'ไฟล์อาจเสียหายหรือไม่ใช่งานนำเสนอ PowerPoint 97-2003 ที่ถูกต้อง',
     legacyPptTitle: 'ไม่สามารถเปิดไฟล์ .ppt',
     odpImportMsg: 'แปลงงานนำเสนอ .{ext} นี้ไหม?',
     odpImportDetail:
-      'GenOffice แก้ไข .pptx ไม่ใช่ ODF แต่ละหน้าจะกลายเป็นสไลด์ โดยกล่องข้อความและรูปภาพจะอยู่ตำแหน่งเดิม ส่วนต้นแบบ เลย์เอาต์ตัวยึด ตาราง และสไตล์รูปทรงจะไม่ถูกเก็บไว้ ไฟล์ต้นทางจะไม่ถูกแก้ไข และไฟล์ .pptx ที่แปลงแล้วเป็นสำเนาแยกต่างหากที่การบันทึกครั้งต่อไปจะเขียนลง',
+      'VuaOffice แก้ไข .pptx ไม่ใช่ ODF แต่ละหน้าจะกลายเป็นสไลด์ โดยกล่องข้อความและรูปภาพจะอยู่ตำแหน่งเดิม ส่วนต้นแบบ เลย์เอาต์ตัวยึด ตาราง และสไตล์รูปทรงจะไม่ถูกเก็บไว้ ไฟล์ต้นทางจะไม่ถูกแก้ไข และไฟล์ .pptx ที่แปลงแล้วเป็นสำเนาแยกต่างหากที่การบันทึกครั้งต่อไปจะเขียนลง',
     odpImportConvertBtn: 'แปลงแล้วเปิด',
     importSkipConfirm: 'ครั้งถัดไปแปลงทันทีโดยไม่ต้องถาม',
     odpImportFailedTitle: 'ไม่สามารถแปลงไฟล์ .odp นี้ได้',
@@ -1422,7 +1433,7 @@ export const tMain = createI18n({
       'สิ่งที่แนบเป็นรูปภาพไม่มีข้อความ รูปถูกส่งไปพร้อมข้อความของผู้ใช้แล้ว โปรดดูรูปโดยตรง',
     errNotImage: 'ไม่ใช่ชนิดรูปภาพที่รองรับ',
     errGskNotLoggedIn:
-      'ยังไม่ได้ลงชื่อเข้าใช้ Genspark: แตะ “ลงชื่อเข้าใช้ Genspark” ด้านล่าง แล้วลองอีกครั้ง',
+      'ยังไม่ได้ลงชื่อเข้าใช้ VuaOffice: แตะ “ลงชื่อเข้าใช้ VuaOffice” ด้านล่าง แล้วลองอีกครั้ง',
     errNoApiKey: 'ยังไม่ได้ตั้งค่า API Key ของ {provider}',
     errNoModel: 'ยังไม่ได้ตั้งค่าชื่อโมเดล',
     errGskCli: 'gsk ยังไม่ได้เข้าสู่ระบบ: โปรดรัน gsk login เพื่อเข้าสู่ระบบบัญชี Genspark ก่อน',
@@ -1500,6 +1511,7 @@ export const tMain = createI18n({
     autosaveDiscard: 'Buang',
     closeUnsavedMsg: 'Presentasi ini memiliki perubahan yang belum disimpan.',
     closeUnsavedDetail: 'Simpan sebelum menutup?',
+    linkedSaveMsg: 'Simpan perubahan Anda ke {path}?',
     btnDontSave: 'Jangan Simpan',
     btnCancel: 'Batal',
     mediaUnsupportedTitle: 'Video ini mungkin tidak dapat diputar di dalam aplikasi',
@@ -1508,13 +1520,13 @@ export const tMain = createI18n({
     mediaAviBody:
       'Format AVI tidak didukung pemutar bawaan sehingga tidak dapat diputar di aplikasi. File disematkan apa adanya dan tetap dapat diputar di PowerPoint setelah diekspor.',
     pptImportDetail:
-      'GenOffice mengedit .pptx, bukan presentasi PowerPoint 97-2003. Slide, teks, bentuk, gambar, tabel, dan latar belakang dibawa; catatan, animasi, transisi, dan hyperlink belum dibawa. File asli tidak pernah diubah; .pptx yang dikonversi adalah salinan terpisah yang ditulis oleh penyimpanan berikutnya.',
+      'VuaOffice mengedit .pptx, bukan presentasi PowerPoint 97-2003. Slide, teks, bentuk, gambar, tabel, dan latar belakang dibawa; catatan, animasi, transisi, dan hyperlink belum dibawa. File asli tidak pernah diubah; .pptx yang dikonversi adalah salinan terpisah yang ditulis oleh penyimpanan berikutnya.',
     pptImportFailedTitle: 'Tidak dapat mengonversi .ppt ini',
     pptImportFailedBody: 'File mungkin rusak atau bukan presentasi PowerPoint 97-2003 yang valid.',
     legacyPptTitle: 'Tidak dapat membuka format .ppt',
     odpImportMsg: 'Konversi presentasi .{ext} ini?',
     odpImportDetail:
-      'GenOffice mengedit .pptx, bukan ODF. Setiap halaman menjadi satu salindia dengan kotak teks dan gambar pada posisi aslinya; master, tata letak placeholder, tabel, dan gaya bentuk tidak dipertahankan. File asli tidak pernah diubah; salinan .pptx hasil konversi berdiri sendiri dan penyimpanan berikutnya ditulis ke sana.',
+      'VuaOffice mengedit .pptx, bukan ODF. Setiap halaman menjadi satu salindia dengan kotak teks dan gambar pada posisi aslinya; master, tata letak placeholder, tabel, dan gaya bentuk tidak dipertahankan. File asli tidak pernah diubah; salinan .pptx hasil konversi berdiri sendiri dan penyimpanan berikutnya ditulis ke sana.',
     odpImportConvertBtn: 'Konversi dan buka',
     importSkipConfirm: 'Lain kali langsung konversi tanpa bertanya',
     odpImportFailedTitle: 'Tidak dapat mengonversi .odp ini',
@@ -1552,7 +1564,7 @@ export const tMain = createI18n({
       'Lampiran gambar tidak menyediakan teks; gambar telah dikirim bersama pesan pengguna, silakan lihat gambarnya langsung',
     errNotImage: 'bukan jenis gambar yang didukung',
     errGskNotLoggedIn:
-      'Belum masuk ke GenOffice: klik “Masuk ke Genspark” di bawah, lalu coba lagi',
+      'Belum masuk ke VuaOffice: klik “Masuk ke VuaOffice” di bawah, lalu coba lagi',
     errNoApiKey: 'API Key untuk {provider} belum dikonfigurasi',
     errNoModel: 'Nama model belum dikonfigurasi',
     errGskCli: 'gsk belum masuk: jalankan gsk login dulu untuk masuk ke akun Genspark',
@@ -1634,6 +1646,7 @@ export const tMain = createI18n({
     autosaveDiscard: 'Отклонить',
     closeUnsavedMsg: 'В этой презентации есть несохранённые изменения.',
     closeUnsavedDetail: 'Сохранить их перед закрытием?',
+    linkedSaveMsg: 'Сохранить изменения в {path}?',
     btnDontSave: 'Не сохранять',
     btnCancel: 'Отмена',
     mediaUnsupportedTitle: 'Это видео может не воспроизводиться в приложении',
@@ -1642,14 +1655,14 @@ export const tMain = createI18n({
     mediaAviBody:
       'Формат AVI не поддерживается встроенным проигрывателем, воспроизведение в приложении невозможно. Файл встраивается без изменений и по-прежнему воспроизводится в PowerPoint после экспорта.',
     pptImportDetail:
-      'GenOffice редактирует .pptx, а не презентации PowerPoint 97-2003. Слайды, текст, фигуры, изображения, таблицы и фон переносятся; заметки, анимация, переходы и гиперссылки пока не переносятся. Исходный файл не меняется; преобразованный .pptx — отдельная копия, в которую пишутся последующие сохранения.',
+      'VuaOffice редактирует .pptx, а не презентации PowerPoint 97-2003. Слайды, текст, фигуры, изображения, таблицы и фон переносятся; заметки, анимация, переходы и гиперссылки пока не переносятся. Исходный файл не меняется; преобразованный .pptx — отдельная копия, в которую пишутся последующие сохранения.',
     pptImportFailedTitle: 'Не удалось преобразовать этот .ppt',
     pptImportFailedBody:
       'Возможно, файл повреждён или это не действительная презентация PowerPoint 97-2003.',
     legacyPptTitle: 'Не удаётся открыть формат .ppt',
     odpImportMsg: 'Преобразовать эту презентацию .{ext}?',
     odpImportDetail:
-      'GenOffice редактирует .pptx, а не ODF. Каждая страница становится слайдом, текстовые поля и изображения располагаются на исходных местах; образцы, макеты заполнителей, таблицы и стили фигур не сохраняются. Исходный файл никогда не изменяется; преобразованный .pptx — отдельная копия, в которую записывается дальнейшее сохранение.',
+      'VuaOffice редактирует .pptx, а не ODF. Каждая страница становится слайдом, текстовые поля и изображения располагаются на исходных местах; образцы, макеты заполнителей, таблицы и стили фигур не сохраняются. Исходный файл никогда не изменяется; преобразованный .pptx — отдельная копия, в которую записывается дальнейшее сохранение.',
     odpImportConvertBtn: 'Преобразовать и открыть',
     importSkipConfirm: 'В следующий раз конвертировать без запроса',
     odpImportFailedTitle: 'Не удалось преобразовать этот .odp',
@@ -1687,7 +1700,7 @@ export const tMain = createI18n({
       'Вложения-изображения не содержат текста; изображение отправлено вместе с сообщением пользователя, просто посмотрите на него',
     errNotImage: 'неподдерживаемый тип изображения',
     errGskNotLoggedIn:
-      'Вы не вошли в GenOffice: нажмите «Войти в Genspark» ниже, войдите и повторите попытку',
+      'Вы не вошли в VuaOffice: нажмите «Войти в VuaOffice» ниже, войдите и повторите попытку',
     errNoApiKey: 'API-ключ для {provider} не настроен',
     errNoModel: 'Не указано имя модели',
     errGskCli:
@@ -1769,6 +1782,7 @@ export const tMain = createI18n({
     autosaveDiscard: 'تجاهل',
     closeUnsavedMsg: 'يحتوي هذا العرض التقديمي على تغييرات غير محفوظة.',
     closeUnsavedDetail: 'هل تريد حفظها قبل الإغلاق؟',
+    linkedSaveMsg: 'هل تريد حفظ تغييراتك في {path}؟',
     btnDontSave: 'عدم الحفظ',
     btnCancel: 'إلغاء',
     mediaUnsupportedTitle: 'قد لا يتم تشغيل هذا الفيديو داخل التطبيق',
@@ -1777,14 +1791,14 @@ export const tMain = createI18n({
     mediaAviBody:
       'تنسيق AVI غير مدعوم في المشغّل المدمج ولا يمكن تشغيله داخل التطبيق. يتم تضمين الملف كما هو ويظل قابلاً للتشغيل في PowerPoint بعد التصدير.',
     pptImportDetail:
-      'يحرّر GenOffice ملفات .pptx وليس عروض PowerPoint 97-2003. تُنقل الشرائح والنصوص والأشكال والصور والجداول والخلفيات؛ ولا تُنقل الملاحظات والحركات والانتقالات والارتباطات التشعبية بعد. الملف الأصلي لا يتغير أبداً؛ ملف .pptx المحوَّل نسخة منفصلة تُكتب فيها عمليات الحفظ اللاحقة.',
+      'يحرّر VuaOffice ملفات .pptx وليس عروض PowerPoint 97-2003. تُنقل الشرائح والنصوص والأشكال والصور والجداول والخلفيات؛ ولا تُنقل الملاحظات والحركات والانتقالات والارتباطات التشعبية بعد. الملف الأصلي لا يتغير أبداً؛ ملف .pptx المحوَّل نسخة منفصلة تُكتب فيها عمليات الحفظ اللاحقة.',
     pptImportFailedTitle: 'لا يمكن تحويل ملف .ppt هذا',
     pptImportFailedBody:
       'قد يكون الملف تالفاً أو ليس عرضاً تقديمياً صالحاً بصيغة PowerPoint 97-2003.',
     legacyPptTitle: 'تعذّر فتح تنسيق .ppt',
     odpImportMsg: 'تحويل هذا العرض التقديمي ‎.{ext}؟',
     odpImportDetail:
-      'يحرّر GenOffice ملفات ‎.pptx ولا يحرّر ODF. تصبح كل صفحة شريحة، مع مربعات النصوص والصور في مواضعها الأصلية؛ أما الشرائح الرئيسية وتخطيطات العناصر النائبة والجداول وأنماط الأشكال فلا تُحفظ. لا يتغيّر الملف الأصلي أبدًا؛ والملف ‎.pptx المحوَّل نسخة مستقلة تُكتب فيها عمليات الحفظ اللاحقة.',
+      'يحرّر VuaOffice ملفات ‎.pptx ولا يحرّر ODF. تصبح كل صفحة شريحة، مع مربعات النصوص والصور في مواضعها الأصلية؛ أما الشرائح الرئيسية وتخطيطات العناصر النائبة والجداول وأنماط الأشكال فلا تُحفظ. لا يتغيّر الملف الأصلي أبدًا؛ والملف ‎.pptx المحوَّل نسخة مستقلة تُكتب فيها عمليات الحفظ اللاحقة.',
     odpImportConvertBtn: 'تحويل وفتح',
     importSkipConfirm: 'في المرة القادمة، حوّل دون سؤال',
     odpImportFailedTitle: 'تعذّر تحويل هذا الملف ‎.odp',
@@ -1822,7 +1836,7 @@ export const tMain = createI18n({
       'المرفقات من نوع الصور لا توفر نصًا؛ وقد أُرسلت الصورة مع رسالة المستخدم، يكفي النظر إليها مباشرة',
     errNotImage: 'ليس نوع صورة مدعومًا',
     errGskNotLoggedIn:
-      'لم تسجّل الدخول إلى GenOffice: انقر على «تسجيل الدخول إلى Genspark» أدناه ثم أعد المحاولة',
+      'لم تسجّل الدخول إلى VuaOffice: انقر على «تسجيل الدخول إلى VuaOffice» أدناه ثم أعد المحاولة',
     errNoApiKey: 'لم يتم تكوين مفتاح API لـ {provider}',
     errNoModel: 'لم يتم تكوين اسم النموذج',
     errGskCli: 'gsk غير مسجَّل الدخول: شغّل gsk login أولًا لتسجيل الدخول إلى حساب Genspark',
@@ -1900,6 +1914,7 @@ export const tMain = createI18n({
     autosaveDiscard: 'Descartar',
     closeUnsavedMsg: 'Esta apresentação tem alterações não salvas.',
     closeUnsavedDetail: 'Deseja salvá-las antes de fechar?',
+    linkedSaveMsg: 'Deseja salvar suas alterações em {path}?',
     btnDontSave: 'Não Salvar',
     btnCancel: 'Cancelar',
     mediaUnsupportedTitle: 'Este vídeo pode não ser reproduzido dentro do aplicativo',
@@ -1908,14 +1923,14 @@ export const tMain = createI18n({
     mediaAviBody:
       'O formato AVI não é suportado pelo player integrado e não pode ser reproduzido no aplicativo. O arquivo é incorporado como está e continua reproduzível no PowerPoint após a exportação.',
     pptImportDetail:
-      'O GenOffice edita .pptx, não apresentações do PowerPoint 97-2003. Slides, texto, formas, imagens, tabelas e planos de fundo são mantidos; anotações, animações, transições e hiperlinks ainda não são transportados. O arquivo original nunca é alterado; o .pptx convertido é uma cópia separada em que os salvamentos seguintes gravam.',
+      'O VuaOffice edita .pptx, não apresentações do PowerPoint 97-2003. Slides, texto, formas, imagens, tabelas e planos de fundo são mantidos; anotações, animações, transições e hiperlinks ainda não são transportados. O arquivo original nunca é alterado; o .pptx convertido é uma cópia separada em que os salvamentos seguintes gravam.',
     pptImportFailedTitle: 'Não é possível converter este .ppt',
     pptImportFailedBody:
       'O arquivo pode estar danificado ou não é uma apresentação válida do PowerPoint 97-2003.',
     legacyPptTitle: 'Não é possível abrir o formato .ppt antigo',
     odpImportMsg: 'Converter esta apresentação .{ext}?',
     odpImportDetail:
-      'O GenOffice edita .pptx, não ODF. Cada página torna-se um slide, com caixas de texto e imagens nas posições originais; mestres, layouts de espaços reservados, tabelas e estilos de formas não são preservados. O arquivo original nunca é alterado; o .pptx convertido é uma cópia independente em que os salvamentos seguintes são gravados.',
+      'O VuaOffice edita .pptx, não ODF. Cada página torna-se um slide, com caixas de texto e imagens nas posições originais; mestres, layouts de espaços reservados, tabelas e estilos de formas não são preservados. O arquivo original nunca é alterado; o .pptx convertido é uma cópia independente em que os salvamentos seguintes são gravados.',
     odpImportConvertBtn: 'Converter e abrir',
     importSkipConfirm: 'Da próxima vez, converter sem perguntar',
     odpImportFailedTitle: 'Não foi possível converter este .odp',
@@ -1953,7 +1968,7 @@ export const tMain = createI18n({
       'Anexos de imagem não têm texto; a imagem é enviada junto com a mensagem do usuário',
     errNotImage: 'não é um tipo de imagem suportado',
     errGskNotLoggedIn:
-      'Não conectado ao GenOffice: clique em “Entrar no Genspark” abaixo, entre e tente novamente',
+      'Não conectado ao VuaOffice: clique em “Entrar no VuaOffice” abaixo, entre e tente novamente',
     errNoApiKey: 'Nenhuma chave de API configurada para {provider}',
     errNoModel: 'Nenhum nome de modelo configurado',
     errGskCli: 'gsk não conectado: execute gsk login primeiro para entrar na sua conta Genspark',
@@ -2035,6 +2050,7 @@ export const tMain = createI18n({
     autosaveDiscard: 'Ignora',
     closeUnsavedMsg: 'Questa presentazione contiene modifiche non salvate.',
     closeUnsavedDetail: 'Salvarle prima di chiudere?',
+    linkedSaveMsg: 'Salvare le modifiche in {path}?',
     btnDontSave: 'Non salvare',
     btnCancel: 'Annulla',
     mediaUnsupportedTitle: 'Questo video potrebbe non essere riprodotto nell’app',
@@ -2043,14 +2059,14 @@ export const tMain = createI18n({
     mediaAviBody:
       'Il formato AVI non è supportato dal lettore integrato e non può essere riprodotto nell’app. Il file viene incorporato così com’è e resta riproducibile in PowerPoint dopo l’esportazione.',
     pptImportDetail:
-      'GenOffice modifica i .pptx, non le presentazioni PowerPoint 97-2003. Diapositive, testo, forme, immagini, tabelle e sfondi vengono mantenuti; note, animazioni, transizioni e collegamenti ipertestuali non sono ancora trasferiti. Il file originale non viene mai modificato; il .pptx convertito è una copia separata su cui vengono scritti i salvataggi successivi.',
+      'VuaOffice modifica i .pptx, non le presentazioni PowerPoint 97-2003. Diapositive, testo, forme, immagini, tabelle e sfondi vengono mantenuti; note, animazioni, transizioni e collegamenti ipertestuali non sono ancora trasferiti. Il file originale non viene mai modificato; il .pptx convertito è una copia separata su cui vengono scritti i salvataggi successivi.',
     pptImportFailedTitle: 'Impossibile convertire questo .ppt',
     pptImportFailedBody:
       'Il file potrebbe essere danneggiato o non essere una presentazione PowerPoint 97-2003 valida.',
     legacyPptTitle: 'Impossibile aprire il vecchio formato .ppt',
     odpImportMsg: 'Convertire questa presentazione .{ext}?',
     odpImportDetail:
-      'GenOffice modifica .pptx, non ODF. Ogni pagina diventa una diapositiva, con caselle di testo e immagini nelle posizioni originali; schemi, layout dei segnaposto, tabelle e stili delle forme non sono conservati. Il file originale non viene mai modificato; il .pptx convertito è una copia indipendente su cui vengono salvate le modifiche successive.',
+      'VuaOffice modifica .pptx, non ODF. Ogni pagina diventa una diapositiva, con caselle di testo e immagini nelle posizioni originali; schemi, layout dei segnaposto, tabelle e stili delle forme non sono conservati. Il file originale non viene mai modificato; il .pptx convertito è una copia indipendente su cui vengono salvate le modifiche successive.',
     odpImportConvertBtn: 'Converti e apri',
     importSkipConfirm: 'La prossima volta converti senza chiedere',
     odpImportFailedTitle: 'Impossibile convertire questo .odp',
@@ -2089,7 +2105,7 @@ export const tMain = createI18n({
       "Gli allegati immagine non hanno testo; l'immagine viene inviata insieme al messaggio dell'utente",
     errNotImage: 'tipo di immagine non supportato',
     errGskNotLoggedIn:
-      'Accesso a GenOffice non effettuato: fai clic su “Accedi a Genspark” qui sotto, accedi e riprova',
+      'Accesso a VuaOffice non effettuato: fai clic su “Accedi a VuaOffice” qui sotto, accedi e riprova',
     errNoApiKey: 'Nessuna chiave API configurata per {provider}',
     errNoModel: 'Nessun nome di modello configurato',
     errGskCli:
@@ -2173,6 +2189,7 @@ export const tMain = createI18n({
     autosaveDiscard: 'Odrzuć',
     closeUnsavedMsg: 'Ta prezentacja zawiera niezapisane zmiany.',
     closeUnsavedDetail: 'Czy zapisać je przed zamknięciem?',
+    linkedSaveMsg: 'Czy zapisać zmiany w {path}?',
     btnDontSave: 'Nie zapisuj',
     btnCancel: 'Anuluj',
     mediaUnsupportedTitle: 'Ten film może nie odtwarzać się w aplikacji',
@@ -2181,14 +2198,14 @@ export const tMain = createI18n({
     mediaAviBody:
       'Format AVI nie jest obsługiwany przez wbudowany odtwarzacz i nie można go odtworzyć w aplikacji. Plik jest osadzany bez zmian i po eksporcie nadal odtwarza się w programie PowerPoint.',
     pptImportDetail:
-      'GenOffice edytuje pliki .pptx, a nie prezentacje PowerPoint 97-2003. Slajdy, tekst, kształty, obrazy, tabele i tła są przenoszone; notatki, animacje, przejścia i hiperłącza nie są jeszcze przenoszone. Oryginalny plik nigdy nie jest zmieniany; przekonwertowany .pptx to osobna kopia, do której zapisują się kolejne zapisy.',
+      'VuaOffice edytuje pliki .pptx, a nie prezentacje PowerPoint 97-2003. Slajdy, tekst, kształty, obrazy, tabele i tła są przenoszone; notatki, animacje, przejścia i hiperłącza nie są jeszcze przenoszone. Oryginalny plik nigdy nie jest zmieniany; przekonwertowany .pptx to osobna kopia, do której zapisują się kolejne zapisy.',
     pptImportFailedTitle: 'Nie można przekonwertować tego pliku .ppt',
     pptImportFailedBody:
       'Plik może być uszkodzony lub nie jest prawidłową prezentacją PowerPoint 97-2003.',
     legacyPptTitle: 'Nie można otworzyć starego formatu .ppt',
     odpImportMsg: 'Skonwertować tę prezentację .{ext}?',
     odpImportDetail:
-      'GenOffice edytuje .pptx, a nie ODF. Każda strona staje się slajdem, a pola tekstowe i obrazy trafiają na swoje pierwotne pozycje; wzorce, układy symboli zastępczych, tabele i style kształtów nie są zachowywane. Plik oryginalny nigdy nie jest zmieniany; skonwertowany .pptx to niezależna kopia, do której trafiają kolejne zapisy.',
+      'VuaOffice edytuje .pptx, a nie ODF. Każda strona staje się slajdem, a pola tekstowe i obrazy trafiają na swoje pierwotne pozycje; wzorce, układy symboli zastępczych, tabele i style kształtów nie są zachowywane. Plik oryginalny nigdy nie jest zmieniany; skonwertowany .pptx to niezależna kopia, do której trafiają kolejne zapisy.',
     odpImportConvertBtn: 'Konwertuj i otwórz',
     importSkipConfirm: 'Następnym razem konwertuj bez pytania',
     odpImportFailedTitle: 'Nie można skonwertować tego pliku .odp',
@@ -2226,7 +2243,7 @@ export const tMain = createI18n({
       'Załączniki graficzne nie zawierają tekstu; obraz jest wysyłany razem z wiadomością użytkownika',
     errNotImage: 'nieobsługiwany typ obrazu',
     errGskNotLoggedIn:
-      'Nie zalogowano do GenOffice: kliknij „Zaloguj się do Genspark” poniżej, zaloguj się i spróbuj ponownie',
+      'Nie zalogowano do VuaOffice: kliknij „Zaloguj się do VuaOffice” poniżej, zaloguj się i spróbuj ponownie',
     errNoApiKey: 'Nie skonfigurowano klucza API dla {provider}',
     errNoModel: 'Nie skonfigurowano nazwy modelu',
     errGskCli:
@@ -2308,6 +2325,7 @@ export const tMain = createI18n({
     autosaveDiscard: 'Zahodit',
     closeUnsavedMsg: 'Tato prezentace obsahuje neuložené změny.',
     closeUnsavedDetail: 'Chcete je před zavřením uložit?',
+    linkedSaveMsg: 'Chcete uložit změny do {path}?',
     btnDontSave: 'Neukládat',
     btnCancel: 'Zrušit',
     mediaUnsupportedTitle: 'Toto video se v aplikaci možná nepřehraje',
@@ -2316,14 +2334,14 @@ export const tMain = createI18n({
     mediaAviBody:
       'Formát AVI není vestavěným přehrávačem podporován, takže ho v aplikaci nelze přehrát. Soubor je vložen beze změny a po exportu se v PowerPointu stále přehrává.',
     pptImportDetail:
-      'GenOffice upravuje soubory .pptx, ne prezentace PowerPoint 97-2003. Snímky, text, tvary, obrázky, tabulky a pozadí se přenášejí; poznámky, animace, přechody a hypertextové odkazy se zatím nepřenášejí. Původní soubor se nikdy nemění; převedený .pptx je samostatná kopie, do které se zapisují další uložení.',
+      'VuaOffice upravuje soubory .pptx, ne prezentace PowerPoint 97-2003. Snímky, text, tvary, obrázky, tabulky a pozadí se přenášejí; poznámky, animace, přechody a hypertextové odkazy se zatím nepřenášejí. Původní soubor se nikdy nemění; převedený .pptx je samostatná kopie, do které se zapisují další uložení.',
     pptImportFailedTitle: 'Tento .ppt nelze převést',
     pptImportFailedBody:
       'Soubor může být poškozený nebo jde o neplatnou prezentaci PowerPoint 97-2003.',
     legacyPptTitle: 'Nelze otevřít starší formát .ppt',
     odpImportMsg: 'Převést tuto prezentaci .{ext}?',
     odpImportDetail:
-      'GenOffice upravuje .pptx, nikoli ODF. Každá stránka se stane snímkem, textová pole a obrázky zůstanou na původních pozicích; předlohy, rozložení zástupných symbolů, tabulky a styly tvarů se nepřevezmou. Původní soubor se nikdy nemění; převedený .pptx je samostatná kopie, do níž se dalším ukládáním zapisuje.',
+      'VuaOffice upravuje .pptx, nikoli ODF. Každá stránka se stane snímkem, textová pole a obrázky zůstanou na původních pozicích; předlohy, rozložení zástupných symbolů, tabulky a styly tvarů se nepřevezmou. Původní soubor se nikdy nemění; převedený .pptx je samostatná kopie, do níž se dalším ukládáním zapisuje.',
     odpImportConvertBtn: 'Převést a otevřít',
     importSkipConfirm: 'Příště převést bez ptaní',
     odpImportFailedTitle: 'Tento soubor .odp nelze převést',
@@ -2441,6 +2459,7 @@ export const tMain = createI18n({
     autosaveDiscard: 'Negeren',
     closeUnsavedMsg: 'Deze presentatie bevat niet-opgeslagen wijzigingen.',
     closeUnsavedDetail: 'Wilt u ze opslaan voordat u sluit?',
+    linkedSaveMsg: 'Wilt u uw wijzigingen opslaan in {path}?',
     btnDontSave: 'Niet opslaan',
     btnCancel: 'Annuleren',
     mediaUnsupportedTitle: 'Deze video wordt mogelijk niet afgespeeld in de app',
@@ -2449,14 +2468,14 @@ export const tMain = createI18n({
     mediaAviBody:
       'Het AVI-formaat wordt niet ondersteund door de ingebouwde speler en kan niet in de app worden afgespeeld. Het bestand wordt ongewijzigd ingesloten en blijft na export afspeelbaar in PowerPoint.',
     pptImportDetail:
-      'GenOffice bewerkt .pptx, geen PowerPoint 97-2003-presentaties. Dia’s, tekst, vormen, afbeeldingen, tabellen en achtergronden worden overgezet; notities, animaties, overgangen en hyperlinks worden nog niet overgezet. Het originele bestand wordt nooit gewijzigd; de geconverteerde .pptx is een aparte kopie waar latere opslagen naar schrijven.',
+      'VuaOffice bewerkt .pptx, geen PowerPoint 97-2003-presentaties. Dia’s, tekst, vormen, afbeeldingen, tabellen en achtergronden worden overgezet; notities, animaties, overgangen en hyperlinks worden nog niet overgezet. Het originele bestand wordt nooit gewijzigd; de geconverteerde .pptx is een aparte kopie waar latere opslagen naar schrijven.',
     pptImportFailedTitle: 'Deze .ppt kan niet worden geconverteerd',
     pptImportFailedBody:
       'Het bestand is mogelijk beschadigd of geen geldige PowerPoint 97-2003-presentatie.',
     legacyPptTitle: 'Kan het oude .ppt-formaat niet openen',
     odpImportMsg: 'Deze .{ext}-presentatie converteren?',
     odpImportDetail:
-      'GenOffice bewerkt .pptx, niet ODF. Elke pagina wordt een dia, met tekstvakken en afbeeldingen op hun oorspronkelijke positie; modellen, plaatsaanduidingslay-outs, tabellen en vormstijlen worden niet overgenomen. Het oorspronkelijke bestand wordt nooit gewijzigd; de omgezette .pptx is een zelfstandige kopie waarin volgende opslaan-acties terechtkomen.',
+      'VuaOffice bewerkt .pptx, niet ODF. Elke pagina wordt een dia, met tekstvakken en afbeeldingen op hun oorspronkelijke positie; modellen, plaatsaanduidingslay-outs, tabellen en vormstijlen worden niet overgenomen. Het oorspronkelijke bestand wordt nooit gewijzigd; de omgezette .pptx is een zelfstandige kopie waarin volgende opslaan-acties terechtkomen.',
     odpImportConvertBtn: 'Converteren en openen',
     importSkipConfirm: 'Volgende keer converteren zonder te vragen',
     odpImportFailedTitle: 'Deze .odp kan niet worden omgezet',
@@ -2494,7 +2513,7 @@ export const tMain = createI18n({
       'Afbeeldingsbijlagen bevatten geen tekst; de afbeelding wordt samen met het gebruikersbericht verzonden',
     errNotImage: 'geen ondersteund afbeeldingstype',
     errGskNotLoggedIn:
-      'Niet aangemeld bij GenOffice: klik hieronder op “Aanmelden bij Genspark”, meld u aan en probeer het opnieuw',
+      'Niet aangemeld bij VuaOffice: klik hieronder op “Aanmelden bij VuaOffice”, meld u aan en probeer het opnieuw',
     errNoApiKey: 'Geen API-sleutel geconfigureerd voor {provider}',
     errNoModel: 'Geen modelnaam geconfigureerd',
     errGskCli:
@@ -2576,6 +2595,7 @@ export const tMain = createI18n({
     autosaveDiscard: 'Buang',
     closeUnsavedMsg: 'Persembahan ini mempunyai perubahan yang belum disimpan.',
     closeUnsavedDetail: 'Adakah anda mahu menyimpannya sebelum menutup?',
+    linkedSaveMsg: 'Adakah anda mahu menyimpan perubahan anda ke {path}?',
     btnDontSave: 'Jangan Simpan',
     btnCancel: 'Batal',
     mediaUnsupportedTitle: 'Video ini mungkin tidak dapat dimainkan dalam aplikasi',
@@ -2584,13 +2604,13 @@ export const tMain = createI18n({
     mediaAviBody:
       'Format AVI tidak disokong oleh pemain terbina dalam dan tidak boleh dimainkan dalam aplikasi. Fail dibenamkan seadanya dan masih boleh dimainkan dalam PowerPoint selepas eksport.',
     pptImportDetail:
-      'GenOffice menyunting .pptx, bukan pembentangan PowerPoint 97-2003. Slaid, teks, bentuk, imej, jadual dan latar belakang dibawa; nota, animasi, peralihan dan hiperpautan belum dibawa. Fail asal tidak pernah diubah; .pptx yang ditukar ialah salinan berasingan yang ditulis oleh simpanan berikutnya.',
+      'VuaOffice menyunting .pptx, bukan pembentangan PowerPoint 97-2003. Slaid, teks, bentuk, imej, jadual dan latar belakang dibawa; nota, animasi, peralihan dan hiperpautan belum dibawa. Fail asal tidak pernah diubah; .pptx yang ditukar ialah salinan berasingan yang ditulis oleh simpanan berikutnya.',
     pptImportFailedTitle: 'Tidak dapat menukar .ppt ini',
     pptImportFailedBody: 'Fail mungkin rosak atau bukan pembentangan PowerPoint 97-2003 yang sah.',
     legacyPptTitle: 'Tidak dapat membuka format .ppt lama',
     odpImportMsg: 'Tukar pembentangan .{ext} ini?',
     odpImportDetail:
-      'GenOffice menyunting .pptx, bukan ODF. Setiap halaman menjadi satu slaid, dengan kotak teks dan imej pada kedudukan asalnya; induk, susun atur pemegang tempat, jadual dan gaya bentuk tidak dikekalkan. Fail asal tidak pernah diubah; salinan .pptx yang ditukar ialah salinan berasingan tempat simpanan seterusnya ditulis.',
+      'VuaOffice menyunting .pptx, bukan ODF. Setiap halaman menjadi satu slaid, dengan kotak teks dan imej pada kedudukan asalnya; induk, susun atur pemegang tempat, jadual dan gaya bentuk tidak dikekalkan. Fail asal tidak pernah diubah; salinan .pptx yang ditukar ialah salinan berasingan tempat simpanan seterusnya ditulis.',
     odpImportConvertBtn: 'Tukar dan buka',
     importSkipConfirm: 'Lain kali terus tukar tanpa bertanya',
     odpImportFailedTitle: 'Tidak dapat menukar .odp ini',
@@ -2627,7 +2647,7 @@ export const tMain = createI18n({
     errImageNoText: 'Lampiran imej tiada teks; imej dihantar bersama mesej pengguna',
     errNotImage: 'bukan jenis imej yang disokong',
     errGskNotLoggedIn:
-      'Belum log masuk ke GenOffice: klik “Log masuk ke Genspark” di bawah, kemudian cuba lại',
+      'Belum log masuk ke VuaOffice: klik “Log masuk ke VuaOffice” di bawah, kemudian cuba lại',
     errNoApiKey: 'Kunci API untuk {provider} belum dikonfigurasikan',
     errNoModel: 'Nama model belum dikonfigurasikan',
     errGskCli:
@@ -2708,6 +2728,7 @@ export const tMain = createI18n({
     autosaveDiscard: 'התעלם',
     closeUnsavedMsg: 'במצגת זו יש שינויים שלא נשמרו.',
     closeUnsavedDetail: 'האם לשמור אותם לפני הסגירה?',
+    linkedSaveMsg: 'האם לשמור את השינויים שלך ב-{path}?',
     btnDontSave: 'אל תשמור',
     btnCancel: 'ביטול',
     mediaUnsupportedTitle: 'ייתכן שסרטון זה לא יופעל בתוך האפליקציה',
@@ -2716,13 +2737,13 @@ export const tMain = createI18n({
     mediaAviBody:
       'פורמט AVI אינו נתמך בנגן המובנה ולא ניתן להפעילו באפליקציה. הקובץ מוטמע כפי שהוא ועדיין ניתן להפעלה ב-PowerPoint לאחר הייצוא.',
     pptImportDetail:
-      'GenOffice עורך קובצי .pptx, לא מצגות PowerPoint 97-2003. שקופיות, טקסט, צורות, תמונות, טבלאות ורקעים מועברים; הערות, הנפשות, מעברים והיפר-קישורים עדיין לא מועברים. הקובץ המקורי לעולם אינו משתנה; ה-.pptx המומר הוא עותק נפרד שאליו נכתבות השמירות הבאות.',
+      'VuaOffice עורך קובצי .pptx, לא מצגות PowerPoint 97-2003. שקופיות, טקסט, צורות, תמונות, טבלאות ורקעים מועברים; הערות, הנפשות, מעברים והיפר-קישורים עדיין לא מועברים. הקובץ המקורי לעולם אינו משתנה; ה-.pptx המומר הוא עותק נפרד שאליו נכתבות השמירות הבאות.',
     pptImportFailedTitle: 'לא ניתן להמיר את קובץ ה-.ppt הזה',
     pptImportFailedBody: 'ייתכן שהקובץ פגום או שאינו מצגת PowerPoint 97-2003 תקינה.',
     legacyPptTitle: 'לא ניתן לפתוח את הפורמט הישן .ppt',
     odpImportMsg: 'להמיר את מצגת ה‑.{ext} הזו?',
     odpImportDetail:
-      'GenOffice עורך קבצי ‎.pptx ולא ODF. כל עמוד הופך לשקופית, עם תיבות הטקסט והתמונות במקומן המקורי; גבות, פריסות של מצייני מקום, טבלאות וסגנונות צורות אינם נשמרים. קובץ המקור לעולם אינו משתנה; קובץ ה‑.pptx שהומר הוא עותק נפרד שאליו נכתבות השמירות הבאות.',
+      'VuaOffice עורך קבצי ‎.pptx ולא ODF. כל עמוד הופך לשקופית, עם תיבות הטקסט והתמונות במקומן המקורי; גבות, פריסות של מצייני מקום, טבלאות וסגנונות צורות אינם נשמרים. קובץ המקור לעולם אינו משתנה; קובץ ה‑.pptx שהומר הוא עותק נפרד שאליו נכתבות השמירות הבאות.',
     odpImportConvertBtn: 'המר ופתח',
     importSkipConfirm: 'בפעם הבאה להמיר בלי לשאול',
     odpImportFailedTitle: 'לא ניתן להמיר את קובץ ה‑.odp הזה',
@@ -2758,7 +2779,7 @@ export const tMain = createI18n({
     errParseFailed: 'ניתוח הקובץ נכשל',
     errImageNoText: 'קבצים מצורפים מסוג תמונה אינם מכילים טקסט; התמונה נשלחת יחד עם הודעת המשתמש',
     errNotImage: 'סוג תמונה שאינו נתמך',
-    errGskNotLoggedIn: 'לא מחובר ל-GenOffice: לחץ על "התחבר ל-Genspark" למטה, התחבר ונסה שוב',
+    errGskNotLoggedIn: 'לא מחובר ל-VuaOffice: לחץ על "התחבר ל-VuaOffice" למטה, התחבר ונסה שוב',
     errNoApiKey: 'לא הוגדר מפתח API עבור {provider}',
     errNoModel: 'לא הוגדר שם מודל',
     errGskCli: 'gsk אינו מחובר: הרץ תחילה gsk login כדי להיכנס לחשבון Genspark שלך',
@@ -2836,6 +2857,7 @@ export const tMain = createI18n({
     autosaveDiscard: 'छोड़ें',
     closeUnsavedMsg: 'इस प्रस्तुति में सहेजे नहीं गए परिवर्तन हैं।',
     closeUnsavedDetail: 'क्या आप बंद करने से पहले उन्हें सहेजना चाहते हैं?',
+    linkedSaveMsg: 'क्या आप अपने परिवर्तन {path} में सहेजना चाहते हैं?',
     btnDontSave: 'न सहेजें',
     btnCancel: 'रद्द करें',
     mediaUnsupportedTitle: 'यह वीडियो ऐप के भीतर नहीं चल सकता है',
@@ -2844,14 +2866,14 @@ export const tMain = createI18n({
     mediaAviBody:
       'AVI प्रारूप अंतर्निहित प्लेयर द्वारा समर्थित नहीं है और ऐप में नहीं चलाया जा सकता। फ़ाइल यथावत एम्बेड की जाती है और निर्यात के बाद PowerPoint में चलती रहती है।',
     pptImportDetail:
-      'GenOffice .pptx संपादित करता है, PowerPoint 97-2003 प्रस्तुतियाँ नहीं। स्लाइड, टेक्स्ट, आकृतियाँ, चित्र, तालिकाएँ और पृष्ठभूमि साथ आते हैं; नोट्स, एनिमेशन, ट्रांज़िशन और हाइपरलिंक अभी नहीं लाए जाते। मूल फ़ाइल कभी नहीं बदलती; रूपांतरित .pptx एक अलग प्रति है जिसमें आगे के सेव लिखे जाते हैं।',
+      'VuaOffice .pptx संपादित करता है, PowerPoint 97-2003 प्रस्तुतियाँ नहीं। स्लाइड, टेक्स्ट, आकृतियाँ, चित्र, तालिकाएँ और पृष्ठभूमि साथ आते हैं; नोट्स, एनिमेशन, ट्रांज़िशन और हाइपरलिंक अभी नहीं लाए जाते। मूल फ़ाइल कभी नहीं बदलती; रूपांतरित .pptx एक अलग प्रति है जिसमें आगे के सेव लिखे जाते हैं।',
     pptImportFailedTitle: 'इस .ppt को बदला नहीं जा सकता',
     pptImportFailedBody:
       'फ़ाइल क्षतिग्रस्त हो सकती है या मान्य PowerPoint 97-2003 प्रस्तुति नहीं है।',
     legacyPptTitle: 'पुराना .ppt प्रारूप नहीं खोला जा सकता',
     odpImportMsg: 'इस .{ext} प्रेजेंटेशन को बदलें?',
     odpImportDetail:
-      'GenOffice .pptx संपादित करता है, ODF नहीं। हर पृष्ठ एक स्लाइड बन जाता है, टेक्स्ट बॉक्स और चित्र अपनी मूल स्थिति पर रखे जाते हैं; मास्टर, प्लेसहोल्डर लेआउट, तालिकाएँ और आकृति शैलियाँ नहीं रखी जातीं। मूल फ़ाइल कभी नहीं बदलती; बदली हुई .pptx एक स्वतंत्र प्रति है जिसमें आगे के सेव लिखे जाते हैं।',
+      'VuaOffice .pptx संपादित करता है, ODF नहीं। हर पृष्ठ एक स्लाइड बन जाता है, टेक्स्ट बॉक्स और चित्र अपनी मूल स्थिति पर रखे जाते हैं; मास्टर, प्लेसहोल्डर लेआउट, तालिकाएँ और आकृति शैलियाँ नहीं रखी जातीं। मूल फ़ाइल कभी नहीं बदलती; बदली हुई .pptx एक स्वतंत्र प्रति है जिसमें आगे के सेव लिखे जाते हैं।',
     odpImportConvertBtn: 'बदलकर खोलें',
     importSkipConfirm: 'अगली बार बिना पूछे बदलें',
     odpImportFailedTitle: 'यह .odp बदला नहीं जा सका',
@@ -2888,7 +2910,7 @@ export const tMain = createI18n({
     errImageNoText: 'छवि अनुलग्नक में टेक्स्ट नहीं होता; छवि उपयोगकर्ता संदेश के साथ भेजी जाती है',
     errNotImage: 'समर्थित छवि प्रकार नहीं है',
     errGskNotLoggedIn:
-      'GenOffice में साइन इन नहीं है: नीचे “Genspark में साइन इन करें” पर क्लिक करें, साइन इन करें और फिर से कोशिश करें',
+      'VuaOffice में साइन इन नहीं है: नीचे “VuaOffice में साइन इन करें” पर क्लिक करें, साइन इन करें और फिर से कोशिश करें',
     errNoApiKey: '{provider} के लिए कोई API कुंजी कॉन्फ़िगर नहीं है',
     errNoModel: 'कोई मॉडल नाम कॉन्फ़िगर नहीं है',
     errGskCli: 'gsk साइन इन नहीं है: पहले gsk login चलाकर अपने Genspark खाते में साइन इन करें',
@@ -2967,6 +2989,7 @@ export const tMain = createI18n({
     autosaveDiscard: '放棄',
     closeUnsavedMsg: '此簡報有未儲存的變更。',
     closeUnsavedDetail: '關閉前是否要儲存？',
+    linkedSaveMsg: '是否要將變更儲存到 {path}？',
     btnDontSave: '不儲存',
     btnCancel: '取消',
     mediaUnsupportedTitle: '影片可能無法在應用程式內播放',
@@ -2975,13 +2998,13 @@ export const tMain = createI18n({
     mediaAviBody:
       'AVI 格式不受內建播放器支援，無法在應用程式內播放。檔案會原樣嵌入，匯出後在 PowerPoint 中仍可播放。',
     pptImportDetail:
-      'GenOffice 編輯的是 .pptx，不是 PowerPoint 97-2003 簡報。投影片、文字、圖形、圖片、表格和背景會保留；備忘稿、動畫、轉場效果和超連結暫不保留。原檔案不會被改動，轉換出的 .pptx 是一個獨立副本，之後的儲存都寫入它。',
+      'VuaOffice 編輯的是 .pptx，不是 PowerPoint 97-2003 簡報。投影片、文字、圖形、圖片、表格和背景會保留；備忘稿、動畫、轉場效果和超連結暫不保留。原檔案不會被改動，轉換出的 .pptx 是一個獨立副本，之後的儲存都寫入它。',
     pptImportFailedTitle: '無法轉換這個 .ppt',
     pptImportFailedBody: '檔案可能已損毀，或不是有效的 PowerPoint 97-2003 簡報。',
     legacyPptTitle: '無法開啟 .ppt 舊格式',
     odpImportMsg: '轉換這個 .{ext} 簡報？',
     odpImportDetail:
-      'GenOffice 只編輯 .pptx，不編輯 ODF。每一頁會變成一張投影片，文字方塊與圖片按原始位置擺放；母片、預留位置版面、表格與圖形樣式不會保留。原始檔案不會被修改，轉換後的 .pptx 是獨立副本，之後的儲存都寫入它。',
+      'VuaOffice 只編輯 .pptx，不編輯 ODF。每一頁會變成一張投影片，文字方塊與圖片按原始位置擺放；母片、預留位置版面、表格與圖形樣式不會保留。原始檔案不會被修改，轉換後的 .pptx 是獨立副本，之後的儲存都寫入它。',
     odpImportConvertBtn: '轉換並開啟',
     importSkipConfirm: '下次直接轉換，不再提示',
     odpImportFailedTitle: '無法轉換這個 .odp',
@@ -3017,10 +3040,10 @@ export const tMain = createI18n({
     errParseFailed: '檔案解析失敗',
     errImageNoText: '圖片附件不提供文字,已作為影像隨使用者訊息傳送,直接看圖即可',
     errNotImage: '不是支援的圖片類型',
-    errGskNotLoggedIn: '未登入 Genspark:請點擊下方「登入 Genspark」完成登入後重試',
+    errGskNotLoggedIn: '未登入 VuaOffice:請點擊下方「登入 VuaOffice」完成登入後重試',
     errNoApiKey: '未設定 {provider} 的 API Key',
     errNoModel: '未設定模型名稱',
-    errGskCli: 'gsk 未登入:請先執行 gsk login 登入 Genspark 帳號',
+    errGskCli: 'gsk 未登入:請先執行 gsk login 登入 VuaOffice 帳號',
     errNoDeckAppend:
       '目前沒有可附加的簡報（工作階段不存在）。請先用 mode:"replace" 產生首頁，或改用原生工具新增頁面。',
     errAppendFailed: '附加失敗：{reason}',

@@ -110,13 +110,13 @@ export const BrainView: React.FC<BrainViewProps> = ({ activeAccountId, accounts 
       ].join('\n')
       const aiSettings = await window.vuaMail.getAiSettings?.()
       if (!aiSettings) {
-        setStatusMsg('Chưa cấu hình Genspark AI. Vui lòng thiết lập mô hình AI trong Cài đặt.')
+        setStatusMsg('Chưa cấu hình VuaAI Pro. Vui lòng thiết lập mô hình AI trong Cài đặt.')
         return
       }
       const res = await window.vuaMail.aiChat({
         settings: aiSettings,
         system:
-          'Bạn là trợ lý phân tích hộp thư Genspark AI. Dựa trên dữ liệu thống kê hộp thư bên dưới, hãy rút ra đúng 3 nhận định ngắn gọn (mỗi dòng 1 câu, bắt đầu bằng "- ") về ưu tiên công việc, phong cách giao tiếp hoặc gợi ý tối ưu xử lý email bằng tiếng Việt.',
+          'Bạn là trợ lý phân tích hộp thư VuaAI Pro. Dựa trên dữ liệu thống kê hộp thư bên dưới, hãy rút ra đúng 3 nhận định ngắn gọn (mỗi dòng 1 câu, bắt đầu bằng "- ") về ưu tiên công việc, phong cách giao tiếp hoặc gợi ý tối ưu xử lý email bằng tiếng Việt.',
         user: contextLines,
       })
       const raw = res?.content || ''
@@ -127,7 +127,7 @@ export const BrainView: React.FC<BrainViewProps> = ({ activeAccountId, accounts 
         .slice(0, 3)
 
       if (lines.length === 0) {
-        setStatusMsg('Genspark AI chưa trả về nhận định mới. Hãy kiểm tra cấu hình AI trong Cài đặt.')
+        setStatusMsg('VuaAI Pro chưa trả về nhận định mới. Hãy kiểm tra cấu hình AI trong Cài đặt.')
         return
       }
       let latest: BrainProfile | null = profile
@@ -139,9 +139,9 @@ export const BrainView: React.FC<BrainViewProps> = ({ activeAccountId, accounts 
         })
       }
       if (latest) setProfile(latest)
-      setStatusMsg(`Genspark AI đã bổ sung ${lines.length} nhận định mới vào Email Brain.`)
+      setStatusMsg(`VuaAI Pro đã bổ sung ${lines.length} nhận định mới vào Email Brain.`)
     } catch (err: any) {
-      setStatusMsg(`Không gọi được Genspark AI: ${err?.message || 'kiểm tra kết nối AI'}`)
+      setStatusMsg(`Không gọi được VuaAI Pro: ${err?.message || 'kiểm tra kết nối AI'}`)
     } finally {
       setAiBusy(false)
     }
@@ -267,7 +267,7 @@ export const BrainView: React.FC<BrainViewProps> = ({ activeAccountId, accounts 
               }}
             >
               <IconSparkles size={13} />
-              <span>{aiBusy ? 'VuaAI đang suy luận...' : 'Làm giàu bằng Genspark AI'}</span>
+              <span>{aiBusy ? 'VuaAI đang suy luận...' : 'Làm giàu bằng VuaAI Pro'}</span>
             </button>
           </div>
         </div>

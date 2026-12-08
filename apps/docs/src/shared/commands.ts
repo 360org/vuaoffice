@@ -234,6 +234,10 @@ export const COMMANDS = {
   'toc-add-text': {},
   'footnote-next': {},
   'citations-pane': {},
+  // the Zotero tab's own controls, beside Zotero's integration commands
+  'zotero-quick-cite': {},
+  'zotero-library': {},
+  'zotero-auto-refresh': {},
   'insert-table-of-figures': {},
   'update-table-of-figures': {},
   'citation-style': {},
@@ -417,6 +421,8 @@ export const COMMANDS = {
   'table-style': {},
   'table-look': {},
   'table-preset': {},
+  'table-border-painter': {},
+  'table-pen': {},
   'ai-proofread': { menuKey: 'menuAiProofread' },
   shortcuts: { menuKey: 'menuShortcuts', accelerator: 'CmdOrCtrl+/' },
 } as const satisfies Record<string, CommandDef>

@@ -716,7 +716,7 @@ export const AccountConfigForm: React.FC<AccountConfigFormProps> = ({
       {serverSwitchedFromExchange && (
         <div className="account-config-banner account-config-banner-success">
           <strong>Tự động tương thích Exchange → IMAP:</strong> Khi bạn lưu cấu hình máy chủ mới,
-          GenOffice sẽ tự động chuẩn hoá toàn bộ địa chỉ nội bộ Exchange (<code>EX:</code> /{' '}
+          VuaOffice sẽ tự động chuẩn hoá toàn bộ địa chỉ nội bộ Exchange (<code>EX:</code> /{' '}
           <code>X.500</code> / dấu nháy <code>'...'</code>) và danh bạ gợi ý để bấm{' '}
           <strong>Reply / Reply All</strong> gửi ngay qua SMTP mà không cần thao tác thêm.
         </div>

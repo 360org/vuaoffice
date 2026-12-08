@@ -36,7 +36,11 @@ import {
   NO_FIELD_RESULT,
   ruleBookmarkName,
 } from './parse-props'
-import { resolvePropChangeXml } from './revision-xml'
+import {
+  patchCellParagraphPropertiesXml,
+  resolvePropChangeXml,
+  type CellParagraphPropertiesPatch,
+} from './revision-xml'
 
 export interface GenerateContext {
   /** heading level -> styleId existing in the original styles.xml */
@@ -773,7 +777,7 @@ function patchCellXml(
   const originals = xmlSegments(tcXml, 'w:p', openTag.length, tcXml.length).map((seg) =>
     tcXml.slice(seg.start, seg.end),
   )
-  const pPrOf = (pXml: string) => /<w:pPr[\s\S]*?<\/w:pPr>|<w:pPr[^>]*\/>/.exec(pXml)?.[0] ?? ''
+  const pPrOf = rawPprOfParagraph
   const firstPPr = pPrOf(originals[0] ?? '')
   const firstRun = /<w:r(?: [^>]*)?>[\s\S]*?<\/w:r>/.exec(originals[0] ?? '')?.[0] ?? ''
   const rPr = /<w:rPr[\s\S]*?<\/w:rPr>/.exec(firstRun)?.[0] ?? ''
@@ -952,7 +956,8 @@ export type CellTextsPatch =
   | readonly CellParaPatch[]
   | {
       /** this cell's own text (optional; rewriting the outer text of a cell containing a nested table is not supported yet) */
-      paras?: readonly string[] | null
+      paras?: readonly CellParaPatch[]
+      pPrPatches?: readonly CellParagraphPropertiesPatch[]
       /** one cell grid per direct nested table (null = leave that nested table untouched) */
       nested?: ReadonlyArray<ReadonlyArray<
         ReadonlyArray<readonly CellParaPatch[] | null | undefined> | null | undefined
@@ -983,14 +988,17 @@ export function patchTableCellTexts(
       const entry = rowTexts[c]
       if (entry == null) return
       const tcXml = tableXml.slice(tc.start, tc.end)
-      const patched = Array.isArray(entry)
-        ? patchCellXml(tcXml, entry as CellParaPatch[], originalCells?.[c])
-        : patchNestedInCell(
-            tcXml,
-            (entry as { nested?: unknown }).nested as never,
-            originalCells?.[c],
-          )
-      if (patched === null) return
+      const originalCell = originalCells?.[c]
+      let patched = tcXml
+      if ('pPrPatches' in entry && entry.pPrPatches) {
+        patched = patchCellParagraphPropertiesXml(patched, entry.pPrPatches)
+      }
+      if ('nested' in entry && entry.nested) {
+        patched = patchNestedInCell(patched, entry.nested, originalCell) ?? patched
+      }
+      const paras = 'paras' in entry ? entry.paras : Array.isArray(entry) ? entry : undefined
+      if (paras) patched = patchCellXml(patched, paras, originalCell) ?? patched
+      if (patched === tcXml) return
       out += tableXml.slice(cursor, tc.start) + patched
       cursor = tc.end
     })
@@ -4509,6 +4517,8 @@ function runFragmentXml(run: Run, insideLink: boolean): string {
       : ''
     return `<w:r>${markerRPr}<${tag} w:customMarkFollows="1" w:id="${escapeXmlAttr(run.noteRef.id)}"/>${markText}</w:r>`
   }
+  const deletedInstr = !!run.del && run.del.move === undefined
+  const instrTag = deletedInstr ? 'w:delInstrText' : 'w:instrText'
   if (run.refField !== undefined) {
     // cross-reference: full REF field, run text is the cached display result;
     // the original instruction (with its switches) is written back verbatim
@@ -4516,7 +4526,7 @@ function runFragmentXml(run: Run, insideLink: boolean): string {
     const instr = run.refInstr ?? ` REF ${name} \\h `
     return (
       `<w:r><w:fldChar w:fldCharType="begin"${fieldFlags(run)}/></w:r>` +
-      `<w:r><w:instrText xml:space="preserve">${escapeXmlText(instr)}</w:instrText></w:r>` +
+      `<w:r><${instrTag} xml:space="preserve">${escapeXmlText(instr)}</${instrTag}></w:r>` +
       '<w:r><w:fldChar w:fldCharType="separate"/></w:r>' +
       generateRunXml(
         { ...run, refField: undefined, fldDirty: undefined, fldLock: undefined },
@@ -4546,7 +4556,6 @@ function runFragmentXml(run: Run, insideLink: boolean): string {
     // A preserved begin run (form fields: w:ffData) replaces the bare begin, and the run text is a
     // synthesized glyph Word must not see as a cached result — Word draws the box from ffData.
     // A tracked-deleted field keeps Word's form: the instruction rides w:delInstrText.
-    const deletedInstr = !!run.del && run.del.move === undefined
     const instrXml =
       fieldInstructionXml(run.instrField, deletedInstr) +
       '<w:r><w:fldChar w:fldCharType="separate"/></w:r>'
@@ -4630,7 +4639,7 @@ function runFragmentXml(run: Run, insideLink: boolean): string {
       fieldCodeRuns(` ${kept} `, run.taRuns)
         .map(
           (piece) =>
-            `<w:r>${fieldTextRPr(piece)}<w:instrText xml:space="preserve">${escapeXmlText(piece.text)}</w:instrText></w:r>`,
+            `<w:r>${fieldTextRPr(piece)}<${instrTag} xml:space="preserve">${escapeXmlText(piece.text)}</${instrTag}></w:r>`,
         )
         .join('') +
       '<w:r><w:fldChar w:fldCharType="end"/></w:r>'
@@ -4639,9 +4648,9 @@ function runFragmentXml(run: Run, insideLink: boolean): string {
     const term = run.xeTerm.replace(/"/g, '')
     xml +=
       '<w:r><w:fldChar w:fldCharType="begin"/></w:r>' +
-      `<w:r><w:instrText xml:space="preserve"> XE "${escapeXmlText(term)}" ${
+      `<w:r><${instrTag} xml:space="preserve"> XE "${escapeXmlText(term)}" ${
         run.xeSwitches ? escapeXmlText(run.xeSwitches) + ' ' : ''
-      }</w:instrText></w:r>` +
+      }</${instrTag}></w:r>` +
       '<w:r><w:fldChar w:fldCharType="end"/></w:r>'
   }
   return xml

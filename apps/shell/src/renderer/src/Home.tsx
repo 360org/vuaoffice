@@ -36,6 +36,7 @@ import { SettingsModal } from './SettingsModal'
 import type { SettingsTarget } from './SettingsModal'
 import { skillUpdateDue } from './IntegrationsPane'
 import { onFilesChanged } from './file-events'
+import { PersonIcon } from './PersonIcon'
 
 import type { ProjectApi } from '@genoffice/project-store'
 
@@ -157,7 +158,7 @@ function parentDir(path: string): string {
   const parts = splitPath(path)
   const dir = parts[parts.length - 2] ?? ''
   // ponytail: alias legacy GenOffice folder name on UI only; upgrade path: migrate disk directory if requested
-  return /^genoffice$/i.test(dir) ? 'GenOffice' : dir
+  return /^genoffice$/i.test(dir) ? 'VuaOffice' : dir
 }
 
 function dirOf(path: string): string {
@@ -2038,7 +2039,7 @@ function AccountEntry({
                 strokeLinecap="round"
               />
             </svg>
-          ) : status?.avatarUrl ? (
+          ) : loggedIn && status?.avatarUrl ? (
             <img
               src={status.avatarUrl}
               alt=""
@@ -2048,8 +2049,10 @@ function AccountEntry({
                 ;(e.currentTarget as HTMLImageElement).style.display = 'none'
               }}
             />
-          ) : (
+          ) : loggedIn ? (
             initial
+          ) : (
+            <PersonIcon className="account-avatar-person" />
           )}
           {skillUpdate && (
             <span className="account-badge" role="img" aria-label={t('intgUpdateDue')} />
@@ -4661,7 +4664,7 @@ export function Home() {
         style={sidebarWidth === null ? undefined : { width: sidebarWidth }}
       >
         <div className="sidebar-logo">
-          <img className="logo-lockup" src={logoLockup} alt="GenOffice" height="32" />
+          <img className="logo-lockup" src={logoLockup} alt="VuaOffice" height="32" />
         </div>
         <nav className="sidebar-nav">
           <button

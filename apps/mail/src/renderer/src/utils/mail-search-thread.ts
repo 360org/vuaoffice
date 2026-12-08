@@ -145,7 +145,7 @@ export const SMART_SEARCH_QUICK_ACTIONS: SmartSearchActionHit[] = [
   {
     id: 'new_meeting',
     label: 'Tạo lịch hẹn / cuộc họp mới',
-    description: 'Thêm sự kiện vào Lịch GenOffice',
+    description: 'Thêm sự kiện vào Lịch VuaOffice',
     keywords: 'tao lich hen cuoc hop meeting calendar event',
   },
   {
@@ -174,7 +174,7 @@ export const SMART_SEARCH_QUICK_ACTIONS: SmartSearchActionHit[] = [
   },
   {
     id: 'open_ai',
-    label: 'Bật / Tắt trợ lý Genspark AI',
+    label: 'Bật / Tắt trợ lý VuaAI Pro',
     description: 'Tóm tắt, soạn thảo và phân tích hộp thư bằng AI',
     keywords: 'ai vuaai tro ly tom tat smart assistant',
   },

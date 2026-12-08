@@ -188,6 +188,12 @@ import {
   type MailMergeResponse,
 } from './mail-merge/output'
 import { ZoteroDocumentController } from './zotero/controller'
+import { citeFromZotero, hasZoteroFields } from './zotero/quick-cite'
+import {
+  loadZoteroAutoRefresh,
+  saveZoteroAutoRefresh,
+  shouldAutoRefresh,
+} from './zotero/auto-refresh'
 import { AiPanel, aiRevisionAuthor } from './ai/AiPanel'
 import type { AiCommentsAccess, AiDocExtras, AiHeaderFooterAccess } from './ai/tools'
 import type { AiStyleInfo } from './ai/style-ops'
@@ -421,7 +427,7 @@ import {
 import { newObstacleShadow, obstaclePlanDiffs } from './editor/obstacle-plan'
 import { MultipageGrid, snapshotCanvas, type CanvasSnapshot } from './components/MultipageGrid'
 import { layoutMultipage, multipageColumns, multipageZoomForColumns } from './multipage'
-import { setColumnLayout } from './editor/column-layout'
+import { setColumnLayout, turnGap } from './editor/column-layout'
 import { pageMargins } from './page-margins'
 import { measurePageBoxes, publishPageBoxes } from './editor/page-boxes'
 import { syncLineNumbers } from './editor/line-numbers'
@@ -569,6 +575,8 @@ import { StyleArea } from './components/StyleArea'
 import { useStyleAreaTwips } from './use-measurement'
 import type { MergePrompt } from './mail-merge/template'
 import { SelectionPane } from './components/SelectionPane'
+import { ZoteroLibraryPane } from './components/ZoteroLibraryPane'
+import { ZoteroQuickCite } from './components/ZoteroQuickCite'
 import { CitationsPane } from './components/CitationsPane'
 import { selectChartForData } from './editor/page-objects'
 import {
@@ -640,7 +648,7 @@ import {
   sectionWithPageBorder,
 } from './components/BordersShadingDialog'
 import { RULE_FIELD_INSTR, ruleNeedsList, type MergeRule } from './mail-merge/rules'
-import { checkMissingFonts, collectDocFonts, docFontsCoveredBy } from './font-check'
+import { checkMissingFonts, collectDocTextFonts, docFontsCoveredBy } from './font-check'
 import { fontSubstituteOf, setFontSubstitute } from './font-substitutes'
 import { convertFontsInEditor } from './editor/convert-fonts'
 import {
@@ -1027,7 +1035,7 @@ import { reduceFileSize } from './reduce-file-size'
 import { blocksToPmDoc, pmDocOptions } from './editor/convert'
 import { selectedPictureSources } from './reduce-pictures'
 import { BlockIndex } from './pagination-index'
-import { isPhasedContentPending } from './phased-content'
+import { isPhasedContentPending, waitForFullContent } from './phased-content'
 import { sameSectionInfos } from './pagination-sections'
 import {
   blocksKeepSlicing,
@@ -1852,6 +1860,40 @@ export function App() {
       window.removeEventListener('focus', check)
     }
   }, [])
+  const [showZoteroQuickCite, setShowZoteroQuickCite] = useState(false)
+  const [showZoteroLibrary, setShowZoteroLibrary] = useState(false)
+  const [zoteroAutoRefresh, setZoteroAutoRefreshState] = useState(loadZoteroAutoRefresh)
+  const zoteroAutoRefreshRef = useRef(zoteroAutoRefresh)
+  zoteroAutoRefreshRef.current = zoteroAutoRefresh
+  const toggleZoteroAutoRefresh = useCallback(() => {
+    setZoteroAutoRefreshState((on) => {
+      saveZoteroAutoRefresh(!on)
+      return !on
+    })
+  }, [])
+  const zoteroNoteFieldsRef = useRef(zoteroNoteFields)
+  zoteroNoteFieldsRef.current = zoteroNoteFields
+  /** Quick Cite and the library pane: cites the items at the caret, or names what went wrong */
+  const citeZoteroItems = useCallback(async (keys: string[]): Promise<StringKey | null> => {
+    const target = editorRef.current
+    if (!target) return 'zoteroCannotInsert'
+    const generation = currentDocGeneration()
+    const result = await citeFromZotero(target, keys, {
+      isCurrent: () => editorRef.current === target && currentDocGeneration() === generation,
+      documentData: zoteroDocumentDataRef.current,
+      noteFields: zoteroNoteFieldsRef.current,
+      citeData: (wanted, style) => window.desktop.zoteroCiteData(wanted, style),
+      refresh: async () => {
+        const refreshed = await window.desktop.zoteroCommand('refresh')
+        if (!refreshed.ok) throw new Error(refreshed.error ?? 'Zotero refresh failed')
+      },
+    })
+    return result.ok ? null : result.error
+  }, [])
+  const closeZoteroQuickCite = useCallback(() => {
+    setShowZoteroQuickCite(false)
+    editorRef.current?.view.focus()
+  }, [])
   const [themeFonts, setThemeFonts] = useState<ThemeFonts | null>(null)
   const [themeFontsDirty, setThemeFontsDirty] = useState(false)
   const [themeColors, setThemeColors] = useState<ThemeColors | null>(null)
@@ -2189,6 +2231,7 @@ export function App() {
 
   const editorRef = useRef<Editor | null>(null)
   const zoteroControllerRef = useRef<ZoteroDocumentController | null>(null)
+  const zoteroSessionGenerationRef = useRef<number | null>(null)
   const editor = useEditor({
     extensions: editorExtensions,
     content: { type: 'doc', content: [{ type: 'docParagraph' }] },
@@ -3101,7 +3144,7 @@ export function App() {
 
   // window title follows the document, so the OS window list and Switch Window show file names
   useEffect(() => {
-    document.title = doc ? doc.fileName : 'GenOffice Docs'
+    document.title = doc ? doc.fileName : 'VuaOffice Docs'
   }, [doc])
 
   useEffect(() => window.desktop.onTeardown?.(() => setTornDown(true)), [])
@@ -4443,12 +4486,22 @@ export function App() {
       window.desktop.onZoteroRequest(async (request) => {
         try {
           const activeEditor = editorRef.current
-          if (!activeEditor) throw new Error('No active GenOffice document')
+          if (!activeEditor) throw new Error('No active VuaOffice document')
+          // a session belongs to the document it started on: its field ids mean nothing in the next
+          const generation = currentDocGeneration()
+          if (request.command === 'Application_getActiveDocument')
+            zoteroSessionGenerationRef.current = generation
+          else if (request.command === 'Document_complete')
+            zoteroSessionGenerationRef.current = null
+          else if ((zoteroSessionGenerationRef.current ?? generation) !== generation)
+            throw new Error('The document was closed')
           const controller =
             zoteroControllerRef.current ??
             new ZoteroDocumentController(activeEditor, {
               get: () => zoteroDocumentDataRef.current,
               set: (value) => {
+                // a Refresh writes the preferences back unchanged: that is not an edit to save
+                if (value === zoteroDocumentDataRef.current) return
                 setZoteroDocumentData(value)
                 setZoteroDocumentDataDirty(true)
               },
@@ -4466,6 +4519,40 @@ export function App() {
       }),
     [setZoteroDocumentData],
   )
+
+  // Refresh on Open: once per opened document, after all of it has streamed in
+  const zoteroRefreshedGenerationRef = useRef(-1)
+  const zoteroOpenedParsed = doc?.parsed
+  useEffect(() => {
+    // Zotero is looked for at startup: a document opened before the answer waits for it
+    if (!zoteroOpenedParsed || !editor || !zoteroInstalled) return
+    const generation = currentDocGeneration()
+    if (zoteroRefreshedGenerationRef.current === generation) return
+    let live = true
+    void waitForFullContent().then(() => {
+      if (!live || currentDocGeneration() !== generation || editorRef.current !== editor) return
+      // counted only now: a run cut short while the document streamed in leaves it to the next
+      if (zoteroRefreshedGenerationRef.current === generation) return
+      zoteroRefreshedGenerationRef.current = generation
+      const run = shouldAutoRefresh({
+        enabled: zoteroAutoRefreshRef.current,
+        zoteroInstalled: true,
+        editable: editor.isEditable,
+        hasDocumentData: zoteroDocumentDataRef.current !== '',
+        hasFields: hasZoteroFields(editor),
+        noteFields: zoteroNoteFieldsRef.current,
+      })
+      if (!run) return
+      // Zotero not running, or busy with another document: the user can still press Refresh
+      void window.desktop.zoteroCommand('refresh').then(
+        (result) => !result.ok && console.warn('Zotero Refresh on Open skipped', result.error),
+        (error: unknown) => console.warn('Zotero Refresh on Open skipped', error),
+      )
+    })
+    return () => {
+      live = false
+    }
+  }, [zoteroOpenedParsed, editor, zoteroInstalled])
 
   /** Pasted list items lacking a numId (schema default null; saving would lose list semantics):
    *  reuse the numId of an existing same-kind instance, otherwise fall back to creating a definition */
@@ -6336,6 +6423,10 @@ export function App() {
           titlePg,
           // when the canvas column layout is inactive, measure as full-width single flow
           dropCols: colMode === 'none' || viewMode !== 'print',
+          seamCuts: colMode === 'mixed' && viewMode === 'print' && !readMode,
+          // a turn shape keeps one translate per paragraph: mirrored pages
+          // move every other page sideways, so their turns push whole
+          seamTurns: !mirrorMargins,
           blockMetaOf,
           ...(hasVertical ? { inlineExtraOf: blockInlineExtraPx } : {}),
           factor,
@@ -6467,6 +6558,10 @@ export function App() {
       const tGaps0 = performance.now()
       if (editor) {
         const gaps: PageGapSpec[] = []
+        // mid-paragraph gaps by their paragraph: a paragraph the column layout
+        // turns from a page's last column to the next page's first carries its
+        // gap at the tail's x and with the head's lift (turnGap below)
+        const lineGapOf = new Map<HTMLElement, PageGapSpec>()
         // in-table gap height per split floating table (its anchor paragraph
         // skips the same distance to start beside the last portion)
         const carryGaps = new Map<number, number>()
@@ -7107,7 +7202,7 @@ export function App() {
             }
             // fold the block's offset from the paper edge (page margin + indent) into negative margins so the gap spans exactly the paper width
             const elRect = b.el.getBoundingClientRect()
-            gaps.push({
+            const lineGap: PageGapSpec = {
               pos,
               page: k + 1,
               boundaryY: slice.start,
@@ -7119,7 +7214,9 @@ export function App() {
               ...(pullUp > 0.5 ? { pullUp } : {}),
               ...(notes ? { notes, notesKey } : {}),
               ...hfProps,
-            })
+            }
+            gaps.push(lineGap)
+            lineGapOf.set(b.el, lineGap)
             markShown()
           })
           // first page has no gap widget; its floating header images ride a
@@ -7299,16 +7396,30 @@ export function App() {
         const ledgered = cuts.some((c) => c.gap)
         setFloatVShifts(editor.view, floatVEls, layoutBatch)
         stage('floatV')
+        // mixed-column canvas: paint the engine's regions via per-block width/translate
+        // decorations. Built while the natural measuring state still holds: a paragraph
+        // cut at column seams resolves where its tail lines start in the plain flow
+        const colSpecs =
+          viewMode === 'print' && !readMode && colMode === 'mixed' && secList
+            ? columnLayoutSpecs(blocks, slices, secList, (el, off) =>
+                lineStartAnchor(el, off, factor, lineRectsOf),
+              )
+            : []
+        for (const spec of colSpecs) {
+          if (!spec.turn) continue
+          const gap = lineGapOf.get(spec.el)
+          if (gap) turnGap(gap, spec, spec.turn)
+          else {
+            // no gap inside the paragraph to carry the turn: paint it whole in the head's column
+            spec.dx += spec.turn.shiftPx
+            delete spec.turn
+          }
+        }
         pm.classList.remove('measuring-natural')
         setPageGaps(editor.view, gaps, firstPageFloats, layoutBatch)
         stage('pageGaps')
         // Draft keeps what decides where lines wrap, so its page breaks are the print layout's
         const wrapsAsPrint = (viewMode === 'print' || viewMode === 'draft') && !readMode
-        // mixed-column canvas: paint the engine's regions via per-block width/translate decorations
-        const colSpecs =
-          viewMode === 'print' && !readMode && colMode === 'mixed' && secList
-            ? columnLayoutSpecs(blocks, slices, secList)
-            : []
         // unequal columns: a block's width follows the column it lands in,
         // which follows its measured height — one more pass per change, and a
         // block ping-ponging between columns is pinned to its narrower width
@@ -8803,6 +8914,9 @@ export function App() {
     toggleStylesPane: () => setShowStylesPane((v) => !v),
     toggleSelectionPane: () => setShowSelectionPane((v) => !v),
     toggleCitationsPane: () => setShowCitationsPane((v) => !v),
+    openZoteroQuickCite: () => setShowZoteroQuickCite(true),
+    toggleZoteroLibrary: () => setShowZoteroLibrary((v) => !v),
+    toggleZoteroAutoRefresh,
     toggleDrawing: () => {
       if (inkTool !== 'select') return setInkTool('select')
       // the pen's controls are on the Draw tab, and the ribbon puts the pen away off it
@@ -12167,6 +12281,8 @@ export function App() {
         sources={sources}
         citationStyle={citationStyle}
         zoteroNoteFields={zoteroNoteFields}
+        zoteroLibraryOpen={showZoteroLibrary}
+        zoteroAutoRefresh={zoteroAutoRefresh}
         showZotero={zoteroInstalled || zoteroDocumentData !== '' || zoteroNoteFields}
         zoom={Math.round(zoom)}
         darkPage={darkPage}
@@ -12736,6 +12852,15 @@ export function App() {
             {doc && editor && showSelectionPane && (
               <SelectionPane editor={editor} onClose={() => setShowSelectionPane(false)} />
             )}
+            {doc && showZoteroLibrary && (
+              <ZoteroLibraryPane
+                onCite={citeZoteroItems}
+                onClose={() => setShowZoteroLibrary(false)}
+              />
+            )}
+            {doc && showZoteroQuickCite && (
+              <ZoteroQuickCite onCite={citeZoteroItems} onClose={closeZoteroQuickCite} />
+            )}
             {doc && showReviewPane && (
               <ReviewingPane
                 entries={reviewEntries}
@@ -13194,7 +13319,12 @@ export function App() {
       {doc && showFontSubstitution && (
         <FontSubstitutionDialog
           fonts={checkMissingFonts(
-            [...new Set([...collectDocFonts(doc.parsed), ...fontsBeingRestored(fontConversions)])],
+            [
+              ...new Set([
+                ...collectDocTextFonts(doc.parsed),
+                ...fontsBeingRestored(fontConversions),
+              ]),
+            ],
             fontSubstituteOf,
           ).filter((font) => !(font.name in (fontConversions?.pending ?? {})))}
           onSubstitute={setFontSubstitute}
