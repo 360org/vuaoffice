@@ -1,5 +1,28 @@
 [
   {
+    "version": "1.0.69",
+    "date": "09/12/2026",
+    "highlight": "Nâng cấp AI Mail với đăng nhập Google / Gmail chính chủ VuaOffice, cơ chế chặn & tải lưu hình ảnh ngoài xem ngoại tuyến, giao diện thêm tài khoản 8 nhà cung cấp gọn gàng kèm tự động nhận diện máy chủ và đồng bộ Lịch / Danh bạ hai chiều ổn định.",
+    "features": [
+      {
+        "title": "Đăng nhập Google / Gmail chính chủ VuaOffice",
+        "desc": "Kết nối tài khoản Gmail và Google Workspace trực tiếp với nhận diện chính chủ VuaOffice trên trình duyệt hệ thống, mang lại trải nghiệm đăng nhập an toàn và đồng bộ thư hai chiều liền mạch."
+      },
+      {
+        "title": "Chặn & tải hình ảnh bên ngoài theo yêu cầu, lưu sẵn xem ngoại tuyến",
+        "desc": "Mặc định chặn toàn bộ hình ảnh và nội dung đa phương tiện bên ngoài để bảo vệ quyền riêng tư. Khi bấm 'Tải hình ảnh' hoặc 'Tin cậy người gửi', hình ảnh được tải xuống lưu trực tiếp trên máy để xem lại thư, đọc chuỗi hội thoại hoặc mở lại ứng dụng khi không có mạng vẫn hiển thị ngay lập tức."
+      },
+      {
+        "title": "Thêm tài khoản Mail nhanh gọn, tự động dò máy chủ & đồng bộ Lịch / Danh bạ ổn định",
+        "desc": "Tab Tài khoản hiển thị ngay lưới 8 nhà cung cấp email phổ biến kèm nút thu gọn mở rộng giúp xem trọn danh sách hộp thư đang liên kết; nâng cấp tự động nhận diện máy chủ thư đến/thư đi và khắc phục triệt để lỗi khi đồng bộ Lịch, Danh bạ hai chiều và tra cứu danh bạ tổ chức."
+      },
+      {
+        "title": "Hoàn thiện hệ thống thông tin & trang nhật ký trên VuaOffice.com",
+        "desc": "Bổ sung trang Chính sách Bảo mật và Điều khoản Sử dụng chính thức, đồng thời chuẩn hoá hiển thị giao diện trang Nhật ký cập nhật."
+      }
+    ]
+  },
+  {
     "version": "1.0.68",
     "date": "09/12/2026",
     "highlight": "Chính thức mở khóa AI Mail cho toàn bộ người dùng với trọn bộ tính năng email doanh nghiệp, trình di chuyển hộp thư thông minh, cùng nâng cấp toàn diện cho Docs, Sheets, PDF và Slides.",
