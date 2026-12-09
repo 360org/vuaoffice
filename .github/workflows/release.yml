@@ -87,66 +87,11 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-  build_mac_x64:
-    name: 1. macOS Intel
+  build_mac:
+    name: 1. macOS (Silicon & Intel)
     needs: version_and_sync
     runs-on: macos-15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Fetch private source from GitLab
-        shell: bash
-        env:
-          GITLAB_DEPLOY_TOKEN: ${{ secrets.GITLAB_DEPLOY_TOKEN }}
-        run: |
-          if [[ -z "$GITLAB_DEPLOY_TOKEN" ]]; then
-            echo "GITLAB_DEPLOY_TOKEN is required for release builds." >&2
-            exit 1
-          fi
-          git remote add gitlab "$GITLAB_DEPLOY_TOKEN" 2>/dev/null || true
-          target_ref="${{ github.ref_name }}"
-          git fetch gitlab "$target_ref" || git fetch gitlab main
-          git checkout -f FETCH_HEAD
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version: 22
-          cache: npm
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: x86_64-apple-darwin,aarch64-apple-darwin
-      - name: Install dependencies & Apply 360 Brand
-        shell: bash
-        run: |
-          set -euo pipefail
-          npm ci || npm install --no-audit
-          node scripts/360-brand.js apply
-      - name: Build macOS Intel (x64)
-        shell: bash
-        run: |
-          npm run notices
-          npm run build:all
-          npm run dist:mac:x64 -w @genoffice/shell || (echo 'Retrying packaging...' && sleep 15 && npm run dist:mac:x64 -w @genoffice/shell)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GENOFFICE_UPDATE_URL: https://github.com/360org/vuaoffice/releases/latest/download
-          GENOFFICE_MAC_X64: '1'
-          CSC_LINK: ${{ secrets.CSC_LINK }}
-          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-      - name: Upload macOS Intel Assets
-        uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
-        with:
-          name: macos-x64
-          path: |
-            apps/shell/release/*.dmg
-            apps/shell/release/*.zip
-            apps/shell/release/latest-mac.yml
-
-  build_mac_arm64:
-    name: 2. macOS Silicon (arm64)
-    needs: version_and_sync
-    runs-on: macos-15
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Fetch private source from GitLab
@@ -175,24 +120,28 @@ jobs:
           set -euo pipefail
           npm ci || npm install --no-audit
           node scripts/360-brand.js apply
-      - name: Build macOS Silicon (arm64)
+      - name: Build macOS (Apple Silicon arm64 & Intel x64)
         shell: bash
         run: |
+          set -euo pipefail
           npm run notices
           npm run build:all
-          npm run dist:mac:arm64 -w @genoffice/shell || (echo 'Retrying packaging...' && sleep 15 && npm run dist:mac:arm64 -w @genoffice/shell)
+          npm run native:build:universal -w @genoffice/sheets
+          npm run dist:mac -w @genoffice/shell || (echo 'Retrying packaging...' && sleep 15 && npm run dist:mac -w @genoffice/shell)
+          ls -lh apps/shell/release/*.dmg apps/shell/release/*.zip apps/shell/release/latest-mac.yml
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GENOFFICE_UPDATE_URL: https://github.com/360org/vuaoffice/releases/latest/download
+          GENOFFICE_MAC_X64: '1'
           CSC_LINK: ${{ secrets.CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-      - name: Upload macOS Silicon Assets
+      - name: Upload macOS Assets (arm64 + x64)
         uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
         with:
-          name: macos-arm64
+          name: macos-all
           path: |
             apps/shell/release/*.dmg
             apps/shell/release/*.zip
@@ -346,35 +295,22 @@ jobs:
             apps/shell/release/latest-linux.yml
 
   publish_release:
-    name: 6. Publish Official Release
-    needs: [version_and_sync, build_mac_x64, build_mac_arm64, build_windows_x64, build_windows_x86, build_linux]
+    name: 5. Publish Official Release
+    needs: [version_and_sync, build_mac, build_windows_x64, build_windows_x86, build_linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Fetch private scripts from GitLab
-        shell: bash
-        env:
-          GITLAB_DEPLOY_TOKEN: ${{ secrets.GITLAB_DEPLOY_TOKEN }}
-        run: |
-          if [[ -z "$GITLAB_DEPLOY_TOKEN" ]]; then
-            echo "GITLAB_DEPLOY_TOKEN is required for release publishing." >&2
-            exit 1
-          fi
-          git remote add gitlab "$GITLAB_DEPLOY_TOKEN" 2>/dev/null || true
-          target_ref="${{ github.ref_name }}"
-          git fetch gitlab "$target_ref" || git fetch gitlab main
-          git checkout -f FETCH_HEAD -- scripts/merge-mac-feed.js
       - name: Download all build artifacts
         uses: actions/download-artifact@cc203385981b70ca67e1cc392babf9cc229d5806 # v4.1.9
         with:
           path: artifacts
-      - name: Merge multi-arch macOS update feed
+      - name: Verify macOS multi-arch update feed
         run: |
-          node scripts/merge-mac-feed.js artifacts
-          # Xóa các file feed macOS đơn lẻ để chống lỗi trùng tên asset khi publish GitHub Release
-          rm -f artifacts/macos-arm64/latest-mac.yml artifacts/macos-x64/latest-mac.yml
+          set -euo pipefail
+          test -f artifacts/macos-all/latest-mac.yml
+          cat artifacts/macos-all/latest-mac.yml
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -385,7 +321,7 @@ jobs:
           generate_release_notes: true
           fail_on_unmatched_files: false
           files: |
-            artifacts/merged-feed/latest-mac.yml
+            artifacts/macos-all/latest-mac.yml
             artifacts/windows-x64/latest.yml
             artifacts/linux-x64/latest-linux.yml
             artifacts/**/*.dmg
