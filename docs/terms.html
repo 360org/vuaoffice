@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Điều Khoản Sử Dụng (Terms of Service) — VuaOffice</title>
+    <meta
+      name="description"
+      content="Điều khoản sử dụng chính thức cho bộ ứng dụng văn phòng AI VuaOffice và VuaOffice Mail do 360 CORP phát hành."
+    />
+    <meta name="author" content="360 CORP" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://vuaoffice.com/terms.html" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/assets/icon-512.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0077cd" />
+
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Điều Khoản Sử Dụng — VuaOffice" />
+    <meta
+      property="og:description"
+      content="Quy định về quyền sử dụng miễn phí, tích hợp thư điện tử OAuth và trách nhiệm khi sử dụng VuaOffice."
+    />
+    <meta property="og:url" content="https://vuaoffice.com/terms.html" />
+    <meta property="og:site_name" content="VuaOffice" />
+
+    <style>
+      :root {
+        --bg: #090d16;
+        --bg-card: #131b2e;
+        --bg-card-hover: #1b2640;
+        --text: #f8fafc;
+        --text-muted: #94a3b8;
+        --accent: #2563eb;
+        --accent-light: #38bdf8;
+        --border: #222f49;
+        --font-sans:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        --radius: 14px;
+        --container: 1140px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: var(--font-sans);
+        background-color: var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+      }
+      a {
+        color: var(--accent-light);
+        text-decoration: none;
+        transition: 0.2s ease;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .container {
+        max-width: var(--container);
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+      .top-bar {
+        background: linear-gradient(90deg, #1d4ed8, #0891b2);
+        color: #fff;
+        text-align: center;
+        padding: 9px 16px;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .top-bar a {
+        color: #fff;
+        text-decoration: underline;
+        font-weight: 700;
+        margin-left: 8px;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        background: rgba(9, 13, 22, 0.88);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        z-index: 100;
+        padding: 12px 0;
+      }
+      .nav-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        text-decoration: none;
+      }
+      .brand-logo {
+        height: 40px;
+        width: auto;
+        display: block;
+      }
+      nav ul {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        list-style: none;
+        padding: 5px 8px;
+        background: rgba(19, 27, 46, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 999px;
+      }
+      nav a {
+        color: #94a3b8;
+        font-weight: 500;
+        font-size: 14.5px;
+        padding: 8px 18px;
+        border-radius: 999px;
+        text-decoration: none;
+        display: inline-block;
+        white-space: nowrap;
+      }
+      nav a:hover {
+        color: #ffffff;
+        background: rgba(255, 255, 255, 0.08);
+        text-decoration: none;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 16px;
+        border-radius: 999px;
+        background: rgba(37, 99, 235, 0.16);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        color: var(--accent-light);
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 16px;
+      }
+      .legal-section {
+        padding: 56px 0 80px;
+      }
+      .legal-header {
+        margin-bottom: 36px;
+      }
+      .legal-header h1 {
+        font-size: 36px;
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: 10px;
+      }
+      .legal-meta {
+        font-size: 14px;
+        color: var(--text-muted);
+      }
+      .legal-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 28px 32px;
+        margin-bottom: 22px;
+      }
+      .legal-card h2 {
+        font-size: 20px;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 12px;
+      }
+      .legal-card p {
+        color: #cbd5e1;
+        margin-bottom: 12px;
+        font-size: 15px;
+      }
+      .legal-card p:last-child {
+        margin-bottom: 0;
+      }
+      .legal-card ul {
+        padding-left: 20px;
+        color: #cbd5e1;
+        font-size: 15px;
+        display: grid;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .footer-divider {
+        height: 1px;
+        background: rgba(255, 255, 255, 0.08);
+        margin: 24px 0 30px;
+      }
+      footer {
+        padding: 10px 0 50px;
+      }
+      .footer-wrap {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 24px;
+        margin-bottom: 26px;
+      }
+      .footer-wrap p {
+        font-size: 14px;
+        color: var(--text-muted);
+        max-width: 360px;
+      }
+      .footer-links {
+        display: flex;
+        gap: 22px;
+        flex-wrap: wrap;
+        font-size: 14px;
+      }
+      .footer-links a {
+        color: var(--text-muted);
+      }
+      .footer-links a:hover {
+        color: #fff;
+      }
+      .legal-note {
+        text-align: center;
+        font-size: 12px;
+        color: #64748b;
+        line-height: 1.6;
+      }
+      @media (max-width: 768px) {
+        nav ul {
+          display: none;
+        }
+        .brand-logo {
+          height: 30px;
+        }
+        .legal-header h1 {
+          font-size: 28px;
+        }
+        .legal-card {
+          padding: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="top-bar">
+      📜 <strong>VuaOffice — Điều Khoản Sử Dụng Dịch Vụ</strong>
+      <a href="index.html">← Quay lại Trang Chủ</a>
+    </div>
+
+    <header>
+      <div class="container nav-wrap">
+        <a
+          href="https://vuaoffice.com"
+          class="brand"
+          title="VuaOffice — Bộ Ứng Dụng Văn Phòng AI Trọn Gói"
+        >
+          <img src="assets/vuaoffice-logo.png" alt="VuaOffice" class="brand-logo" />
+        </a>
+        <nav>
+          <ul>
+            <li><a href="index.html#apps">9 Phân Hệ</a></li>
+            <li><a href="index.html#compare">So Sánh</a></li>
+            <li><a href="changelog.html">Cập Nhật</a></li>
+            <li><a href="index.html#download">Tải Cài Đặt</a></li>
+            <li><a href="privacy.html">Bảo Mật</a></li>
+            <li><a href="terms.html">Điều Khoản</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-section">
+      <div class="container">
+        <div style="margin-bottom: 20px">
+          <a href="index.html" style="font-weight: 600">← Quay lại Trang chủ</a>
+          &nbsp;·&nbsp;
+          <a href="privacy.html" style="font-weight: 600">Xem Chính sách bảo mật →</a>
+        </div>
+
+        <div class="legal-header">
+          <div class="badge">Terms of Service</div>
+          <h1>Điều Khoản Sử Dụng VuaOffice (Terms of Service)</h1>
+          <p class="legal-meta">
+            Đơn vị phát hành: <strong>360 CORP</strong> · Trang chủ:
+            <a href="https://vuaoffice.com">https://vuaoffice.com</a> · Hiệu lực từ:
+            <strong>09/12/2026</strong>
+          </p>
+        </div>
+
+        <div class="legal-card">
+          <h2>1. Chấp thuận Điều khoản</h2>
+          <p>
+            Khi tải xuống, cài đặt hoặc sử dụng bộ ứng dụng <strong>VuaOffice</strong> (bao gồm
+            VuaOffice Docs, Sheets, Slides, PDF, Markdown, HTML, VuaOffice Mail, Screenshots,
+            VuaHeThong Pro và trang thông tin <code>vuaoffice.com</code>), bạn đồng ý tuân thủ các
+            Điều khoản Sử dụng này cùng với
+            <a href="privacy.html">Chính sách Bảo mật VuaOffice</a>.
+          </p>
+        </div>
+
+        <div class="legal-card">
+          <h2>2. Quyền Sử dụng &amp; Bản quyền Phần mềm</h2>
+          <ul>
+            <li>
+              <strong>Giấy phép sử dụng miễn phí:</strong> 360 CORP cấp cho cá nhân và doanh nghiệp
+              quyền tải về, cài đặt và sử dụng VuaOffice hoàn toàn miễn phí cho mục đích công việc,
+              học tập và vận hành doanh nghiệp hợp pháp.
+            </li>
+            <li>
+              <strong>Thành phần mã nguồn mở:</strong> Một số thành phần nền tảng của VuaOffice được
+              kế thừa và phát triển trên nền các dự án mã nguồn mở tuân thủ giấy phép
+              <strong>Apache License 2.0</strong> và các giấy phép mã nguồn mở tương thích (được ghi
+              nhận đầy đủ trong mục Giới thiệu / Attribution của ứng dụng).
+            </li>
+            <li>
+              <strong>Thương hiệu &amp; Tài sản sở hữu trí tuệ:</strong> Tên gọi
+              <strong>VuaOffice</strong>, <strong>VuaHeThong</strong>, <strong>VuaAI Pro</strong>,
+              logo và các phân hệ mở rộng thuộc quyền sở hữu của 360 CORP.
+            </li>
+          </ul>
+        </div>
+
+        <div class="legal-card">
+          <h2>3. Kết nối Tài khoản Bên thứ ba (Gmail, Outlook, IMAP/SMTP, ERP)</h2>
+          <ul>
+            <li>
+              Khi sử dụng <strong>VuaOffice Mail</strong> để kết nối tới nhà cung cấp email bên thứ
+              ba (như Google Workspace / Gmail, Microsoft 365 / Outlook.com, iCloud Mail, Yahoo Mail
+              hoặc máy chủ IMAP/SMTP doanh nghiệp), bạn tự chịu trách nhiệm đối với nội dung email
+              gửi đi và tuân thủ chính sách sử dụng hợp lệ của nhà cung cấp đó.
+            </li>
+            <li>
+              Bạn không được sử dụng VuaOffice Mail để phát tán thư rác (spam), mã độc, lừa đảo
+              (phishing) hoặc vi phạm pháp luật hiện hành.
+            </li>
+            <li>
+              Quyền truy cập OAuth 2.0 chỉ được ứng dụng sử dụng đúng theo phạm vi bạn cấp phép và
+              có thể được bạn thu hồi bất cứ lúc nào từ phần cài đặt bảo mật của Google hoặc
+              Microsoft.
+            </li>
+          </ul>
+        </div>
+
+        <div class="legal-card">
+          <h2>4. Trách nhiệm Nội dung &amp; Tính năng Trợ lý AI</h2>
+          <ul>
+            <li>
+              Toàn bộ tài liệu, bảng tính, bài thuyết trình và email do bạn soạn thảo thuộc quyền
+              sở hữu và trách nhiệm hoàn toàn của bạn.
+            </li>
+            <li>
+              Các gợi ý do Trợ lý AI tạo ra chỉ mang tính hỗ trợ soạn thảo; bạn có trách nhiệm kiểm
+              tra lại tính chính xác về số liệu, ngữ nghĩa và pháp lý trước khi ban hành hoặc gửi
+              tài liệu chính thức.
+            </li>
+            <li>
+              Với tính năng AI Gateway hoặc Developer Mode, mức độ sẵn sàng và giới hạn hạn mức có
+              thể phụ thuộc vào gói tài khoản hoặc cấu hình endpoint bạn sử dụng.
+            </li>
+          </ul>
+        </div>
+
+        <div class="legal-card">
+          <h2>5. Giới hạn Trách nhiệm &amp; Sao lưu Dữ liệu</h2>
+          <p>
+            VuaOffice được cung cấp theo nguyên trạng (<em>"AS IS"</em>). 360 CORP nỗ lực tối đa
+            để bảo đảm tính ổn định, an toàn dữ liệu và cập nhật vá lỗi thường xuyên; tuy nhiên bạn
+            cần chủ động sao lưu các tài liệu và dữ liệu quan trọng trên thiết bị cá nhân hoặc hệ
+            thống lưu trữ nội bộ của mình.
+          </p>
+        </div>
+
+        <div class="legal-card">
+          <h2>6. Cập nhật Điều khoản &amp; Liên hệ</h2>
+          <p>
+            360 CORP có thể điều chỉnh các Điều khoản này theo sự phát triển của sản phẩm và quy định
+            pháp luật. Phiên bản cập nhật sẽ được công bố tại
+            <a href="https://vuaoffice.com/terms.html">https://vuaoffice.com/terms.html</a>.
+          </p>
+          <ul>
+            <li><strong>Đơn vị chủ quản:</strong> 360 CORP</li>
+            <li>
+              <strong>Email hỗ trợ:</strong>
+              <a href="mailto:support@360.org.vn">support@360.org.vn</a>
+            </li>
+            <li>
+              <strong>Hệ sinh thái:</strong>
+              <a href="https://vuahethong.net" target="_blank" rel="noopener"
+                >https://vuahethong.net</a
+              >
+            </li>
+          </ul>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="container">
+        <div class="footer-divider"></div>
+        <div class="footer-wrap">
+          <div>
+            <div class="brand" style="margin-bottom: 12px">
+              <img
+                src="assets/vuaoffice-logo.png"
+                alt="VuaOffice"
+                style="height: 32px; width: auto"
+              />
+            </div>
+            <p>
+              Bộ giải pháp văn phòng số AI miễn phí vĩnh viễn, bảo mật ngoại tuyến cho cá nhân &amp;
+              doanh nghiệp Việt Nam.
+            </p>
+          </div>
+          <div class="footer-links">
+            <a href="index.html">Trang Chủ</a>
+            <a href="index.html#apps">9 Phân Hệ Cốt Lõi</a>
+            <a href="changelog.html">Lịch Sử Cập Nhật</a>
+            <a href="privacy.html">Chính Sách Bảo Mật</a>
+            <a href="terms.html">Điều Khoản Sử Dụng</a>
+            <a href="https://vuahethong.net" target="_blank" rel="noopener">VuaHeThong.net</a>
+          </div>
+        </div>
+        <div class="legal-note">
+          Bản quyền © 2026 360 CORP. Tất cả các quyền được bảo lưu. VuaOffice là ứng dụng văn phòng
+          bản quyền số phân phối miễn phí theo định hướng xã hội hóa công nghệ của 360 CORP.
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

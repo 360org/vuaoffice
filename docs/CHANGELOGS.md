@@ -27,6 +27,8 @@ Tất cả các thay đổi đáng chú ý đối với dự án whitelabel VuaO
   - Hộp thoại in PDF mới hỗ trợ in sách nhỏ (**Booklet**), in áp phích (**Poster**), in nhiều trang trên một tờ, xem trước trực tiếp, thiết lập trang và in 2 mặt thủ công; chỉnh sửa văn bản PDF giữ nguyên phông chữ và ô bảng.
   - Thanh công cụ Slides tự co giãn gọn gàng theo kích thước cửa sổ, bổ sung tuỳ chọn xem ảnh cỡ lớn từ menu chuột phải và giữ nguyên chất lượng ảnh khi xuất PDF.
   - Markdown hỗ trợ chọn khổ trang trực tiếp khi xuất/in PDF và tối ưu trải nghiệm đọc tài liệu dài.
+- **[NEW] Trang Chính sách Bảo mật & Điều khoản Sử dụng trên website**:
+  - Bổ sung trang [Chính sách Bảo mật](https://vuaoffice.com/privacy.html) (bao gồm cam kết Google API Limited Use) và [Điều khoản Sử dụng](https://vuaoffice.com/terms.html) trên trang chủ `vuaoffice.com`.
 
 ## [1.0.66] - 2026-12-03
 
