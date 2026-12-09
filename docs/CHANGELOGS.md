@@ -3,14 +3,15 @@
 Tất cả các thay đổi đáng chú ý đối với dự án whitelabel VuaOffice sẽ được ghi lại trong tài liệu này.
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/) và dự án này tuân thủ [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.67] - 2026-12-08
+## [1.0.68] - 2026-12-09
 
 ### [NEW] Ra mắt chính thức AI Mail cho mọi người dùng & Nâng cấp toàn diện Docs, Sheets, PDF, Slides
 
 - **[NEW] Mở khoá chính thức AI Mail (VuaOffice Mail)**:
   - Thẻ **AI Mail** hiển thị và sử dụng trực tiếp trên màn hình chính cho mọi người dùng mà không cần bật chế độ nhà phát triển.
   - Đồng bộ giao diện và Trợ lý **VuaAI Pro** thống nhất cùng bộ ứng dụng văn phòng: tóm tắt thư dài, soạn nháp phản hồi theo ngữ cảnh, hỏi đáp và quản lý hộp thư thông minh.
-  - Trang bị đầy đủ tính năng email doanh nghiệp: đồng bộ thư hai chiều thời gian thực, quản lý cây thư mục, tự động lưu bản nháp, chuỗi hội thoại Inbox & Đã gửi, tìm kiếm thông minh tức thì, hẹn giờ gửi, hoàn tác gửi, tạm hoãn thư, chặn ảnh ngoài bảo vệ quyền riêng tư, bộ chữ ký chuyên nghiệp, quy tắc lọc tự động, chế độ làm việc ngoại tuyến, tuỳ chọn thư mục lưu trữ dữ liệu và mở trực tiếp tệp `.eml` từ hệ thống.
+  - Trang bị đầy đủ tính năng email doanh nghiệp: đồng bộ thư hai chiều thời gian thực, quản lý cây thư mục tinh gọn, tự động lưu bản nháp kèm bộ đếm trên **Thư nháp** và **Hộp thư đi**, chuỗi hội thoại Inbox & Đã gửi (tự động thu gọn thư cũ khi chuỗi dài), mở từng thư trong cửa sổ nổi ngay trong ứng dụng, tìm kiếm thông minh nới rộng, tìm kiếm trực tiếp trong thư và xuyên suốt toàn bộ chuỗi hội thoại (tự động mở rộng thư đang đóng và cuộn tới đúng từ khoá), thu gọn thanh công cụ & đầu thư khi soạn, hẹn giờ gửi, hoàn tác gửi, tạm hoãn thư, chặn ảnh ngoài bảo vệ quyền riêng tư, bộ chữ ký chuyên nghiệp, quy tắc lọc tự động, chế độ làm việc ngoại tuyến, tuỳ chọn thư mục lưu trữ dữ liệu và mở trực tiếp tệp `.eml` từ hệ thống.
+  - Tối ưu tốc độ đồng bộ hộp thư tránh tải lặp thư đã có trên máy, hiển thị chính xác trạng thái hoàn tất của từng tài khoản và chuẩn hoá hiển thị chữ tiếng Việt mượt mà cho thư gửi từ Microsoft Outlook (không còn ký tự lỗi).
   - Hoàn thiện bộ công cụ làm việc tích hợp ngay trong Mail: **Lịch biểu** (hỗ trợ tệp lịch `.ics` và phản hồi lời mời họp), **Danh bạ**, **Việc cần làm** đồng bộ hai chiều với thư gắn cờ và phân hệ **Ghi chú**.
   - Bổ sung trình **Di chuyển hộp thư doanh nghiệp**: chuyển dữ liệu thư từ hệ thống cũ hoặc tệp lưu trữ sang tài khoản mới, tự động chuẩn hoá địa chỉ người nhận và chống trùng lặp.
 - **[IMPROVE] VuaHeThong Pro: Điều hướng liên kết thông minh**:
