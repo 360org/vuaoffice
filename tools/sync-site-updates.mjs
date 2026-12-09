@@ -125,12 +125,12 @@ changelogHtml = changelogHtml.replace(
   '<title>Lịch Sử Cập Nhật & Ghi Chú Phát Hành — VuaOffice</title>'
 );
 changelogHtml = changelogHtml.replace(
-  /<link rel="canonical" href="[^"]*">/,
-  '<link rel="canonical" href="https://vuaoffice.com/changelog.html">'
+  /<link rel="canonical" href="[^"]*"\s*\/?>/,
+  '<link rel="canonical" href="https://vuaoffice.com/changelog.html" />'
 );
 changelogHtml = changelogHtml.replace(
-  /<meta property="og:url" content="[^"]*">/,
-  '<meta property="og:url" content="https://vuaoffice.com/changelog.html">'
+  /<meta property="og:url" content="[^"]*"\s*\/?>/,
+  '<meta property="og:url" content="https://vuaoffice.com/changelog.html" />'
 );
 
 // Bỏ hero, feature, apps, compare, testimonials, download, faq... chỉ giữ Header, Section Changelog đầy đủ và Footer
@@ -189,9 +189,12 @@ ${fullTimelineHtml}
 
   ${footerHtml}`;
 
-// Tách lấy <head>...</head> từ indexHtml
-const headMatch = changelogHtml.match(/(<!DOCTYPE html>[\s\S]*?<head>[\s\S]*?<\/head>)/);
-const headHtml = headMatch ? headMatch[1] : '<!DOCTYPE html><html><head></head>';
+// Tách lấy <head>...</head> từ indexHtml (không phân biệt hoa/thường <!doctype html>)
+const headMatch = changelogHtml.match(/(<!doctype html>[\s\S]*?<head>[\s\S]*?<\/head>)/i);
+if (!headMatch) {
+  throw new Error('[Sync-Site] Không tìm thấy khối <head> trong docs/index.html');
+}
+const headHtml = headMatch[1];
 
 const finalChangelogHtml = `${headHtml}\n<body>${changelogContent}</html>`;
 writeFileSync(changelogPath, finalChangelogHtml, 'utf8');
