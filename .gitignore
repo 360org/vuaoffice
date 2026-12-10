@@ -45,5 +45,9 @@ __pycache__/
 # file (or delete) instead of committing them under this name.
 _scratch-*
 
-# OAuth desktop client metadata and secrets are machine-local only.
-/360/secrets/
+# 360/secrets: GitLab-only (private). The GitHub mirror filters `secrets/` via
+# .githubignore. The Google installed-app client_id+secret pair must stay
+# tracked here — the packaged build inlines it and Google's token endpoint
+# rejects the exchange without it.
+/360/secrets/*
+!/360/secrets/client_secret_*.apps.googleusercontent.com.json

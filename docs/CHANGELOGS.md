@@ -17,15 +17,24 @@ Tất cả các thay đổi đáng chú ý đối với dự án whitelabel VuaO
 - **[IMPROVE] Phím tắt chuẩn theo hệ điều hành**: `Ctrl+W` đóng tab trên Windows, `⇧⌘H` mở Thay thế trên Mac; phím ⌘ trên Mac và Ctrl trên Windows/Linux được dùng nhất quán.
 - **[IMPROVE] HTML**: Mở và chỉnh sửa trang HTML dung lượng lớn nhanh và mượt hơn rõ rệt; Tìm/Thay thế trong mã nguồn tức thì.
 - **[FIX] Tài liệu bị treo hiển thị có thể mở lại ngay**: Khi một tài liệu gặp sự cố hiển thị, ứng dụng thông báo rõ và cho phép mở lại mà không mất các tab khác.
-- **[SECURITY] Đăng nhập Google an toàn hơn**: Đăng nhập Gmail dùng chuẩn bảo mật PKCE dành cho ứng dụng máy tính, không còn lưu khóa bí mật trong bộ cài.
+
+### [IMPROVE] AI Mail: Đăng nhập lại một chạm & giao diện đồng nhất toàn bộ ứng dụng
+
+- **[NEW] Nút Đăng nhập lại khi phiên Google / Microsoft hết hạn**: Khi kiểm tra kết nối báo lỗi xác thực, hộp thư hiện ngay nút **Đăng nhập lại với Google/Microsoft**; đăng nhập xong hộp thư tự kết nối lại, giữ nguyên toàn bộ thư và cài đặt, không tạo hộp thư trùng.
+- **[IMPROVE] Icon AI Mail đồng bộ bộ icon VuaOffice** trên màn hình chính, thanh tab và danh sách tệp gần đây.
+- **[IMPROVE] Thanh công cụ AI Mail cùng phong cách Docs, Slides**: vùng lệnh dạng thẻ nổi, cỡ chữ và nút bấm thống nhất.
+- **[IMPROVE] Biểu tượng VuaAI Pro thống nhất** trên mọi khung trợ lý AI, kể cả AI Whiteboard.
+- **[IMPROVE] Dải thông báo chặn ảnh gọn lại**: Thông báo "Đã chặn N hình ảnh bên ngoài" thu thành dải nhỏ nằm gọn một hàng, nhường chỗ cho nội dung thư.
+- **[FIX] Chú thích nút không còn che menu đang mở** trong khung đọc thư.
+- **[FIX] Khắc phục lỗi không đăng nhập được tài khoản Google / Gmail** khi thêm mới hoặc kết nối lại hộp thư: trình duyệt báo xác thực không thành công.
 
 ### Các cải tiến AI Mail trong bản 1.0.70
 
-### [NEW] AI Mail: Mở tệp dữ liệu Outlook (.pst / .olm / .mbox) thành hộp thư riêng như Microsoft Outlook
+### [NEW] AI Mail: Mở tệp hộp thư lưu trữ (.pst / .olm / .mbox) thành hộp thư riêng
 
-- **[NEW] Mở trực tiếp tệp dữ liệu Outlook (`.pst`, `.olm`, `.mbox`) trên cả Windows & macOS**:
-  - Hỗ trợ mở trực tiếp tệp sao lưu `.pst` của Outlook Windows, `.olm` của Outlook cho Mac và `.mbox` thành một **hộp thư lưu trữ riêng biệt** ngay trên cây thư mục bên trái — giữ nguyên cấu trúc thư mục lồng nhau, nội dung thư và tệp đính kèm mà không trộn lẫn vào hộp thư chính.
-  - Truy cập nhanh từ nút **+ Mở tệp Outlook (.pst / .olm)** ở thanh cây thư mục, nút **Mở tệp .PST / .OLM** trên thanh Ribbon (tab Thư mục), mục **Lưu trữ & Tệp dữ liệu** trong Hồ sơ, cửa sổ **Nhập / Xuất**, hoặc nhấp đúp trực tiếp tệp `.pst` / `.olm` từ Finder / File Explorer.
+- **[NEW] Mở trực tiếp tệp hộp thư lưu trữ (`.pst`, `.olm`, `.mbox`) trên cả Windows, macOS & Linux**:
+  - Hỗ trợ mở trực tiếp tệp sao lưu `.pst`, `.olm` và `.mbox` thành một **hộp thư lưu trữ riêng biệt** ngay trên cây thư mục bên trái — giữ nguyên cấu trúc thư mục lồng nhau, nội dung thư và tệp đính kèm mà không trộn lẫn vào hộp thư chính.
+  - Truy cập nhanh từ nút **+ Mở tệp dữ liệu (.pst / .olm)** ở thanh cây thư mục, nút **Mở tệp .PST / .OLM** trên thanh Ribbon (tab Thư mục), mục **Lưu trữ & Tệp dữ liệu** trong Hồ sơ, cửa sổ **Nhập / Xuất**, hoặc nhấp đúp trực tiếp tệp `.pst` / `.olm` từ Finder / File Explorer.
   - Hộp thư lưu trữ hoạt động ở chế độ **chỉ đọc (Read-Only)** an toàn, hỗ trợ tìm kiếm toàn văn siêu nhanh; khi **Trả lời** hoặc **Chuyển tiếp** thư cũ từ tệp lưu trữ, hệ thống tự động chọn tài khoản email thực đang hoạt động để gửi đi; khi bấm **Đóng tệp (`×`)**, hệ thống chỉ gỡ khỏi giao diện và **tuyệt đối không xoá tệp gốc trên máy tính**.
 
 ### [IMPROVE] AI Mail: Ưu tiên đồng bộ, sửa trùng thư mục, giao diện Hồ sơ gọn gàng & Sửa lỗi phát video hướng dẫn

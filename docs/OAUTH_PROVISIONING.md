@@ -7,10 +7,10 @@
 
 Mã nguồn trước đây từng dùng tạm Client ID công khai của **Mozilla Thunderbird**:
 
-| Nhà cung cấp | Client ID trước đây | Trạng thái hiện tại |
-| :--- | :--- | :--- |
-| Google | `406964657835-aq8lmia8j95dhl1a2bvharmfk3t1hgqj.apps.googleusercontent.com` | ✅ **Đã thay bằng Client ID chính chủ VuaOffice** (`710305471614-4h0uec6eipk9shsfal5m7bhrcslj1r6b.apps.googleusercontent.com`, Branding Verified) |
-| Microsoft | `08162f7c-0fd2-4200-a50d-d4508ec32e36` | ⏳ Đang chờ đăng ký App trên Microsoft Entra ID (360 CORP) |
+| Nhà cung cấp | Client ID trước đây                                                        | Trạng thái hiện tại                                                                                                                               |
+| :----------- | :------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Google       | `406964657835-aq8lmia8j95dhl1a2bvharmfk3t1hgqj.apps.googleusercontent.com` | ✅ **Đã thay bằng Client ID chính chủ VuaOffice** (`710305471614-4h0uec6eipk9shsfal5m7bhrcslj1r6b.apps.googleusercontent.com`, Branding Verified) |
+| Microsoft    | `08162f7c-0fd2-4200-a50d-d4508ec32e36`                                     | ⏳ Đang chờ đăng ký App trên Microsoft Entra ID (360 CORP)                                                                                        |
 
 Hậu quả nếu giữ nguyên:
 
@@ -63,12 +63,12 @@ Kết luận: **không có đường tắt**. Phải đăng ký ứng dụng ch�
 Vào **API permissions** → **Add a permission** → **APIs my organization uses**
 → tìm `Office 365 Exchange Online` → **Delegated permissions**, thêm:
 
-| Quyền | Mục đích |
-| :--- | :--- |
-| `IMAP.AccessAsUser.All` | Đọc thư qua IMAP |
-| `SMTP.Send` | Gửi thư qua SMTP |
-| `offline_access` | Nhận refresh token (giữ đăng nhập quá 1 giờ) |
-| `openid`, `profile`, `email` | Lấy địa chỉ và tên người dùng |
+| Quyền                        | Mục đích                                     |
+| :--------------------------- | :------------------------------------------- |
+| `IMAP.AccessAsUser.All`      | Đọc thư qua IMAP                             |
+| `SMTP.Send`                  | Gửi thư qua SMTP                             |
+| `offline_access`             | Nhận refresh token (giữ đăng nhập quá 1 giờ) |
+| `openid`, `profile`, `email` | Lấy địa chỉ và tên người dùng                |
 
 ### 1.4. Admin Consent cho tenant 360 CORP
 
@@ -76,6 +76,7 @@ Sau khi thêm quyền, bấm **Grant admin consent for 360 CORP**.
 Thiếu bước này thì nhân viên đăng nhập sẽ gặp `AADSTS65001`.
 
 Khách hàng dùng tenant riêng phải tự cấp consent bằng URL:
+
 ```
 https://login.microsoftonline.com/common/adminconsent?client_id=<CLIENT_ID>
 ```
@@ -141,13 +142,13 @@ Google bắt buộc kiểm định bảo mật độc lập trước khi cấp.
 
 Các hạng mục dưới đây đã đạt chuẩn, nên đưa vào hồ sơ:
 
-| Hạng mục CASA | Hiện trạng VuaOffice |
-| :--- | :--- |
-| Mã hoá khi lưu | Token lưu qua Electron `safeStorage` (Apple Keychain / Windows DPAPI) |
+| Hạng mục CASA     | Hiện trạng VuaOffice                                                       |
+| :---------------- | :------------------------------------------------------------------------- |
+| Mã hoá khi lưu    | Token lưu qua Electron `safeStorage` (Apple Keychain / Windows DPAPI)      |
 | Mã hoá khi truyền | TLS `rejectUnauthorized: true` + STARTTLS/STLS bắt buộc cho IMAP/SMTP/POP3 |
-| Chống CSRF | Kiểm tra `state` nghiêm ngặt (thiếu `state` cũng bị chặn) |
-| Chuẩn OAuth | PKCE S256 + loopback `127.0.0.1` theo RFC 8252 |
-| Cô lập nội dung | HTML thư render trong iframe `sandbox`, không có `allow-scripts` |
+| Chống CSRF        | Kiểm tra `state` nghiêm ngặt (thiếu `state` cũng bị chặn)                  |
+| Chuẩn OAuth       | PKCE S256 + loopback `127.0.0.1` theo RFC 8252                             |
+| Cô lập nội dung   | HTML thư render trong iframe `sandbox`, không có `allow-scripts`           |
 
 ### 2.4. Phương án tạm trong lúc chờ duyệt
 
@@ -164,17 +165,17 @@ Hướng dẫn người dùng bật xác thực 2 bước rồi tạo App Passwo
 
 ## 3. Bảng tổng hợp công việc
 
-| # | Việc | Phụ trách | Thời gian | Phụ thuộc |
-| :-- | :--- | :--- | :--- | :--- |
-| 1 | Đăng ký app Entra ID + admin consent | DevOps | ~1 buổi | — |
-| 2 | Thay Client ID Microsoft trong mã nguồn | Dev | 15 phút | #1 |
-| 3 | Kiểm thử đăng nhập Microsoft thật | QA | 1 buổi | #2 |
-| 4 | Dựng trang Privacy Policy + Terms công khai | Marketing | 2–3 ngày | — |
-| 5 | Tạo Google Cloud project + OAuth client | DevOps | ~1 buổi | #4 |
-| 6 | Quay video demo + viết giải trình scope | Dev + PO | 1–2 ngày | #5 |
-| 7 | Nộp hồ sơ xin duyệt Restricted Scope | PO | 1 ngày | #6 |
-| 8 | CASA Assessment | Đơn vị độc lập | **4–8 tuần** | #7 |
-| 9 | Thay Client ID + Secret Google | Dev | 15 phút | #8 |
+| #   | Việc                                        | Phụ trách      | Thời gian    | Phụ thuộc |
+| :-- | :------------------------------------------ | :------------- | :----------- | :-------- |
+| 1   | Đăng ký app Entra ID + admin consent        | DevOps         | ~1 buổi      | —         |
+| 2   | Thay Client ID Microsoft trong mã nguồn     | Dev            | 15 phút      | #1        |
+| 3   | Kiểm thử đăng nhập Microsoft thật           | QA             | 1 buổi       | #2        |
+| 4   | Dựng trang Privacy Policy + Terms công khai | Marketing      | 2–3 ngày     | —         |
+| 5   | Tạo Google Cloud project + OAuth client     | DevOps         | ~1 buổi      | #4        |
+| 6   | Quay video demo + viết giải trình scope     | Dev + PO       | 1–2 ngày     | #5        |
+| 7   | Nộp hồ sơ xin duyệt Restricted Scope        | PO             | 1 ngày       | #6        |
+| 8   | CASA Assessment                             | Đơn vị độc lập | **4–8 tuần** | #7        |
+| 9   | Thay Client ID + Secret Google              | Dev            | 15 phút      | #8        |
 
 **Đường găng**: mục #8. Nên khởi động #4 → #7 càng sớm càng tốt để chạy song
 song với các việc khác.
@@ -195,7 +196,9 @@ Luồng OAuth đã hoàn chỉnh về kỹ thuật, chỉ chờ Client ID chính
 - ✅ Escape HTML cho chuỗi từ nhà cung cấp trên trang callback
 
 Trạng thái tích hợp trong [`oauth-client.ts`](../apps/mail/src/main/auth/oauth-client.ts):
-- ✅ `OAUTH_CONFIGS.google` dùng Client ID chính chủ VuaOffice và **PKCE S256** theo RFC 7636 / RFC 8252. Desktop OAuth client là public client, nên không đóng gói hoặc gửi `client_secret`; Client ID có thể ghi đè qua biến môi trường `VUAOFFICE_GOOGLE_OAUTH_CLIENT_ID` cho môi trường kiểm thử.
+
+- ✅ `OAUTH_CONFIGS.google` dùng Client ID + Client Secret chính chủ VuaOffice đọc từ `360/secrets/` (chỉ lưu nội bộ trên GitLab, lọc khỏi GitHub qua `.githubignore`), hỗ trợ ghi đè bằng `VUAOFFICE_GOOGLE_OAUTH_CLIENT_ID` / `VUAOFFICE_GOOGLE_OAUTH_CLIENT_SECRET`.
+  - ⚠️ **Không được bỏ `client_secret`**: endpoint token của Google từ chối luồng Desktop/Installed App thiếu secret (`client_secret is missing`) kể cả khi đã dùng PKCE S256. Google tài liệu hoá rõ secret của installed app không phải thông tin mật.
 - ⏳ `OAUTH_CONFIGS.microsoft` (dùng chung cho `microsoft_personal`) đang chờ Client ID từ Entra ID.
 
 Kiểm thử hồi quy: `apps/mail/tests/oauth-token-lifecycle.test.ts` (14 case).

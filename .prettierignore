@@ -35,3 +35,6 @@ packages/html2docx/src/browser/
 # ISO/IEC 29500 schemas: keep byte-identical to the published files (one marked amendment).
 tools/ooxml-validate/schemas/
 apps/docs/src/renderer/stand-in-chains.generated.ts
+
+# OAuth client metadata: keep the provider file byte-identical to what Google issued.
+360/secrets/
