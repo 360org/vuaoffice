@@ -1,5 +1,32 @@
 [
   {
+    "version": "1.0.70",
+    "date": "10/12/2026",
+    "highlight": "Mở tệp dữ liệu Outlook (.pst / .olm / .mbox) ngay trong AI Mail, ưu tiên đồng bộ theo tài khoản, ra mắt AI Whiteboard, sửa chữ PDF như khung văn bản và bộ kiểu bảng Word trong Docs.",
+    "features": [
+      {
+        "title": "Mở tệp dữ liệu Outlook thành hộp thư riêng",
+        "desc": "Mở trực tiếp tệp .pst (Outlook Windows), .olm (Outlook Mac) hoặc .mbox thành một hộp thư lưu trữ chỉ đọc trên cây thư mục: giữ nguyên thư mục, nội dung và tệp đính kèm, tìm kiếm toàn văn tức thì. Trả lời/Chuyển tiếp tự dùng tài khoản thật; đóng tệp không bao giờ xoá tệp gốc."
+      },
+      {
+        "title": "AI Mail mượt và rõ ràng hơn",
+        "desc": "Bấm vào tài khoản trong cửa sổ Gửi/Nhận để đồng bộ ưu tiên; sửa lỗi chọn một thư mục bị sáng nhiều thư mục; kéo giãn cột thư mục, danh sách và khung đọc; luôn thấy thư thuộc hộp thư nào; chuyển hộp thư có thanh % và chạy nền; menu ••• gọn gàng; kết nối tài khoản chỉ với một ô email."
+      },
+      {
+        "title": "AI Whiteboard",
+        "desc": "Thẻ mới trên màn hình chính để phác thảo ý tưởng, sơ đồ và ghi chú trên bảng trắng vô hạn cùng Trợ lý AI, lưu thành tệp .whiteboard."
+      },
+      {
+        "title": "Nâng cấp PDF, Docs, Sheets & phím tắt",
+        "desc": "Sửa chữ trong PDF như khung văn bản giữ nguyên định dạng; thư viện kiểu bảng dựng sẵn của Word trong Docs; tắt được nút Hỏi AI trong Sheets; phím tắt chuẩn theo Windows và Mac; trang HTML lớn mở nhanh hơn."
+      },
+      {
+        "title": "Sửa lỗi video hướng dẫn & đăng nhập Google an toàn hơn",
+        "desc": "Video hướng dẫn ở màn hình chào mừng phát bình thường trên Windows, macOS, Linux; đăng nhập Gmail dùng chuẩn bảo mật PKCE cho ứng dụng máy tính."
+      }
+    ]
+  },
+  {
     "version": "1.0.69",
     "date": "09/12/2026",
     "highlight": "Nâng cấp AI Mail với đăng nhập Google / Gmail chính chủ VuaOffice, cơ chế chặn & tải lưu hình ảnh ngoài xem ngoại tuyến, giao diện thêm tài khoản 8 nhà cung cấp gọn gàng kèm tự động nhận diện máy chủ và đồng bộ Lịch / Danh bạ hai chiều ổn định.",
