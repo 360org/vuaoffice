@@ -1,5 +1,20 @@
 [
   {
+    "version": "1.0.71",
+    "date": "11/12/2026",
+    "highlight": "AI Mail mở được tệp hộp thư lưu trữ hàng chục GB mà không treo ứng dụng, thư hiện dần kèm tiến trình, và luôn hỏi lại trước khi mở liên kết trong thư để chống lừa đảo.",
+    "features": [
+      {
+        "title": "Mở tệp hộp thư lưu trữ rất lớn mượt mà",
+        "desc": "Tệp .pst hàng chục GB mở ra là thấy ngay cây thư mục; thư được đọc dần ở chế độ nền kèm thanh tiến trình, ứng dụng vẫn thao tác bình thường trong suốt quá trình. Thư mục đang xem được ưu tiên đọc trước, tắt ứng dụng giữa chừng thì lần sau đọc tiếp từ chỗ dừng, tệp đính kèm lớn được lưu thẳng ra đĩa và tìm kiếm được trong toàn bộ tệp."
+      },
+      {
+        "title": "Hỏi lại trước khi mở liên kết trong thư",
+        "desc": "Bấm vào liên kết trong thư sẽ hiện hộp cảnh báo ghi rõ trang web thật sẽ mở; chỉ khi bạn đồng ý liên kết mới được mở trong trình duyệt. Liên kết ghi một địa chỉ nhưng dẫn tới trang khác, hoặc dùng địa chỉ số / tên miền giả dạng, được cảnh báo màu đỏ. Liên kết gửi email mở thẳng khung soạn thư."
+      }
+    ]
+  },
+  {
     "version": "1.0.70",
     "date": "10/12/2026",
     "highlight": "Mở tệp hộp thư lưu trữ (.pst / .olm / .mbox) ngay trong AI Mail, ưu tiên đồng bộ theo tài khoản, ra mắt AI Whiteboard, sửa chữ PDF như khung văn bản và bộ kiểu bảng Word trong Docs.",

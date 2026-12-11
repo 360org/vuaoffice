@@ -5,6 +5,22 @@ Tất cả các thay đổi đáng chú ý đối với dự án whitelabel VuaO
 
 ## [Unreleased]
 
+## [1.0.71] - 2026-12-11
+
+### [NEW] AI Mail: Cảnh báo an toàn trước khi mở liên kết trong thư
+
+- **[NEW] Hỏi lại trước khi mở liên kết**: Bấm vào liên kết trong thư sẽ hiện hộp cảnh báo ghi rõ trang web thật sẽ mở; chỉ khi bạn chọn **Mở trong trình duyệt** liên kết mới được mở.
+- **[NEW] Phát hiện liên kết giả mạo**: Khi chữ trong thư ghi một địa chỉ nhưng liên kết thật dẫn tới trang khác, hoặc liên kết dùng địa chỉ số / tên miền giả dạng, hộp cảnh báo chuyển sang màu đỏ để bạn cân nhắc.
+- **[IMPROVE] Liên kết gửi email** mở thẳng khung soạn thư trong ứng dụng.
+
+### [IMPROVE] AI Mail: Mở tệp hộp thư lưu trữ rất lớn (hàng chục GB) mượt mà, không treo ứng dụng
+
+- **[FIX] Mở tệp `.pst` dung lượng lớn không còn làm treo ứng dụng**: Trước đây mở tệp vài GB khiến ứng dụng đứng hình ("Not responding"). Nay tệp được đọc ở chế độ nền riêng, ứng dụng vẫn thao tác mượt trong suốt quá trình đọc, kể cả với tệp 50–80 GB.
+- **[NEW] Hiện cây thư mục ngay lập tức, thư hiện dần**: Vừa chọn tệp là thấy toàn bộ cây thư mục trong vài giây; thư được đọc dần và hiện lên danh sách, kèm thanh tiến trình "Đang đọc … / … thư" ngay dưới tên tệp.
+- **[NEW] Đọc tiếp từ chỗ dừng**: Tắt ứng dụng khi chưa đọc xong, lần mở sau tự đọc tiếp từ điểm đã dừng, không đọc lại từ đầu.
+- **[IMPROVE] Thư mục đang xem được ưu tiên đọc trước**; nội dung thư và tệp đính kèm chỉ được đọc khi bạn mở, tệp đính kèm lớn được lưu thẳng ra đĩa mà không chiếm bộ nhớ.
+- **[IMPROVE] Bỏ giới hạn 50.000 thư** và hỗ trợ tìm kiếm trong toàn bộ tệp lưu trữ.
+
 ## [1.0.70] - 2026-12-10
 
 ### [NEW] AI Whiteboard, chỉnh sửa PDF dạng khung chữ & nâng cấp Docs, Sheets
