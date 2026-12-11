@@ -1,5 +1,24 @@
 [
   {
+    "version": "1.0.72",
+    "date": "11/12/2026",
+    "highlight": "AI Mail tự động nhận thư ở mọi thư mục — Thư rác, Thư đã gửi và các thư mục bạn tự tạo — đồng thời sửa lỗi đồng bộ Hộp thư đi và giao diện cây thư mục gọn gàng hơn.",
+    "features": [
+      {
+        "title": "Nhận thư đầy đủ ở mọi thư mục",
+        "desc": "Thư rác, Thư đã gửi và mọi thư mục bạn tự tạo (kể cả thư mục con) nay tự động nhận thư, không chỉ riêng Hộp thư đến. Thư cũ được tải dần, thư mới nhất trước, không làm chậm ứng dụng."
+      },
+      {
+        "title": "Đồng bộ ổn định hơn",
+        "desc": "Khắc phục lỗi báo \"Outbox … Mailbox does not exist\" khi đồng bộ toàn bộ tài khoản, và lỗi Hộp thư đến hiển thị sai thư với tài khoản có thư mục con tên \"Inbox\" nằm trong thư mục khác."
+      },
+      {
+        "title": "Cây thư mục gọn gàng",
+        "desc": "Biểu tượng kéo-thả sắp xếp hộp thư chỉ hiện khi bạn đang kéo, tên hộp thư có thêm chỗ hiển thị."
+      }
+    ]
+  },
+  {
     "version": "1.0.71",
     "date": "11/12/2026",
     "highlight": "AI Mail mở được tệp hộp thư lưu trữ hàng chục GB mà không treo ứng dụng, thư hiện dần kèm tiến trình, và luôn hỏi lại trước khi mở liên kết trong thư để chống lừa đảo.",

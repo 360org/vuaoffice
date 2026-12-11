@@ -5,6 +5,15 @@ Tất cả các thay đổi đáng chú ý đối với dự án whitelabel VuaO
 
 ## [Unreleased]
 
+## [1.0.72] - 2026-12-11
+
+### [FIX] AI Mail: Nhận thư đầy đủ ở mọi thư mục
+
+- **[FIX] Thư rác, Thư đã gửi và các thư mục bạn tự tạo (kể cả thư mục con) nay tự động nhận thư**: trước đây chỉ Hộp thư đến được cập nhật tự động. Thư cũ trong các thư mục được tải dần, thư mới nhất trước, không làm chậm ứng dụng.
+- **[FIX] Khắc phục lỗi "Outbox … Mailbox does not exist"** khi đồng bộ toàn bộ tài khoản: Hộp thư đi là hàng đợi gửi trên máy, không còn bị hỏi tới máy chủ.
+- **[FIX] Hộp thư đến hiển thị đúng thư** với tài khoản có thư mục con tên "Inbox" nằm trong thư mục khác (ví dụ trong Thùng rác).
+- **[IMPROVE] Biểu tượng kéo-thả sắp xếp hộp thư chỉ hiện khi đang kéo**, cây thư mục gọn gàng hơn.
+
 ## [1.0.71] - 2026-12-11
 
 ### [NEW] AI Mail: Cảnh báo an toàn trước khi mở liên kết trong thư
