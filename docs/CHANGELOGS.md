@@ -5,6 +5,14 @@ Tất cả các thay đổi đáng chú ý đối với dự án whitelabel VuaO
 
 ## [Unreleased]
 
+## [1.0.74] - 2026-12-11
+
+### [FIX] AI Mail: Thư mục nhận đủ thư và mở tệp .pst ổn định
+
+- **[FIX] Thư rác, Thư đã gửi và các thư mục bạn tự tạo nhận đủ thư**: khắc phục lỗi thư đã tải về nhưng không hiện trong thư mục (đồng bộ báo xong nhưng thư mục vẫn trống).
+- **[FIX] Thư bị lẫn vào Hộp thư đến được trả về đúng thư mục** với tài khoản có thư mục con tên "Inbox" nằm trong thư mục khác.
+- **[FIX] Mở tệp .pst không còn báo lỗi màn hình trắng** khi chọn thư đầu tiên trong tệp.
+
 ## [1.0.73] - 2026-12-11
 
 ### [FIX] VuaHeThong Pro: Xác thực qua tài khoản VuaOffice, đồng bộ ổn định và nhập liệu mượt mà

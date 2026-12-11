@@ -1,5 +1,20 @@
 [
   {
+    "version": "1.0.74",
+    "date": "11/12/2026",
+    "highlight": "AI Mail nhận đủ thư ở Thư rác, Thư đã gửi và mọi thư mục bạn tự tạo, đồng thời mở tệp hộp thư lưu trữ .pst ổn định không còn lỗi màn hình trắng.",
+    "features": [
+      {
+        "title": "Thư mục nhận đủ thư",
+        "desc": "Khắc phục lỗi thư đã tải về nhưng không hiện trong Thư rác, Thư đã gửi và các thư mục bạn tự tạo. Thư bị lẫn vào Hộp thư đến từ một thư mục con khác được tự động trả về đúng chỗ."
+      },
+      {
+        "title": "Mở tệp .pst ổn định",
+        "desc": "Mở tệp hộp thư lưu trữ .pst không còn báo lỗi màn hình trắng khi chọn thư đầu tiên trong tệp."
+      }
+    ]
+  },
+  {
     "version": "1.0.73",
     "date": "11/12/2026",
     "highlight": "VuaHeThong Pro xác thực trực tiếp qua tài khoản VuaOffice: không còn bị văng ra màn hình đăng nhập, đồng bộ báo lỗi rõ ràng và gõ mật khẩu, nhập liệu bình thường.",
