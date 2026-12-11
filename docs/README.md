@@ -33,7 +33,7 @@ Trang web giới thiệu trực quan hoàn chỉnh được lưu tại [`index.h
 | **7** | **Mail & Calendar** | IMAP / SMTP | Ứng dụng thư điện tử và lịch biểu đa tài khoản tích hợp AI tóm tắt luồng thư và gợi ý phản hồi thay thế Outlook 365. |
 | **8** | **Screenshots & Editor** | `.png`, `.jpg` | Chụp màn hình đa chế độ (Vùng chọn, Cửa sổ, Toàn màn hình) kết hợp biên tập vector (mũi tên, khung hình, chèn ảnh, pixelate) và Trợ lý AI nhận diện OCR. |
 | **9** | **AI Whiteboard** | `.whiteboard`, `.png`, `.svg` | Bảng trắng vô hạn với ghi chú dán, hình khối, mũi tên, bút vẽ tay; Trợ lý AI dựng bảng ý tưởng theo nhóm từ một yêu cầu và xuất ảnh PNG/SVG. |
-| **10** | **VuaHeThong Pro (ERP)** | Gói PRO | Hệ thống quản trị doanh nghiệp VuaHeThong (bán hàng, CRM, kho, kế toán, nhân sự) mở thành thẻ ngay cạnh tài liệu; đăng nhập một lần bằng tài khoản VuaOffice. |
+| **10** | **VuaHeThong Pro** | Gói PRO | Hệ thống quản trị doanh nghiệp VuaHeThong (bán hàng, CRM, kho, kế toán, nhân sự) mở thành thẻ ngay cạnh tài liệu; đăng nhập một lần bằng tài khoản VuaOffice. |
 | **AI** | **Nền tảng Native AI Agentic** | Gateway 360 | Động cơ AI trung tâm kết nối trực tiếp trong từng ứng dụng; tích hợp Egress Tunnel chống mass ban và hỗ trợ Developer Mode dùng Key riêng. |
 
 ---

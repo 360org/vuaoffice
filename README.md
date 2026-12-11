@@ -49,7 +49,7 @@ VuaOffice Suite
 ├── ✉️ VuaOffice Mail         → Quản lý Hộp thư điện tử (IMAP/SMTP) và Lịch làm việc đa tài khoản, bảo mật cao thay thế Outlook 365.
 ├── 📸 VuaOffice Screenshots  → Chụp màn hình đa chế độ, biên tập đồ họa vector chuyên nghiệp và Trợ lý AI nhận diện thị giác.
 ├── 🧩 VuaOffice Whiteboard   → Bảng trắng vô hạn để phác thảo ý tưởng, vẽ sơ đồ và brainstorm cùng Trợ lý AI (.whiteboard).
-├── 🏢 VuaHeThong Pro (ERP)   → Hệ thống quản trị doanh nghiệp VuaHeThong (bán hàng, CRM, kho, kế toán, nhân sự) mở ngay trong VuaOffice, gói PRO.
+├── 🏢 VuaHeThong Pro         → Hệ thống quản trị doanh nghiệp VuaHeThong (bán hàng, CRM, kho, kế toán, nhân sự) mở ngay trong VuaOffice, gói PRO.
 └── 🧠 Nền tảng Native AI     → Động cơ Trợ lý AI trung tâm (VuaAI Pro), tự động hóa tác vụ đa ứng dụng và kết nối Egress Tunnel.
 ```
 
