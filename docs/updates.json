@@ -1,5 +1,36 @@
 [
   {
+    "version": "1.0.76",
+    "date": "12/12/2026",
+    "highlight": "AI Mail thao tác mượt, soạn thư và Tạo nháp AI không còn treo, tạo được thư mục con; VuaHeThong Pro làm việc được khi mất mạng; Chụp màn hình có phím tắt toàn hệ thống và nhiều công cụ chú thích mới.",
+    "features": [
+      {
+        "title": "Mail mượt, không còn khựng",
+        "desc": "Mở thư, đánh dấu đã đọc, gắn cờ phản hồi tức thì; danh sách hàng nghìn thư cuộn nhẹ nhàng; gửi / nhận thư chạy ngầm nên bạn vẫn thao tác bình thường khi đang nhận nhiều thư."
+      },
+      {
+        "title": "Soạn thư & Tạo nháp AI không còn treo",
+        "desc": "Trả lời thư có trích dẫn dài, gõ chữ và bấm Tạo nháp AI phản hồi ngay; tự lưu nháp không còn làm ứng dụng đứng hình."
+      },
+      {
+        "title": "Tạo thư mục con",
+        "desc": "Chuột phải vào thư mục để tạo thư mục con ngay bên dưới; cây thư mục hiển thị phân cấp cha – con rõ ràng."
+      },
+      {
+        "title": "Không còn hộp thư trùng",
+        "desc": "Đăng nhập lại cùng một email không tạo thêm hộp thư mới; các hộp thư đã bị trùng trước đây tự gộp làm một, giữ nguyên thư và thư mục."
+      },
+      {
+        "title": "VuaHeThong Pro làm việc khi mất mạng",
+        "desc": "Dữ liệu tạo hoặc sửa qua VuaAI Pro lúc mất mạng được lưu trên máy, hiện ngay với nhãn \"(Chờ gửi)\" và tự đồng bộ khi có mạng lại, không mất hay gửi trùng."
+      },
+      {
+        "title": "Chụp màn hình mạnh hơn",
+        "desc": "Phím tắt chụp toàn hệ thống, mỗi lần chụp mở tab riêng; thêm mũi tên cong, nét đứt, nét gấp khúc, chú thích có mũi tên, hình bo góc và đổi kích thước ảnh; hết lỗi ảnh đen khi đang toàn màn hình."
+      }
+    ]
+  },
+  {
     "version": "1.0.75",
     "date": "11/12/2026",
     "highlight": "AI Mail mở hộp thư lớn chỉ trong vài giây, không còn treo hay tự thoát; thư mới không còn bị sót; VuaHeThong Pro xem ảnh và popup không bị che khuất.",

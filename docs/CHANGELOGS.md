@@ -5,6 +5,37 @@ Tất cả các thay đổi đáng chú ý đối với dự án whitelabel VuaO
 
 ## [Unreleased]
 
+## [1.0.76] - 2026-12-12
+
+### [IMPROVE] AI Mail: Thao tác mượt, soạn thư không còn treo và tạo thư mục con
+
+- **[IMPROVE] Thao tác với thư mượt, không còn khựng**: mở thư, đánh dấu đã đọc, gắn cờ phản hồi tức thì; danh sách hàng nghìn thư cuộn và chọn thư nhẹ nhàng (tự hiện thêm thư khi cuộn xuống); mục Lưu trữ trong Hồ sơ mở ngay thay vì phải chờ rất lâu.
+- **[FIX] Soạn thư & Tạo nháp AI không còn treo quay vòng**: trả lời thư có nội dung trích dẫn dài, gõ chữ và bấm Tạo nháp AI phản hồi ngay; tự động lưu nháp không còn làm cả ứng dụng đứng hình.
+- **[IMPROVE] Gửi / nhận thư chạy ngầm, không làm khựng thao tác**: trong lúc Mail đang nhận hàng trăm thư hay lưu dữ liệu, bạn vẫn đọc thư, chuyển thư mục, soạn thư và dùng các ứng dụng khác của VuaOffice mượt mà như bình thường.
+- **[NEW] Tạo thư mục con**: chuột phải vào một thư mục (ví dụ Hộp thư đến) → **Tạo thư mục con trong …**, gõ tên rồi nhấn Enter; thư mục được tạo cả trên máy chủ thư.
+- **[IMPROVE] Cây thư mục phân cấp cha – con**: thư mục con nằm thụt vào ngay dưới thư mục cha, dễ nhìn và đúng với cấu trúc hộp thư trên máy chủ.
+- **[FIX] Không còn hộp thư trùng khi đăng nhập lại**: cùng một email trên cùng dịch vụ thư luôn là một hộp thư, kể cả khi đăng nhập lại hay chuyển từ mật khẩu sang Đăng nhập Google; các hộp thư đã bị trùng trước đây tự gộp làm một, giữ nguyên thư, thư mục, danh bạ và chữ ký.
+
+### [IMPROVE] VuaHeThong Pro: Làm việc khi mất mạng, tự đồng bộ khi có mạng lại
+
+- **[IMPROVE] Dữ liệu lưu khi mất mạng hiện ngay**: khách hàng, cơ hội, đơn hàng, công việc tạo hoặc sửa qua VuaAI Pro lúc mất mạng được lưu trên máy, tìm thấy ngay trong danh sách với nhãn "(Chờ gửi)".
+- **[FIX] Sửa tiếp bản ghi vừa tạo khi mất mạng**: cập nhật, ghi chú, xác nhận hoặc thêm dòng cho bản ghi vừa tạo lúc mất mạng giờ đều được gửi lên đúng bản ghi khi có mạng lại.
+- **[FIX] Tự đồng bộ chắc chắn khi có mạng lại**: ứng dụng tự thử gửi lại mỗi phút cho tới khi thành công; mạng chập chờn giữa chừng không làm mất hay gửi trùng dữ liệu.
+
+### [NEW] Chụp màn hình: phím tắt toàn hệ thống, mũi tên cong, nét đứt, bo góc và đổi kích thước ảnh
+
+- **[NEW] Mỗi lần mở là một tab mới**: bấm biểu tượng Chụp màn hình bao nhiêu lần thì có bấy nhiêu tab, giống Tài liệu/Bảng tính; mỗi lần chụp bằng phím tắt cũng mở tab riêng chứa ảnh vừa chụp.
+- **[NEW] Phím tắt chụp toàn hệ thống**: ⌃⇧1 hoặc ⇧⌘4 (chụp vùng chọn), ⌃⇧3 hoặc ⇧⌘3 (toàn màn hình), ⌃⇧4 (cửa sổ). Chỉ cần VuaOffice đang chạy — không phải mở tab Chụp màn hình trước. Phím tắt cũ chưa tuỳ chỉnh được tự chuyển sang bộ phím mới. (⇧⌘3/⇧⌘4 cần tắt phím chụp màn hình mặc định của macOS trong Cài đặt hệ thống › Bàn phím › Phím tắt.)
+- **[FIX] Ảnh chụp bị đen khi VuaOffice đang toàn màn hình**: chụp bằng phím tắt không còn ẩn cửa sổ VuaOffice (chụp đúng những gì đang thấy, kể cả VuaOffice); chụp bằng nút trong app thì cửa sổ toàn màn hình được thu về trước khi chụp và trả lại toàn màn hình sau đó, không còn màn hình đen.
+- **[FIX] Phím tắt chụp bị ứng dụng khác giành mất**: nếu một ứng dụng chụp màn hình khác đang giữ cùng tổ hợp phím, VuaOffice báo rõ ngay trong tab Chụp màn hình và trong Cài đặt › Phím tắt, đồng thời tự thử nhận lại phím — tắt phím tắt ở ứng dụng kia là VuaOffice nhận ngay, không cần khởi động lại. Ảnh chụp tự vào tab mới, không phải dán tay.
+- **[NEW] Nét đứt**: nút nét đứt cạnh 3 độ dày nét, áp cho mũi tên, đường thẳng, khung, elip và bút vẽ.
+- **[NEW] Mũi tên / đường thẳng cong**: chọn mũi tên, kéo chấm ở giữa sang ngang để uốn cong; kéo về thẳng hàng là thẳng lại.
+- **[NEW] Hình chữ nhật bo góc**: công cụ riêng cạnh hình chữ nhật góc vuông và hình elip.
+- **[NEW] Chú thích có mũi tên (1 hoặc 2 mũi tên)**: kéo từ chỗ cần chỉ ra chỗ đặt ô, gõ chữ rồi Enter; kéo đầu mũi tên để chỉnh hướng tới đúng chỗ cần chỉ; nhấp đúp vào ô để sửa chữ.
+- **[NEW] Nét gấp khúc**: bấm lần lượt điểm 1, 2, 3, 4, 5…, nhấp đúp hoặc Enter để kết thúc; kéo từng điểm để chỉnh lại; dùng được với nét đứt.
+- **[NEW] Bo góc**: thanh trượt chỉnh bán kính bo tròn 4 góc cho cả ảnh chụp (góc xuất PNG trong suốt) hoặc cho khung/ảnh chèn đang chọn.
+- **[NEW] Đổi kích thước ảnh**: bấm nhãn kích thước `rộng × cao` để đổi theo phần trăm hoặc điểm ảnh, có khoá giữ tỉ lệ; hoàn tác được.
+
 ## [1.0.75] - 2026-12-11
 
 ### [FIX] AI Mail: Mở hộp thư lớn nhanh, không còn treo hay tự thoát
