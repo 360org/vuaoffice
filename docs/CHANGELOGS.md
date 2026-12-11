@@ -5,6 +5,13 @@ Tất cả các thay đổi đáng chú ý đối với dự án whitelabel VuaO
 
 ## [Unreleased]
 
+### [FIX] AI Mail: Đọc tệp .pst ổn định và xuất sao lưu .mbox đầy đủ để chuyển sang hộp thư mới
+
+- **[FIX] Không còn lỗi hiển thị khi mở tệp `.pst`**: Chọn thư trong tệp `.pst` vừa mở không còn làm khung Mail báo "gặp lỗi hiển thị tạm thời".
+- **[IMPROVE] Xuất sao lưu `.mbox` giữ trọn thông tin thư**: Tệp `.mbox` xuất ra giữ đúng ngày gửi gốc, chuỗi hội thoại, trạng thái đã đọc / chưa đọc và tệp đính kèm; nhập vào hộp thư mới không bị dồn thư về "hôm nay", không mất tệp đính kèm và không nhân đôi khi nhập lại.
+- **[IMPROVE] Nhập tệp `.mbox` giữ trạng thái đã đọc**: Thư đã đọc trong tệp sao lưu được nhập vào ở trạng thái đã đọc.
+- **[IMPROVE] Thông báo rõ khi không có thư để xuất**, thay vì tạo tệp rỗng; nhãn **Nhập / Xuất** ghi rõ: mở / nhập `.pst`, `.olm`, `.mbox` và xuất sao lưu ra `.mbox`.
+
 ## [1.0.74] - 2026-12-11
 
 ### [FIX] AI Mail: Thư mục nhận đủ thư và mở tệp .pst ổn định

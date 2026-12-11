@@ -34,9 +34,9 @@ Tất cả các bản phát hành được đóng gói tự động, bảo đả
 
 ---
 
-## 🏢 Trọn bộ 9 phân hệ văn phòng tích hợp
+## 🏢 Trọn bộ 10 phân hệ văn phòng tích hợp
 
-VuaOffice cung cấp không gian làm việc đồng nhất dưới một cửa sổ thông minh với đầy đủ 9 phân hệ chuyên sâu:
+VuaOffice cung cấp không gian làm việc đồng nhất dưới một cửa sổ thông minh với đầy đủ 10 phân hệ chuyên sâu:
 
 ```
 VuaOffice Suite
@@ -48,7 +48,9 @@ VuaOffice Suite
 ├── 🌐 VuaOffice HTML         → Soạn thảo mã nguồn HTML5/CSS3 với CodeMirror 6, xem trước thời gian thực (Live Preview) và sinh mã AI.
 ├── ✉️ VuaOffice Mail         → Quản lý Hộp thư điện tử (IMAP/SMTP) và Lịch làm việc đa tài khoản, bảo mật cao thay thế Outlook 365.
 ├── 📸 VuaOffice Screenshots  → Chụp màn hình đa chế độ, biên tập đồ họa vector chuyên nghiệp và Trợ lý AI nhận diện thị giác.
-└── 🧠 VuaOffice Native AI    → Động cơ Trợ lý AI trung tâm (VuaAI Pro), tự động hóa tác vụ đa ứng dụng và kết nối Egress Tunnel.
+├── 🧩 VuaOffice Whiteboard   → Bảng trắng vô hạn để phác thảo ý tưởng, vẽ sơ đồ và brainstorm cùng Trợ lý AI (.whiteboard).
+├── 🏢 VuaHeThong Pro (ERP)   → Hệ thống quản trị doanh nghiệp VuaHeThong (bán hàng, CRM, kho, kế toán, nhân sự) mở ngay trong VuaOffice, gói PRO.
+└── 🧠 Nền tảng Native AI     → Động cơ Trợ lý AI trung tâm (VuaAI Pro), tự động hóa tác vụ đa ứng dụng và kết nối Egress Tunnel.
 ```
 
 ---
@@ -109,7 +111,7 @@ VuaOffice cung cấp sẵn máy chủ MCP nội bộ:
 
 <details>
 <summary><b>1. VuaOffice có miễn phí không?</b></summary>
-Có. VuaOffice được phát hành miễn phí cho người dùng cá nhân và doanh nghiệp. Người dùng có thể sử dụng trọn vẹn toàn bộ 9 phân hệ văn phòng mà không bị giới hạn tính năng soạn thảo.
+Có. VuaOffice được phát hành miễn phí cho người dùng cá nhân và doanh nghiệp. Người dùng có thể sử dụng trọn vẹn toàn bộ 10 phân hệ văn phòng mà không bị giới hạn tính năng soạn thảo.
 </details>
 
 <details>

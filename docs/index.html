@@ -430,6 +430,14 @@
         grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
         gap: 24px;
       }
+      .app-card-wide {
+        grid-column: span 2;
+      }
+      @media (max-width: 760px) {
+        .app-card-wide {
+          grid-column: auto;
+        }
+      }
       .app-card {
         background: var(--bg-card);
         border: 1px solid var(--border);
@@ -1067,7 +1075,7 @@
         </a>
         <nav>
           <ul>
-            <li><a href="#apps">9 Phân Hệ</a></li>
+            <li><a href="#apps">10 Phân Hệ</a></li>
             <li><a href="#compare">So Sánh</a></li>
             <li><a href="#changelog">Cập Nhật</a></li>
             <li><a href="#download">Tải Cài Đặt</a></li>
@@ -1236,7 +1244,7 @@
     <section id="apps">
       <div class="container">
         <div class="section-head">
-          <h2>Bộ 9 Phân Hệ & Công Nghệ Văn Phòng Đột Phá</h2>
+          <h2>Bộ 10 Phân Hệ & Công Nghệ Văn Phòng Đột Phá</h2>
           <p>
             Hệ sinh thái toàn năng đáp ứng trọn vẹn mọi nghiệp vụ văn phòng, quản lý doanh nghiệp,
             lập trình web và thiết kế nội dung.
@@ -1631,9 +1639,104 @@
             </ul>
           </div>
 
-          <!-- 9. Native AI Agentic -->
+          <!-- 9. AI Whiteboard -->
+          <div class="app-card">
+            <div class="app-icon-wrap" style="background: rgba(234, 179, 8, 0.15); color: #eab308">
+              <!-- Whiteboard SVG Icon -->
+              <svg
+                width="28"
+                height="28"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="2" y="3" width="20" height="14" rx="2" />
+                <path d="M7 21l5-4 5 4" />
+                <path d="M6 12l3-3 3 2 5-5" />
+              </svg>
+            </div>
+            <span class="tag">Bảng Trắng Vô Hạn & Brainstorm AI</span>
+            <h3>9. Bảng Trắng AI Whiteboard</h3>
+            <p>
+              Không gian phác thảo ý tưởng, vẽ sơ đồ và họp brainstorm trên bảng trắng vô hạn, có
+              Trợ lý AI cùng sắp xếp ý tưởng.
+            </p>
+            <ul class="app-features">
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                Ghi chú dán, khung nhóm, hình khối, mũi tên, bút vẽ tay, chữ, bình luận và chèn ảnh trên mặt bảng vô hạn.
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                Trợ lý AI biến một yêu cầu thành bảng ý tưởng hoàn chỉnh, tự chia nhóm và xếp ghi chú gọn gàng.
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                Lưu thành tệp .whiteboard để mở lại và chỉnh tiếp, xuất ảnh PNG hoặc SVG để chia sẻ.
+              </li>
+            </ul>
+          </div>
+
+          <!-- 10. VuaHeThong Pro (ERP) -->
+          <div class="app-card">
+            <div class="app-icon-wrap" style="background: rgba(37, 99, 235, 0.15); color: #3b82f6">
+              <!-- ERP SVG Icon -->
+              <svg
+                width="28"
+                height="28"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                <rect x="14" y="14" width="7" height="7" rx="1.5" />
+              </svg>
+            </div>
+            <span class="tag">Quản Trị Doanh Nghiệp · Gói PRO</span>
+            <h3>10. VuaHeThong Pro (ERP)</h3>
+            <p>
+              Mở hệ thống quản trị doanh nghiệp VuaHeThong ngay trong VuaOffice, làm việc cùng tài
+              liệu văn phòng trên một cửa sổ.
+            </p>
+            <ul class="app-features">
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                Bán hàng, CRM, kho vận, kế toán và nhân sự của doanh nghiệp mở thành một thẻ làm việc ngay cạnh tài liệu.
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                Đăng nhập một lần bằng tài khoản VuaOffice, không phải nhập lại mật khẩu khi chuyển qua lại.
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                Menu hệ thống VuaHeThong nằm sẵn trên thanh công cụ, điều hướng nhanh giữa các nghiệp vụ.
+              </li>
+            </ul>
+          </div>
+
+          <!-- Nền tảng: Native AI Agentic (chạy chung cho cả 10 phân hệ) -->
           <div
-            class="app-card"
+            class="app-card app-card-wide"
             style="
               border-color: rgba(56, 189, 248, 0.4);
               background: linear-gradient(180deg, #131b2e 0%, #17243d 100%);
@@ -1663,9 +1766,9 @@
               </svg>
             </div>
             <span class="tag" style="background: rgba(56, 189, 248, 0.25); color: #38bdf8"
-              >Bộ Não Trung Tâm</span
+              >Bộ Não Chung Cho Cả 10 Phân Hệ</span
             >
-            <h3>9. Trợ Lý Native AI Agentic</h3>
+            <h3>Nền Tảng Trợ Lý Native AI Agentic</h3>
             <p>
               Động cơ AI tự động hóa kết nối trực tiếp vào từng ứng dụng, biến thao tác phức tạp
               thành vài giây thực thi.
@@ -3373,7 +3476,7 @@
             </p>
           </div>
           <div class="footer-links">
-            <a href="#apps">9 Phân Hệ Cốt Lõi</a>
+            <a href="#apps">10 Phân Hệ Cốt Lõi</a>
             <a href="#community">Cộng Đồng & Hỗ Trợ 24/7</a>
             <a
               href="https://www.facebook.com/groups/vuaoffice"
