@@ -76,7 +76,7 @@
             "alternateName": ["360 Office Suite", "Vua Office", "VuaOffice AI"],
             "operatingSystem": "Windows 10, Windows 11, macOS 12+, Linux (Ubuntu, Debian, Fedora)",
             "applicationCategory": "BusinessApplication, OfficeApplication",
-            "softwareVersion": "1.0.74",
+            "softwareVersion": "1.0.75",
             "offers": {
               "@type": "Offer",
               "price": "0",
@@ -117,16 +117,86 @@
             "@type": "FAQPage",
             "@id": "https://vuaoffice.com/#faq-schema",
             "mainEntity": [
-              {"@type": "Question", "name": "VuaOffice có thực sự miễn phí trọn đời không?", "acceptedAnswer": {"@type": "Answer", "text": "Đúng như vậy. VuaOffice được bảo trợ bởi 360 CORP và phát hành hoàn toàn miễn phí cho cộng đồng người dùng Việt Nam. Bạn không phải trả phí đăng ký, mua mã kích hoạt hay phí duy trì định kỳ nào, và tệp xuất ra không có watermark."}},
-              {"@type": "Question", "name": "Máy tính của tôi có cài được VuaOffice không?", "acceptedAnswer": {"@type": "Answer", "text": "VuaOffice chạy trên macOS 11 trở lên (cả chip Apple M1/M2/M3/M4 và chip Intel), Windows 10 và Windows 11 (64-bit và ARM), cùng các bản Linux phổ biến như Ubuntu, Debian qua gói .deb hoặc tệp AppImage."}},
-              {"@type": "Question", "name": "Mở tệp .docx và .xlsx tạo từ Microsoft Office có bị lệch định dạng không?", "acceptedAnswer": {"@type": "Answer", "text": "Không. VuaOffice đọc và ghi đúng chuẩn định dạng Word, Excel, PowerPoint, giữ nguyên phông chữ tiếng Việt, bảng biểu, công thức và bố cục trang gốc. Phần nội dung bạn không sửa được giữ nguyên khi lưu lại."}},
-              {"@type": "Question", "name": "Doanh nghiệp có thể cài đặt VuaOffice hàng loạt được không?", "acceptedAnswer": {"@type": "Answer", "text": "Được. Doanh nghiệp tự do tải và cài đặt cho toàn bộ máy trạm của nhân viên mà không phải lo rủi ro pháp lý hay thanh tra bản quyền phần mềm văn phòng."}},
-              {"@type": "Question", "name": "Dữ liệu tài liệu của tôi có được bảo mật an toàn không?", "acceptedAnswer": {"@type": "Answer", "text": "Mọi tệp đều được mở, chỉnh sửa và lưu ngay trên máy tính của bạn. Ứng dụng không tự gửi nội dung tài liệu lên máy chủ. Chỉ khi bạn chủ động nhờ Trợ lý AI xử lý thì phần nội dung đó mới được gửi đi, và 360 CORP cam kết không dùng dữ liệu này để huấn luyện AI."}},
-              {"@type": "Question", "name": "Tôi có thể dùng AI như thế nào trong VuaOffice?", "acceptedAnswer": {"@type": "Answer", "text": "Trợ lý AI có sẵn trong mọi phân hệ: soạn và sửa văn bản, lập công thức bảng tính, dựng slide từ tài liệu, hỏi đáp trên PDF, tóm tắt email và dựng bảng ý tưởng. Bạn chỉ cần đăng nhập tài khoản VuaOffice là dùng được. Người dùng nâng cao có thể tự điền API Key riêng (OpenAI, Claude, DeepSeek...) trong phần Cài đặt."}},
-              {"@type": "Question", "name": "Không có mạng Internet thì có dùng được không?", "acceptedAnswer": {"@type": "Answer", "text": "Được. Toàn bộ việc soạn thảo văn bản, bảng tính, trình chiếu, PDF, Markdown, HTML và Whiteboard đều chạy ngoại tuyến. Chỉ Trợ lý AI, đồng bộ email và VuaHeThong Pro mới cần kết nối mạng."}},
-              {"@type": "Question", "name": "Tôi có chuyển được hộp thư cũ sang VuaOffice Mail không?", "acceptedAnswer": {"@type": "Answer", "text": "Có. VuaOffice Mail mở trực tiếp tệp hộp thư lưu trữ .pst, .olm và .mbox, kể cả tệp dung lượng hàng chục GB. Bạn cũng có thể thêm nhiều tài khoản email (Gmail, Microsoft, email tên miền riêng) và quản lý chung một nơi."}},
-              {"@type": "Question", "name": "VuaHeThong Pro là gì, có tính phí không?", "acceptedAnswer": {"@type": "Answer", "text": "VuaHeThong Pro mở hệ thống quản trị doanh nghiệp VuaHeThong (bán hàng, CRM, kho vận, kế toán, nhân sự) ngay trong VuaOffice. Phân hệ này dành cho doanh nghiệp đã đăng ký gói VuaHeThong Pro. Chín phân hệ văn phòng còn lại luôn miễn phí."}},
-              {"@type": "Question", "name": "Làm sao để cập nhật phiên bản mới và nhận hỗ trợ kỹ thuật?", "acceptedAnswer": {"@type": "Answer", "text": "VuaOffice tự kiểm tra và thông báo khi có phiên bản mới, bạn chỉ cần bấm cài đặt. Khi cần hỗ trợ, hãy tham gia Nhóm Facebook VuaOffice để được đội ngũ kỹ thuật giải đáp, hoặc xem video hướng dẫn trên kênh YouTube @vuahethong."}}
+              {
+                "@type": "Question",
+                "name": "VuaOffice có thực sự miễn phí trọn đời không?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Đúng như vậy. VuaOffice được bảo trợ bởi 360 CORP và phát hành hoàn toàn miễn phí cho cộng đồng người dùng Việt Nam. Bạn không phải trả phí đăng ký, mua mã kích hoạt hay phí duy trì định kỳ nào, và tệp xuất ra không có watermark."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Máy tính của tôi có cài được VuaOffice không?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "VuaOffice chạy trên macOS 11 trở lên (cả chip Apple M1/M2/M3/M4 và chip Intel), Windows 10 và Windows 11 (64-bit và ARM), cùng các bản Linux phổ biến như Ubuntu, Debian qua gói .deb hoặc tệp AppImage."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Mở tệp .docx và .xlsx tạo từ Microsoft Office có bị lệch định dạng không?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Không. VuaOffice đọc và ghi đúng chuẩn định dạng Word, Excel, PowerPoint, giữ nguyên phông chữ tiếng Việt, bảng biểu, công thức và bố cục trang gốc. Phần nội dung bạn không sửa được giữ nguyên khi lưu lại."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Doanh nghiệp có thể cài đặt VuaOffice hàng loạt được không?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Được. Doanh nghiệp tự do tải và cài đặt cho toàn bộ máy trạm của nhân viên mà không phải lo rủi ro pháp lý hay thanh tra bản quyền phần mềm văn phòng."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Dữ liệu tài liệu của tôi có được bảo mật an toàn không?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Mọi tệp đều được mở, chỉnh sửa và lưu ngay trên máy tính của bạn. Ứng dụng không tự gửi nội dung tài liệu lên máy chủ. Chỉ khi bạn chủ động nhờ Trợ lý AI xử lý thì phần nội dung đó mới được gửi đi, và 360 CORP cam kết không dùng dữ liệu này để huấn luyện AI."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Tôi có thể dùng AI như thế nào trong VuaOffice?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Trợ lý AI có sẵn trong mọi phân hệ: soạn và sửa văn bản, lập công thức bảng tính, dựng slide từ tài liệu, hỏi đáp trên PDF, tóm tắt email và dựng bảng ý tưởng. Bạn chỉ cần đăng nhập tài khoản VuaOffice là dùng được. Người dùng nâng cao có thể tự điền API Key riêng (OpenAI, Claude, DeepSeek...) trong phần Cài đặt."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Không có mạng Internet thì có dùng được không?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Được. Toàn bộ việc soạn thảo văn bản, bảng tính, trình chiếu, PDF, Markdown, HTML và Whiteboard đều chạy ngoại tuyến. Chỉ Trợ lý AI, đồng bộ email và VuaHeThong Pro mới cần kết nối mạng."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Tôi có chuyển được hộp thư cũ sang VuaOffice Mail không?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Có. VuaOffice Mail mở trực tiếp tệp hộp thư lưu trữ .pst, .olm và .mbox, kể cả tệp dung lượng hàng chục GB. Bạn cũng có thể thêm nhiều tài khoản email (Gmail, Microsoft, email tên miền riêng) và quản lý chung một nơi."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "VuaHeThong Pro là gì, có tính phí không?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "VuaHeThong Pro mở hệ thống quản trị doanh nghiệp VuaHeThong (bán hàng, CRM, kho vận, kế toán, nhân sự) ngay trong VuaOffice. Phân hệ này dành cho doanh nghiệp đã đăng ký gói VuaHeThong Pro. Chín phân hệ văn phòng còn lại luôn miễn phí."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Làm sao để cập nhật phiên bản mới và nhận hỗ trợ kỹ thuật?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "VuaOffice tự kiểm tra và thông báo khi có phiên bản mới, bạn chỉ cần bấm cài đặt. Khi cần hỗ trợ, hãy tham gia Nhóm Facebook VuaOffice để được đội ngũ kỹ thuật giải đáp, hoặc xem video hướng dẫn trên kênh YouTube @vuahethong."
+                }
+              }
             ]
           }
         ]
@@ -1057,7 +1127,7 @@
   <body>
     <!-- Top Announcement Bar -->
     <div class="top-bar">
-      ⚡ <strong>VuaOffice <span id="top-bar-version">v1.0.74</span> đã ra mắt:</strong> AI Mail nhận đủ thư ở Thư rác, Thư đã gửi và mọi thư mục bạn tự tạo, đồng thời mở tệp hộp thư lưu trữ .pst ổn định không còn lỗi màn hình trắng. <a href="#changelog">Khám phá tính năng mới &rarr;</a>
+      ⚡ <strong>VuaOffice <span id="top-bar-version">v1.0.75</span> đã ra mắt:</strong> AI Mail mở hộp thư lớn chỉ trong vài giây, không còn treo hay tự thoát; thư mới không còn bị sót; VuaHeThong Pro xem ảnh và popup không bị che khuất. <a href="#changelog">Khám phá tính năng mới &rarr;</a>
     </div>
 
     <!-- Header -->
@@ -1251,7 +1321,15 @@
         <div class="app-grid">
           <!-- 1. Docs -->
           <div class="app-card">
-            <div class="app-icon-wrap"><img src="assets/apps/docx.svg" alt="Biểu tượng Word" width="52" height="52" loading="lazy" /></div>
+            <div class="app-icon-wrap">
+              <img
+                src="assets/apps/docx.svg"
+                alt="Biểu tượng Word"
+                width="52"
+                height="52"
+                loading="lazy"
+              />
+            </div>
             <span class="tag">Thay thế Microsoft Word</span>
             <h3>1. Soạn Thảo Văn Bản Docs</h3>
             <p>
@@ -1282,7 +1360,15 @@
 
           <!-- 2. Sheets -->
           <div class="app-card">
-            <div class="app-icon-wrap"><img src="assets/apps/xlsx.svg" alt="Biểu tượng Excel" width="52" height="52" loading="lazy" /></div>
+            <div class="app-icon-wrap">
+              <img
+                src="assets/apps/xlsx.svg"
+                alt="Biểu tượng Excel"
+                width="52"
+                height="52"
+                loading="lazy"
+              />
+            </div>
             <span class="tag">Thay thế Microsoft Excel</span>
             <h3>2. Bảng Tính Thông Minh Sheets</h3>
             <p>
@@ -1313,7 +1399,15 @@
 
           <!-- 3. Slides -->
           <div class="app-card">
-            <div class="app-icon-wrap"><img src="assets/apps/pptx.svg" alt="Biểu tượng PowerPoint" width="52" height="52" loading="lazy" /></div>
+            <div class="app-icon-wrap">
+              <img
+                src="assets/apps/pptx.svg"
+                alt="Biểu tượng PowerPoint"
+                width="52"
+                height="52"
+                loading="lazy"
+              />
+            </div>
             <span class="tag">Thay thế Microsoft PowerPoint</span>
             <h3>3. Trình Chiếu Đồ Họa Slides</h3>
             <p>
@@ -1344,7 +1438,15 @@
 
           <!-- 4. PDF Studio -->
           <div class="app-card">
-            <div class="app-icon-wrap"><img src="assets/apps/pdf.svg" alt="Biểu tượng PDF" width="52" height="52" loading="lazy" /></div>
+            <div class="app-icon-wrap">
+              <img
+                src="assets/apps/pdf.svg"
+                alt="Biểu tượng PDF"
+                width="52"
+                height="52"
+                loading="lazy"
+              />
+            </div>
             <span class="tag">Chỉnh Sửa PDF Trực Tiếp</span>
             <h3>4. PDF Studio Không Watermark</h3>
             <p>
@@ -1375,7 +1477,15 @@
 
           <!-- 5. Markdown -->
           <div class="app-card">
-            <div class="app-icon-wrap"><img src="assets/apps/md.svg" alt="Biểu tượng Markdown" width="52" height="52" loading="lazy" /></div>
+            <div class="app-icon-wrap">
+              <img
+                src="assets/apps/md.svg"
+                alt="Biểu tượng Markdown"
+                width="52"
+                height="52"
+                loading="lazy"
+              />
+            </div>
             <span class="tag">Biên Tập Kỹ Thuật</span>
             <h3>5. Soạn Thảo Markdown (Định dạng AI)</h3>
             <p>
@@ -1406,7 +1516,15 @@
 
           <!-- 6. HTML Editor -->
           <div class="app-card">
-            <div class="app-icon-wrap"><img src="assets/apps/html.svg" alt="Biểu tượng HTML" width="52" height="52" loading="lazy" /></div>
+            <div class="app-icon-wrap">
+              <img
+                src="assets/apps/html.svg"
+                alt="Biểu tượng HTML"
+                width="52"
+                height="52"
+                loading="lazy"
+              />
+            </div>
             <span class="tag">Biên Tập HTML5 & Web Sandbox</span>
             <h3>6. Soạn Thảo Web & Trang HTML</h3>
             <p>
@@ -1440,7 +1558,15 @@
 
           <!-- 7. Mail & Calendar -->
           <div class="app-card">
-            <div class="app-icon-wrap"><img src="assets/apps/mail.svg" alt="Biểu tượng Mail" width="52" height="52" loading="lazy" /></div>
+            <div class="app-icon-wrap">
+              <img
+                src="assets/apps/mail.svg"
+                alt="Biểu tượng Mail"
+                width="52"
+                height="52"
+                loading="lazy"
+              />
+            </div>
             <span class="tag">Thay Thế Microsoft Outlook</span>
             <h3>7. Thư Điện Tử & Lịch Mail</h3>
             <p>
@@ -1471,7 +1597,15 @@
 
           <!-- 8. Screenshots & Photo Editor -->
           <div class="app-card">
-            <div class="app-icon-wrap"><img src="assets/apps/screenshots.svg" alt="Biểu tượng Screenshots" width="52" height="52" loading="lazy" /></div>
+            <div class="app-icon-wrap">
+              <img
+                src="assets/apps/screenshots.svg"
+                alt="Biểu tượng Screenshots"
+                width="52"
+                height="52"
+                loading="lazy"
+              />
+            </div>
             <span class="tag">Chụp & Chú Thích Ảnh Vector AI</span>
             <h3>8. Chụp Màn Hình & Biên Tập Ảnh AI</h3>
             <p>
@@ -1505,7 +1639,15 @@
 
           <!-- 9. AI Whiteboard -->
           <div class="app-card">
-            <div class="app-icon-wrap"><img src="assets/apps/whiteboard.svg" alt="Biểu tượng Whiteboard" width="52" height="52" loading="lazy" /></div>
+            <div class="app-icon-wrap">
+              <img
+                src="assets/apps/whiteboard.svg"
+                alt="Biểu tượng Whiteboard"
+                width="52"
+                height="52"
+                loading="lazy"
+              />
+            </div>
             <span class="tag">Bảng Trắng Vô Hạn & Brainstorm AI</span>
             <h3>9. Bảng Trắng AI Whiteboard</h3>
             <p>
@@ -1517,13 +1659,15 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
-                Ghi chú dán, khung nhóm, hình khối, mũi tên, bút vẽ tay, chữ, bình luận và chèn ảnh trên mặt bảng vô hạn.
+                Ghi chú dán, khung nhóm, hình khối, mũi tên, bút vẽ tay, chữ, bình luận và chèn ảnh
+                trên mặt bảng vô hạn.
               </li>
               <li>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
-                Trợ lý AI biến một yêu cầu thành bảng ý tưởng hoàn chỉnh, tự chia nhóm và xếp ghi chú gọn gàng.
+                Trợ lý AI biến một yêu cầu thành bảng ý tưởng hoàn chỉnh, tự chia nhóm và xếp ghi
+                chú gọn gàng.
               </li>
               <li>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
@@ -1536,7 +1680,15 @@
 
           <!-- 10. VuaHeThong Pro -->
           <div class="app-card">
-            <div class="app-icon-wrap"><img src="assets/apps/erp.svg" alt="Biểu tượng VuaHeThong Pro" width="52" height="52" loading="lazy" /></div>
+            <div class="app-icon-wrap">
+              <img
+                src="assets/apps/erp.svg"
+                alt="Biểu tượng VuaHeThong Pro"
+                width="52"
+                height="52"
+                loading="lazy"
+              />
+            </div>
             <span class="tag">Quản Trị Doanh Nghiệp · Gói PRO</span>
             <h3>10. VuaHeThong Pro</h3>
             <p>
@@ -1548,19 +1700,22 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
-                Bán hàng, CRM, kho vận, kế toán và nhân sự của doanh nghiệp mở thành một thẻ làm việc ngay cạnh tài liệu.
+                Bán hàng, CRM, kho vận, kế toán và nhân sự của doanh nghiệp mở thành một thẻ làm
+                việc ngay cạnh tài liệu.
               </li>
               <li>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
-                Đăng nhập một lần bằng tài khoản VuaOffice, không phải nhập lại mật khẩu khi chuyển qua lại.
+                Đăng nhập một lần bằng tài khoản VuaOffice, không phải nhập lại mật khẩu khi chuyển
+                qua lại.
               </li>
               <li>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
-                Menu hệ thống VuaHeThong nằm sẵn trên thanh công cụ, điều hướng nhanh giữa các nghiệp vụ.
+                Menu hệ thống VuaHeThong nằm sẵn trên thanh công cụ, điều hướng nhanh giữa các
+                nghiệp vụ.
               </li>
             </ul>
           </div>
@@ -1573,27 +1728,37 @@
               background: linear-gradient(180deg, #131b2e 0%, #17243d 100%);
             "
           >
-            <div class="app-icon-wrap"><img src="assets/apps/ai.svg" alt="Biểu tượng Trợ lý AI" width="52" height="52" loading="lazy" /></div>
+            <div class="app-icon-wrap">
+              <img
+                src="assets/apps/ai.svg"
+                alt="Biểu tượng Trợ lý AI"
+                width="52"
+                height="52"
+                loading="lazy"
+              />
+            </div>
             <span class="tag" style="background: rgba(56, 189, 248, 0.25); color: #38bdf8"
               >Bộ Não Chung Cho Cả 10 Phân Hệ</span
             >
             <h3>Nền Tảng Trợ Lý Native AI Agentic</h3>
             <p>
-              Trợ lý AI có mặt sẵn trong mọi phân hệ, hiểu đúng tài liệu bạn đang mở và làm thay những
-              việc tốn thời gian chỉ bằng một câu yêu cầu tiếng Việt.
+              Trợ lý AI có mặt sẵn trong mọi phân hệ, hiểu đúng tài liệu bạn đang mở và làm thay
+              những việc tốn thời gian chỉ bằng một câu yêu cầu tiếng Việt.
             </p>
             <ul class="app-features app-features-2col">
               <li>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
-                Soạn và sửa văn bản theo yêu cầu: viết hợp đồng, tóm tắt, đổi giọng văn, sửa lỗi chính tả từng đoạn mà không xô lệch bố cục.
+                Soạn và sửa văn bản theo yêu cầu: viết hợp đồng, tóm tắt, đổi giọng văn, sửa lỗi
+                chính tả từng đoạn mà không xô lệch bố cục.
               </li>
               <li>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
-                Bảng tính tự lập công thức, tạo Pivot Table và biểu đồ, giải thích số liệu bằng lời dễ hiểu.
+                Bảng tính tự lập công thức, tạo Pivot Table và biểu đồ, giải thích số liệu bằng lời
+                dễ hiểu.
               </li>
               <li>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
@@ -1611,25 +1776,29 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
-                Tóm tắt chuỗi email dài và soạn sẵn thư trả lời; dựng bảng ý tưởng trên Whiteboard từ một câu yêu cầu.
+                Tóm tắt chuỗi email dài và soạn sẵn thư trả lời; dựng bảng ý tưởng trên Whiteboard
+                từ một câu yêu cầu.
               </li>
               <li>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
-                Kéo thả tài liệu, hình ảnh vào khung chat để AI đọc và xử lý ngay trong ứng dụng đang mở.
+                Kéo thả tài liệu, hình ảnh vào khung chat để AI đọc và xử lý ngay trong ứng dụng
+                đang mở.
               </li>
               <li>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
-                Dùng ngay với tài khoản VuaOffice, không cần cài đặt; người dùng nâng cao có thể tự điền API Key riêng.
+                Dùng ngay với tài khoản VuaOffice, không cần cài đặt; người dùng nâng cao có thể tự
+                điền API Key riêng.
               </li>
               <li>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
-                Cam kết không dùng tài liệu của bạn để huấn luyện AI; khi không gọi AI, tài liệu luôn nằm trên máy.
+                Cam kết không dùng tài liệu của bạn để huấn luyện AI; khi không gọi AI, tài liệu
+                luôn nằm trên máy.
               </li>
             </ul>
           </div>
@@ -1912,16 +2081,36 @@
         </div>
 
         <div class="timeline">
-        <!-- v1.0.74 -->
+        <!-- v1.0.75 -->
         <div class="timeline-item">
           <div class="timeline-header">
             <span class="timeline-ver">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
-              Phiên bản v1.0.71 – v1.0.74 (Mới nhất)
+              Phiên bản v1.0.71 – v1.0.75 (Mới nhất)
             </span>
             <span class="timeline-date">11/12/2026</span>
           </div>
           <ul>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong>Mở hộp thư lớn không còn treo:</strong> Hộp thư có hàng nghìn thư chứa ảnh (trên 1 GB) giờ mở trong vài giây. Nội dung thư chỉ được nạp khi bạn mở thư, nên Mail chạy nhẹ và không còn tự thoát.</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong>Thư mới không còn bị sót:</strong> Thư mới vào Hộp thư đến được nhận đầy đủ, kể cả khi đến nhiều thư cùng lúc; hai hộp thư cùng tên miền công ty không còn lẫn thư của nhau. Lần mở đầu sau khi cập nhật, Mail tự tải bù thư bị sót.</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong>Hiện tên hộp thư dễ nhận biết:</strong> Danh sách thư và khung đọc hiện tên hộp thư bạn đã đặt thay cho địa chỉ email; di chuột vào vẫn thấy đủ email.</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong>Xuất sao lưu .mbox đầy đủ:</strong> Tệp .mbox xuất ra giữ đúng ngày gửi, chuỗi hội thoại, trạng thái đã đọc và tệp đính kèm để chuyển sang hộp thư mới.</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong>VuaHeThong Pro: xem ảnh và popup trọn vẹn:</strong> Trình xem ảnh, hộp thoại và menu tự căn vào vùng trống, không còn bị thanh công cụ hay bảng VuaAI Pro che; kéo đổi độ rộng bảng VuaAI Pro mượt mà.</span>
+            </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
               <span><strong>Thư mục nhận đủ thư:</strong> Khắc phục lỗi thư đã tải về nhưng không hiện trong Thư rác, Thư đã gửi và các thư mục bạn tự tạo. Thư bị lẫn vào Hộp thư đến từ một thư mục con khác được tự động trả về đúng chỗ.</span>
@@ -2124,7 +2313,7 @@
 
         <div style="text-align: center; margin-top: 36px;">
           <a href="changelog.html" class="btn-main" style="display: inline-flex; padding: 12px 28px; font-size: 15px;">
-            Xem toàn bộ lịch sử cập nhật (42 phiên bản) →
+            Xem toàn bộ lịch sử cập nhật (43 phiên bản) →
           </a>
         </div>
       </div>
@@ -2225,8 +2414,24 @@
             <div>
               <div class="dl-icon-wrap" style="color: #10b981">
                 <svg width="32" height="32" viewBox="0 0 24 24" role="img" aria-label="Linux">
-                  <ellipse cx="12" cy="15.2" rx="6.3" ry="7" fill="#111827" stroke="#e5e7eb" stroke-width="0.6" />
-                  <ellipse cx="12" cy="6.8" rx="4.3" ry="4.8" fill="#111827" stroke="#e5e7eb" stroke-width="0.6" />
+                  <ellipse
+                    cx="12"
+                    cy="15.2"
+                    rx="6.3"
+                    ry="7"
+                    fill="#111827"
+                    stroke="#e5e7eb"
+                    stroke-width="0.6"
+                  />
+                  <ellipse
+                    cx="12"
+                    cy="6.8"
+                    rx="4.3"
+                    ry="4.8"
+                    fill="#111827"
+                    stroke="#e5e7eb"
+                    stroke-width="0.6"
+                  />
                   <ellipse cx="12" cy="16" rx="4" ry="5.3" fill="#f9fafb" />
                   <ellipse cx="10.5" cy="6.2" rx="1.1" ry="1.4" fill="#f9fafb" />
                   <ellipse cx="13.5" cy="6.2" rx="1.1" ry="1.4" fill="#f9fafb" />
@@ -2794,54 +2999,57 @@
           <details open>
             <summary>VuaOffice có thực sự miễn phí trọn đời không?</summary>
             <p>
-              <strong>Đúng như vậy.</strong> VuaOffice được bảo trợ bởi 360 CORP và phát hành hoàn toàn
-              miễn phí cho cộng đồng người dùng Việt Nam. Bạn không phải trả phí đăng ký, mua mã kích hoạt
-              hay phí duy trì định kỳ nào, và tệp xuất ra không có watermark.
+              <strong>Đúng như vậy.</strong> VuaOffice được bảo trợ bởi 360 CORP và phát hành hoàn
+              toàn miễn phí cho cộng đồng người dùng Việt Nam. Bạn không phải trả phí đăng ký, mua
+              mã kích hoạt hay phí duy trì định kỳ nào, và tệp xuất ra không có watermark.
             </p>
           </details>
 
           <details>
             <summary>Máy tính của tôi có cài được VuaOffice không?</summary>
             <p>
-              VuaOffice chạy trên macOS 11 trở lên (cả chip Apple M1/M2/M3/M4 và chip Intel), Windows 10
-              và Windows 11 (64-bit và ARM), cùng các bản Linux phổ biến như Ubuntu, Debian qua gói .deb
-              hoặc tệp AppImage.
+              VuaOffice chạy trên macOS 11 trở lên (cả chip Apple M1/M2/M3/M4 và chip Intel),
+              Windows 10 và Windows 11 (64-bit và ARM), cùng các bản Linux phổ biến như Ubuntu,
+              Debian qua gói .deb hoặc tệp AppImage.
             </p>
           </details>
 
           <details>
-            <summary>Mở tệp .docx và .xlsx tạo từ Microsoft Office có bị lệch định dạng không?</summary>
+            <summary>
+              Mở tệp .docx và .xlsx tạo từ Microsoft Office có bị lệch định dạng không?
+            </summary>
             <p>
-              Không. VuaOffice đọc và ghi đúng chuẩn định dạng Word, Excel, PowerPoint, giữ nguyên phông
-              chữ tiếng Việt, bảng biểu, công thức và bố cục trang gốc. Phần nội dung bạn không sửa được
-              giữ nguyên khi lưu lại.
+              Không. VuaOffice đọc và ghi đúng chuẩn định dạng Word, Excel, PowerPoint, giữ nguyên
+              phông chữ tiếng Việt, bảng biểu, công thức và bố cục trang gốc. Phần nội dung bạn
+              không sửa được giữ nguyên khi lưu lại.
             </p>
           </details>
 
           <details>
             <summary>Doanh nghiệp có thể cài đặt VuaOffice hàng loạt được không?</summary>
             <p>
-              Được. Doanh nghiệp tự do tải và cài đặt cho toàn bộ máy trạm của nhân viên mà không phải lo
-              rủi ro pháp lý hay thanh tra bản quyền phần mềm văn phòng.
+              Được. Doanh nghiệp tự do tải và cài đặt cho toàn bộ máy trạm của nhân viên mà không
+              phải lo rủi ro pháp lý hay thanh tra bản quyền phần mềm văn phòng.
             </p>
           </details>
 
           <details>
             <summary>Dữ liệu tài liệu của tôi có được bảo mật an toàn không?</summary>
             <p>
-              Mọi tệp đều được mở, chỉnh sửa và lưu ngay trên máy tính của bạn. Ứng dụng không tự gửi nội
-              dung tài liệu lên máy chủ. Chỉ khi bạn chủ động nhờ Trợ lý AI xử lý thì phần nội dung đó mới
-              được gửi đi, và 360 CORP cam kết không dùng dữ liệu này để huấn luyện AI.
+              Mọi tệp đều được mở, chỉnh sửa và lưu ngay trên máy tính của bạn. Ứng dụng không tự
+              gửi nội dung tài liệu lên máy chủ. Chỉ khi bạn chủ động nhờ Trợ lý AI xử lý thì phần
+              nội dung đó mới được gửi đi, và 360 CORP cam kết không dùng dữ liệu này để huấn luyện
+              AI.
             </p>
           </details>
 
           <details>
             <summary>Tôi có thể dùng AI như thế nào trong VuaOffice?</summary>
             <p>
-              Trợ lý AI có sẵn trong mọi phân hệ: soạn và sửa văn bản, lập công thức bảng tính, dựng slide
-              từ tài liệu, hỏi đáp trên PDF, tóm tắt email và dựng bảng ý tưởng. Bạn chỉ cần đăng nhập tài
-              khoản VuaOffice là dùng được. Người dùng nâng cao có thể tự điền API Key riêng (OpenAI,
-              Claude, DeepSeek...) trong phần Cài đặt.
+              Trợ lý AI có sẵn trong mọi phân hệ: soạn và sửa văn bản, lập công thức bảng tính, dựng
+              slide từ tài liệu, hỏi đáp trên PDF, tóm tắt email và dựng bảng ý tưởng. Bạn chỉ cần
+              đăng nhập tài khoản VuaOffice là dùng được. Người dùng nâng cao có thể tự điền API Key
+              riêng (OpenAI, Claude, DeepSeek...) trong phần Cài đặt.
             </p>
           </details>
 
@@ -2849,35 +3057,35 @@
             <summary>Không có mạng Internet thì có dùng được không?</summary>
             <p>
               Được. Toàn bộ việc soạn thảo văn bản, bảng tính, trình chiếu, PDF, Markdown, HTML và
-              Whiteboard đều chạy ngoại tuyến. Chỉ Trợ lý AI, đồng bộ email và VuaHeThong Pro mới cần kết
-              nối mạng.
+              Whiteboard đều chạy ngoại tuyến. Chỉ Trợ lý AI, đồng bộ email và VuaHeThong Pro mới
+              cần kết nối mạng.
             </p>
           </details>
 
           <details>
             <summary>Tôi có chuyển được hộp thư cũ sang VuaOffice Mail không?</summary>
             <p>
-              Có. VuaOffice Mail mở trực tiếp tệp hộp thư lưu trữ .pst, .olm và .mbox, kể cả tệp dung
-              lượng hàng chục GB. Bạn cũng có thể thêm nhiều tài khoản email (Gmail, Microsoft, email tên
-              miền riêng) và quản lý chung một nơi.
+              Có. VuaOffice Mail mở trực tiếp tệp hộp thư lưu trữ .pst, .olm và .mbox, kể cả tệp
+              dung lượng hàng chục GB. Bạn cũng có thể thêm nhiều tài khoản email (Gmail, Microsoft,
+              email tên miền riêng) và quản lý chung một nơi.
             </p>
           </details>
 
           <details>
             <summary>VuaHeThong Pro là gì, có tính phí không?</summary>
             <p>
-              VuaHeThong Pro mở hệ thống quản trị doanh nghiệp VuaHeThong (bán hàng, CRM, kho vận, kế
-              toán, nhân sự) ngay trong VuaOffice. Phân hệ này dành cho doanh nghiệp đã đăng ký gói
-              VuaHeThong Pro. Chín phân hệ văn phòng còn lại luôn miễn phí.
+              VuaHeThong Pro mở hệ thống quản trị doanh nghiệp VuaHeThong (bán hàng, CRM, kho vận,
+              kế toán, nhân sự) ngay trong VuaOffice. Phân hệ này dành cho doanh nghiệp đã đăng ký
+              gói VuaHeThong Pro. Chín phân hệ văn phòng còn lại luôn miễn phí.
             </p>
           </details>
 
           <details>
             <summary>Làm sao để cập nhật phiên bản mới và nhận hỗ trợ kỹ thuật?</summary>
             <p>
-              VuaOffice tự kiểm tra và thông báo khi có phiên bản mới, bạn chỉ cần bấm cài đặt. Khi cần hỗ
-              trợ, hãy tham gia Nhóm Facebook VuaOffice để được đội ngũ kỹ thuật giải đáp, hoặc xem video
-              hướng dẫn trên kênh YouTube @vuahethong.
+              VuaOffice tự kiểm tra và thông báo khi có phiên bản mới, bạn chỉ cần bấm cài đặt. Khi
+              cần hỗ trợ, hãy tham gia Nhóm Facebook VuaOffice để được đội ngũ kỹ thuật giải đáp,
+              hoặc xem video hướng dẫn trên kênh YouTube @vuahethong.
             </p>
           </details>
         </div>

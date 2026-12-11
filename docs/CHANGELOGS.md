@@ -5,6 +5,21 @@ Tất cả các thay đổi đáng chú ý đối với dự án whitelabel VuaO
 
 ## [Unreleased]
 
+## [1.0.75] - 2026-12-11
+
+### [FIX] AI Mail: Mở hộp thư lớn nhanh, không còn treo hay tự thoát
+
+- **[FIX] Không còn treo "Not Responding" rồi tự thoát khi bấm vào Mail**: hộp thư có nhiều thư chứa ảnh chèn trong nội dung (hàng nghìn thư, dung lượng trên 1 GB) giờ mở ngay chỉ trong vài giây, máy không còn bị chiếm hết bộ nhớ.
+- **[IMPROVE] Dùng ít bộ nhớ hơn nhiều**: nội dung từng thư chỉ được nạp khi bạn mở thư đó, nên Mail chạy nhẹ và ổn định kể cả khi đang nhận thư liên tục.
+- **[IMPROVE] Danh sách thư hiện tên hộp thư thay cho địa chỉ email**: viên nhận diện hộp thư hiện tên bạn đã đặt (ví dụ "360 CORP"); di chuột vào vẫn xem được đủ tên và email.
+- **[FIX] Thư mới không còn bị sót trong Hộp thư đến**: thư mới đến được nhận đầy đủ kể cả khi có nhiều thư đến cùng lúc, và hai hộp thư cùng tên miền công ty không còn bị lẫn hay mất thư của nhau. Lần mở đầu tiên sau khi cập nhật, Mail sẽ tự tải bù những thư bị sót trước đây.
+
+### [FIX] VuaHeThong Pro: Xem ảnh và mở popup không bị thanh công cụ hay VuaAI Pro che khuất
+
+- **[FIX] Trình xem ảnh và hộp thoại toàn màn hình hiển thị trọn vẹn**: Khi mở ảnh đính kèm hoặc hộp thoại phóng to trong lúc bật bảng VuaAI Pro (bên trái hoặc bên phải), thanh tiêu đề, nút tải xuống, nút đóng và thanh công cụ phóng to/xoay ảnh tự động căn gọn vào vùng trống, không còn bị thanh ribbon phía trên hay bảng VuaAI Pro đè lên.
+- **[FIX] Popup, menu ngữ cảnh và ngăn kéo bên tự né vùng giao diện**: Các popup kiểm tra hình, menu thả xuống và thông báo lỗi đồng bộ tự động dịch chuyển và giới hạn kích thước trong phần màn hình còn lại, đồng thời trả lại toàn bộ khung hình ngay khi đóng bảng VuaAI Pro hoặc chuyển sang màn hình xác thực.
+- **[FIX] Kéo đổi độ rộng bảng VuaAI Pro mượt mà**: Khi kéo thanh chia để mở rộng hoặc thu hẹp bảng VuaAI Pro sang vùng làm việc VuaHeThong, kích thước bảng và khung xem ảnh cập nhật liên tục theo con trỏ chuột, không bị khựng hay nhảy kích thước khi thả chuột.
+
 ### [FIX] AI Mail: Đọc tệp .pst ổn định và xuất sao lưu .mbox đầy đủ để chuyển sang hộp thư mới
 
 - **[FIX] Không còn lỗi hiển thị khi mở tệp `.pst`**: Chọn thư trong tệp `.pst` vừa mở không còn làm khung Mail báo "gặp lỗi hiển thị tạm thời".

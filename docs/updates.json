@@ -1,5 +1,32 @@
 [
   {
+    "version": "1.0.75",
+    "date": "11/12/2026",
+    "highlight": "AI Mail mở hộp thư lớn chỉ trong vài giây, không còn treo hay tự thoát; thư mới không còn bị sót; VuaHeThong Pro xem ảnh và popup không bị che khuất.",
+    "features": [
+      {
+        "title": "Mở hộp thư lớn không còn treo",
+        "desc": "Hộp thư có hàng nghìn thư chứa ảnh (trên 1 GB) giờ mở trong vài giây. Nội dung thư chỉ được nạp khi bạn mở thư, nên Mail chạy nhẹ và không còn tự thoát."
+      },
+      {
+        "title": "Thư mới không còn bị sót",
+        "desc": "Thư mới vào Hộp thư đến được nhận đầy đủ, kể cả khi đến nhiều thư cùng lúc; hai hộp thư cùng tên miền công ty không còn lẫn thư của nhau. Lần mở đầu sau khi cập nhật, Mail tự tải bù thư bị sót."
+      },
+      {
+        "title": "Hiện tên hộp thư dễ nhận biết",
+        "desc": "Danh sách thư và khung đọc hiện tên hộp thư bạn đã đặt thay cho địa chỉ email; di chuột vào vẫn thấy đủ email."
+      },
+      {
+        "title": "Xuất sao lưu .mbox đầy đủ",
+        "desc": "Tệp .mbox xuất ra giữ đúng ngày gửi, chuỗi hội thoại, trạng thái đã đọc và tệp đính kèm để chuyển sang hộp thư mới."
+      },
+      {
+        "title": "VuaHeThong Pro: xem ảnh và popup trọn vẹn",
+        "desc": "Trình xem ảnh, hộp thoại và menu tự căn vào vùng trống, không còn bị thanh công cụ hay bảng VuaAI Pro che; kéo đổi độ rộng bảng VuaAI Pro mượt mà."
+      }
+    ]
+  },
+  {
     "version": "1.0.74",
     "date": "11/12/2026",
     "highlight": "AI Mail nhận đủ thư ở Thư rác, Thư đã gửi và mọi thư mục bạn tự tạo, đồng thời mở tệp hộp thư lưu trữ .pst ổn định không còn lỗi màn hình trắng.",
