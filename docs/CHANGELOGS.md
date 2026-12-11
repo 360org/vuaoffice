@@ -5,6 +5,14 @@ Tất cả các thay đổi đáng chú ý đối với dự án whitelabel VuaO
 
 ## [Unreleased]
 
+## [1.0.73] - 2026-12-11
+
+### [FIX] VuaHeThong Pro: Xác thực qua tài khoản VuaOffice, đồng bộ ổn định và nhập liệu mượt mà
+
+- **[FIX] Không còn bị văng ra màn hình đăng nhập khi mở hoặc đồng bộ VuaHeThong Pro**: Phiên làm việc được xác thực trực tiếp qua tài khoản VuaOffice đang đăng nhập; khi phiên hết hạn, ứng dụng hiển thị màn hình xác thực lại tài khoản VuaOffice ngay tại chỗ thay vì chuyển sang trang đăng nhập riêng.
+- **[FIX] Đồng bộ dữ liệu báo lỗi rõ ràng và không làm mất phiên đang mở**: Nút **Đồng bộ** kiểm tra xác thực tài khoản trước khi tải dữ liệu và hiển thị thông báo cụ thể nếu đồng bộ thất bại.
+- **[FIX] Gõ mật khẩu và nhập liệu bình thường trong VuaHeThong Pro**: Khắc phục tình trạng ô nhập liệu hiện con trỏ nhưng không nhận phím trên Windows và macOS.
+
 ## [1.0.72] - 2026-12-11
 
 ### [FIX] AI Mail: Nhận thư đầy đủ ở mọi thư mục

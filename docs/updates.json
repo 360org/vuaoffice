@@ -1,5 +1,24 @@
 [
   {
+    "version": "1.0.73",
+    "date": "11/12/2026",
+    "highlight": "VuaHeThong Pro xác thực trực tiếp qua tài khoản VuaOffice: không còn bị văng ra màn hình đăng nhập, đồng bộ báo lỗi rõ ràng và gõ mật khẩu, nhập liệu bình thường.",
+    "features": [
+      {
+        "title": "Không còn bị văng ra màn hình đăng nhập",
+        "desc": "VuaHeThong Pro xác thực trực tiếp qua tài khoản VuaOffice đang đăng nhập. Khi phiên hết hạn, ứng dụng hiện màn hình xác thực lại ngay tại chỗ thay vì chuyển sang trang đăng nhập riêng."
+      },
+      {
+        "title": "Đồng bộ ổn định, báo lỗi rõ ràng",
+        "desc": "Nút Đồng bộ kiểm tra xác thực trước khi tải dữ liệu, không làm mất phiên đang mở và hiện thông báo cụ thể nếu đồng bộ thất bại."
+      },
+      {
+        "title": "Nhập liệu mượt mà",
+        "desc": "Khắc phục tình trạng ô nhập liệu hiện con trỏ nhưng không nhận phím khi gõ mật khẩu và dữ liệu trên Windows và macOS."
+      }
+    ]
+  },
+  {
     "version": "1.0.72",
     "date": "11/12/2026",
     "highlight": "AI Mail tự động nhận thư ở mọi thư mục — Thư rác, Thư đã gửi và các thư mục bạn tự tạo — đồng thời sửa lỗi đồng bộ Hộp thư đi và giao diện cây thư mục gọn gàng hơn.",
