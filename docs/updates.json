@@ -1,31 +1,74 @@
 [
   {
+    "version": "1.0.77",
+    "date": "12/12/2026",
+    "highlight": "Chụp màn hình quét và sửa được chữ ngay trên ảnh, tự lưu vào thư mục bạn chọn với tên theo ngày giờ; tệp .pst đã mở không còn đòi đăng nhập hay mất thư.",
+    "features": [
+      {
+        "module": "Chụp màn hình",
+        "title": "Quét chữ ngay trên ảnh",
+        "desc": "Bấm Quét chữ để nhận dạng chữ trong ảnh ngay trên máy, không cần mạng; bôi đen và sao chép trực tiếp trên ảnh, giữ đúng dấu tiếng Việt."
+      },
+      {
+        "module": "Chụp màn hình",
+        "title": "Sửa chữ ngay trong ảnh",
+        "desc": "Sau khi quét chữ, nhấp đúp vào một dòng để gõ lại; chữ cũ được che bằng màu nền của ảnh và chữ mới viết đúng màu chữ gốc, lưu ra ảnh hoàn chỉnh."
+      },
+      {
+        "module": "Chụp màn hình",
+        "title": "Lưu nhanh vào thư mục bạn chọn",
+        "desc": "Chọn nơi lưu trong Cài đặt; ảnh tự đặt tên theo ngày giờ và tên cửa sổ. Lưu (⌘S) ghi thẳng, Lưu thành… (⇧⌘S) cho đặt tên và chọn chỗ."
+      },
+      {
+        "module": "Chụp màn hình",
+        "title": "Chú thích và ô chữ linh hoạt",
+        "desc": "Ô chữ có nền mới, chú thích nhiều dòng (Shift+Enter để xuống dòng), mũi tên uốn cong từng nhánh, ô chú thích trong suốt."
+      },
+      {
+        "module": "AI Mail",
+        "title": "Tệp .pst luôn đọc được",
+        "desc": "Tệp .pst đã mở không còn báo thiếu mật khẩu hay mất thư; trả lời thư trong tệp được gửi bằng hộp thư thật của bạn."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "Mở nhanh từ menu Tệp",
+        "desc": "Mở Chụp màn hình, Mail và VuaHeThong Pro ngay từ menu Tệp."
+      }
+    ]
+  },
+  {
     "version": "1.0.76",
     "date": "12/12/2026",
     "highlight": "AI Mail thao tác mượt, soạn thư và Tạo nháp AI không còn treo, tạo được thư mục con; VuaHeThong Pro làm việc được khi mất mạng; Chụp màn hình có phím tắt toàn hệ thống và nhiều công cụ chú thích mới.",
     "features": [
       {
-        "title": "Mail mượt, không còn khựng",
+        "module": "AI Mail",
+        "title": "Mượt, không còn khựng",
         "desc": "Mở thư, đánh dấu đã đọc, gắn cờ phản hồi tức thì; danh sách hàng nghìn thư cuộn nhẹ nhàng; gửi / nhận thư chạy ngầm nên bạn vẫn thao tác bình thường khi đang nhận nhiều thư."
       },
       {
+        "module": "AI Mail",
         "title": "Soạn thư & Tạo nháp AI không còn treo",
         "desc": "Trả lời thư có trích dẫn dài, gõ chữ và bấm Tạo nháp AI phản hồi ngay; tự lưu nháp không còn làm ứng dụng đứng hình."
       },
       {
+        "module": "AI Mail",
         "title": "Tạo thư mục con",
         "desc": "Chuột phải vào thư mục để tạo thư mục con ngay bên dưới; cây thư mục hiển thị phân cấp cha – con rõ ràng."
       },
       {
+        "module": "AI Mail",
         "title": "Không còn hộp thư trùng",
         "desc": "Đăng nhập lại cùng một email không tạo thêm hộp thư mới; các hộp thư đã bị trùng trước đây tự gộp làm một, giữ nguyên thư và thư mục."
       },
       {
-        "title": "VuaHeThong Pro làm việc khi mất mạng",
+        "module": "VuaHeThong Pro",
+        "title": "Làm việc khi mất mạng",
         "desc": "Dữ liệu tạo hoặc sửa qua VuaAI Pro lúc mất mạng được lưu trên máy, hiện ngay với nhãn \"(Chờ gửi)\" và tự đồng bộ khi có mạng lại, không mất hay gửi trùng."
       },
       {
-        "title": "Chụp màn hình mạnh hơn",
+        "module": "Chụp màn hình",
+        "title": "Phím tắt toàn hệ thống & công cụ chú thích mới",
         "desc": "Phím tắt chụp toàn hệ thống, mỗi lần chụp mở tab riêng; thêm mũi tên cong, nét đứt, nét gấp khúc, chú thích có mũi tên, hình bo góc và đổi kích thước ảnh; hết lỗi ảnh đen khi đang toàn màn hình."
       }
     ]
@@ -36,23 +79,28 @@
     "highlight": "AI Mail mở hộp thư lớn chỉ trong vài giây, không còn treo hay tự thoát; thư mới không còn bị sót; VuaHeThong Pro xem ảnh và popup không bị che khuất.",
     "features": [
       {
+        "module": "AI Mail",
         "title": "Mở hộp thư lớn không còn treo",
         "desc": "Hộp thư có hàng nghìn thư chứa ảnh (trên 1 GB) giờ mở trong vài giây. Nội dung thư chỉ được nạp khi bạn mở thư, nên Mail chạy nhẹ và không còn tự thoát."
       },
       {
+        "module": "AI Mail",
         "title": "Thư mới không còn bị sót",
         "desc": "Thư mới vào Hộp thư đến được nhận đầy đủ, kể cả khi đến nhiều thư cùng lúc; hai hộp thư cùng tên miền công ty không còn lẫn thư của nhau. Lần mở đầu sau khi cập nhật, Mail tự tải bù thư bị sót."
       },
       {
+        "module": "AI Mail",
         "title": "Hiện tên hộp thư dễ nhận biết",
         "desc": "Danh sách thư và khung đọc hiện tên hộp thư bạn đã đặt thay cho địa chỉ email; di chuột vào vẫn thấy đủ email."
       },
       {
+        "module": "AI Mail",
         "title": "Xuất sao lưu .mbox đầy đủ",
         "desc": "Tệp .mbox xuất ra giữ đúng ngày gửi, chuỗi hội thoại, trạng thái đã đọc và tệp đính kèm để chuyển sang hộp thư mới."
       },
       {
-        "title": "VuaHeThong Pro: xem ảnh và popup trọn vẹn",
+        "module": "VuaHeThong Pro",
+        "title": "Xem ảnh và popup trọn vẹn",
         "desc": "Trình xem ảnh, hộp thoại và menu tự căn vào vùng trống, không còn bị thanh công cụ hay bảng VuaAI Pro che; kéo đổi độ rộng bảng VuaAI Pro mượt mà."
       }
     ]
@@ -63,10 +111,12 @@
     "highlight": "AI Mail nhận đủ thư ở Thư rác, Thư đã gửi và mọi thư mục bạn tự tạo, đồng thời mở tệp hộp thư lưu trữ .pst ổn định không còn lỗi màn hình trắng.",
     "features": [
       {
+        "module": "AI Mail",
         "title": "Thư mục nhận đủ thư",
         "desc": "Khắc phục lỗi thư đã tải về nhưng không hiện trong Thư rác, Thư đã gửi và các thư mục bạn tự tạo. Thư bị lẫn vào Hộp thư đến từ một thư mục con khác được tự động trả về đúng chỗ."
       },
       {
+        "module": "AI Mail",
         "title": "Mở tệp .pst ổn định",
         "desc": "Mở tệp hộp thư lưu trữ .pst không còn báo lỗi màn hình trắng khi chọn thư đầu tiên trong tệp."
       }
@@ -78,14 +128,17 @@
     "highlight": "VuaHeThong Pro xác thực trực tiếp qua tài khoản VuaOffice: không còn bị văng ra màn hình đăng nhập, đồng bộ báo lỗi rõ ràng và gõ mật khẩu, nhập liệu bình thường.",
     "features": [
       {
+        "module": "VuaHeThong Pro",
         "title": "Không còn bị văng ra màn hình đăng nhập",
         "desc": "VuaHeThong Pro xác thực trực tiếp qua tài khoản VuaOffice đang đăng nhập. Khi phiên hết hạn, ứng dụng hiện màn hình xác thực lại ngay tại chỗ thay vì chuyển sang trang đăng nhập riêng."
       },
       {
+        "module": "VuaHeThong Pro",
         "title": "Đồng bộ ổn định, báo lỗi rõ ràng",
         "desc": "Nút Đồng bộ kiểm tra xác thực trước khi tải dữ liệu, không làm mất phiên đang mở và hiện thông báo cụ thể nếu đồng bộ thất bại."
       },
       {
+        "module": "VuaHeThong Pro",
         "title": "Nhập liệu mượt mà",
         "desc": "Khắc phục tình trạng ô nhập liệu hiện con trỏ nhưng không nhận phím khi gõ mật khẩu và dữ liệu trên Windows và macOS."
       }
@@ -97,14 +150,17 @@
     "highlight": "AI Mail tự động nhận thư ở mọi thư mục — Thư rác, Thư đã gửi và các thư mục bạn tự tạo — đồng thời sửa lỗi đồng bộ Hộp thư đi và giao diện cây thư mục gọn gàng hơn.",
     "features": [
       {
+        "module": "AI Mail",
         "title": "Nhận thư đầy đủ ở mọi thư mục",
         "desc": "Thư rác, Thư đã gửi và mọi thư mục bạn tự tạo (kể cả thư mục con) nay tự động nhận thư, không chỉ riêng Hộp thư đến. Thư cũ được tải dần, thư mới nhất trước, không làm chậm ứng dụng."
       },
       {
+        "module": "AI Mail",
         "title": "Đồng bộ ổn định hơn",
         "desc": "Khắc phục lỗi báo \"Outbox … Mailbox does not exist\" khi đồng bộ toàn bộ tài khoản, và lỗi Hộp thư đến hiển thị sai thư với tài khoản có thư mục con tên \"Inbox\" nằm trong thư mục khác."
       },
       {
+        "module": "AI Mail",
         "title": "Cây thư mục gọn gàng",
         "desc": "Biểu tượng kéo-thả sắp xếp hộp thư chỉ hiện khi bạn đang kéo, tên hộp thư có thêm chỗ hiển thị."
       }
@@ -116,10 +172,12 @@
     "highlight": "AI Mail mở được tệp hộp thư lưu trữ hàng chục GB mà không treo ứng dụng, thư hiện dần kèm tiến trình, và luôn hỏi lại trước khi mở liên kết trong thư để chống lừa đảo.",
     "features": [
       {
+        "module": "AI Mail",
         "title": "Mở tệp hộp thư lưu trữ rất lớn mượt mà",
         "desc": "Tệp .pst hàng chục GB mở ra là thấy ngay cây thư mục; thư được đọc dần ở chế độ nền kèm thanh tiến trình, ứng dụng vẫn thao tác bình thường trong suốt quá trình. Thư mục đang xem được ưu tiên đọc trước, tắt ứng dụng giữa chừng thì lần sau đọc tiếp từ chỗ dừng, tệp đính kèm lớn được lưu thẳng ra đĩa và tìm kiếm được trong toàn bộ tệp."
       },
       {
+        "module": "AI Mail",
         "title": "Hỏi lại trước khi mở liên kết trong thư",
         "desc": "Bấm vào liên kết trong thư sẽ hiện hộp cảnh báo ghi rõ trang web thật sẽ mở; chỉ khi bạn đồng ý liên kết mới được mở trong trình duyệt. Liên kết ghi một địa chỉ nhưng dẫn tới trang khác, hoặc dùng địa chỉ số / tên miền giả dạng, được cảnh báo màu đỏ. Liên kết gửi email mở thẳng khung soạn thư."
       }
@@ -131,30 +189,37 @@
     "highlight": "Mở tệp hộp thư lưu trữ (.pst / .olm / .mbox) ngay trong AI Mail, ưu tiên đồng bộ theo tài khoản, ra mắt AI Whiteboard, sửa chữ PDF như khung văn bản và bộ kiểu bảng Word trong Docs.",
     "features": [
       {
+        "module": "AI Mail",
         "title": "Mở tệp hộp thư lưu trữ thành hộp thư riêng",
         "desc": "Mở trực tiếp tệp .pst, .olm hoặc .mbox thành một hộp thư lưu trữ chỉ đọc trên cây thư mục: giữ nguyên thư mục, nội dung và tệp đính kèm, tìm kiếm toàn văn tức thì. Trả lời/Chuyển tiếp tự dùng tài khoản thật; đóng tệp không bao giờ xoá tệp gốc."
       },
       {
+        "module": "AI Mail",
         "title": "Đăng nhập lại hộp thư chỉ bằng một nút",
         "desc": "Khi phiên đăng nhập Google hoặc Microsoft hết hạn, hộp thư hiện ngay nút Đăng nhập lại: đăng nhập xong là kết nối lại, giữ nguyên toàn bộ thư và cài đặt, không tạo hộp thư trùng. Đồng thời khắc phục lỗi không đăng nhập được tài khoản Google / Gmail khi thêm mới hoặc kết nối lại hộp thư."
       },
       {
+        "module": "AI Mail",
         "title": "AI Mail mượt và rõ ràng hơn",
         "desc": "Bấm vào tài khoản trong cửa sổ Gửi/Nhận để đồng bộ ưu tiên; sửa lỗi chọn một thư mục bị sáng nhiều thư mục; kéo giãn cột thư mục, danh sách và khung đọc; luôn thấy thư thuộc hộp thư nào; chuyển hộp thư có thanh % và chạy nền; menu ••• gọn gàng; kết nối tài khoản chỉ với một ô email."
       },
       {
+        "module": "AI Whiteboard",
         "title": "AI Whiteboard",
         "desc": "Thẻ mới trên màn hình chính để phác thảo ý tưởng, sơ đồ và ghi chú trên bảng trắng vô hạn cùng Trợ lý AI, lưu thành tệp .whiteboard."
       },
       {
+        "module": "PDF, Docs, Sheets",
         "title": "Nâng cấp PDF, Docs, Sheets & phím tắt",
         "desc": "Sửa chữ trong PDF như khung văn bản giữ nguyên định dạng; thư viện kiểu bảng dựng sẵn của Word trong Docs; tắt được nút Hỏi AI trong Sheets; phím tắt chuẩn theo Windows và Mac; trang HTML lớn mở nhanh hơn."
       },
       {
+        "module": "VuaOffice",
         "title": "Sửa lỗi video hướng dẫn & đăng nhập Google an toàn hơn",
         "desc": "Video hướng dẫn ở màn hình chào mừng phát bình thường trên Windows, macOS, Linux."
       },
       {
+        "module": "AI Mail",
         "title": "Giao diện AI Mail đồng nhất với bộ ứng dụng",
         "desc": "Biểu tượng AI Mail và VuaAI Pro dùng chung một bộ với Docs, Sheets, Slides; thanh công cụ cùng phong cách; dải thông báo chặn ảnh thu gọn một hàng để nhường chỗ cho nội dung thư; chú thích nút không còn che menu đang mở."
       }
@@ -166,18 +231,22 @@
     "highlight": "Nâng cấp AI Mail với đăng nhập Google / Gmail chính chủ VuaOffice, cơ chế chặn & tải lưu hình ảnh ngoài xem ngoại tuyến, giao diện thêm tài khoản 8 nhà cung cấp gọn gàng kèm tự động nhận diện máy chủ và đồng bộ Lịch / Danh bạ hai chiều ổn định.",
     "features": [
       {
+        "module": "AI Mail",
         "title": "Đăng nhập Google / Gmail chính chủ VuaOffice",
         "desc": "Kết nối tài khoản Gmail và Google Workspace trực tiếp với nhận diện chính chủ VuaOffice trên trình duyệt hệ thống, mang lại trải nghiệm đăng nhập an toàn và đồng bộ thư hai chiều liền mạch."
       },
       {
+        "module": "AI Mail",
         "title": "Chặn & tải hình ảnh bên ngoài theo yêu cầu, lưu sẵn xem ngoại tuyến",
         "desc": "Mặc định chặn toàn bộ hình ảnh và nội dung đa phương tiện bên ngoài để bảo vệ quyền riêng tư. Khi bấm 'Tải hình ảnh' hoặc 'Tin cậy người gửi', hình ảnh được tải xuống lưu trực tiếp trên máy để xem lại thư, đọc chuỗi hội thoại hoặc mở lại ứng dụng khi không có mạng vẫn hiển thị ngay lập tức."
       },
       {
+        "module": "AI Mail",
         "title": "Thêm tài khoản Mail nhanh gọn, tự động dò máy chủ & đồng bộ Lịch / Danh bạ ổn định",
         "desc": "Tab Tài khoản hiển thị ngay lưới 8 nhà cung cấp email phổ biến kèm nút thu gọn mở rộng giúp xem trọn danh sách hộp thư đang liên kết; nâng cấp tự động nhận diện máy chủ thư đến/thư đi và khắc phục triệt để lỗi khi đồng bộ Lịch, Danh bạ hai chiều và tra cứu danh bạ tổ chức."
       },
       {
+        "module": "Website",
         "title": "Hoàn thiện hệ thống thông tin & trang nhật ký trên VuaOffice.com",
         "desc": "Bổ sung trang Chính sách Bảo mật và Điều khoản Sử dụng chính thức, đồng thời chuẩn hoá hiển thị giao diện trang Nhật ký cập nhật."
       }
@@ -189,18 +258,22 @@
     "highlight": "Chính thức mở khóa AI Mail cho toàn bộ người dùng với trọn bộ tính năng email doanh nghiệp, trình di chuyển hộp thư thông minh, cùng nâng cấp toàn diện cho Docs, Sheets, PDF và Slides.",
     "features": [
       {
+        "module": "AI Mail",
         "title": "Chính thức ra mắt AI Mail (VuaOffice Mail) ngay trên màn hình chính",
         "desc": "Mở và sử dụng trực tiếp không cần bật chế độ thử nghiệm: đồng bộ thư hai chiều nhanh chóng không tải lặp, hiển thị tiếng Việt sắc nét cho mọi thư kể cả từ Microsoft Outlook, tìm kiếm thông minh và tìm trực tiếp xuyên suốt toàn bộ chuỗi hội thoại (kể cả thư đang đóng), mở riêng từng thư trong cửa sổ nổi, thu gọn thanh công cụ khi soạn, chuỗi hội thoại gọn gàng, bộ đếm Thư nháp & Hộp thư đi, tự động lưu nháp, hẹn giờ & hoàn tác gửi, chặn ảnh ngoài bảo vệ quyền riêng tư, bộ chữ ký chuyên nghiệp, Lịch biểu, Danh bạ, Công việc, Ghi chú và Trợ lý VuaAI Pro đồng nhất."
       },
       {
+        "module": "AI Mail",
         "title": "Di chuyển hộp thư doanh nghiệp mượt mà & Mở trực tiếp tệp thư",
         "desc": "Hỗ trợ chuyển toàn bộ hộp thư từ hệ thống thư cũ hoặc tệp lưu trữ sang tài khoản mới tự động chuẩn hoá người nhận và chống trùng lặp; cho phép bấm mở trực tiếp tệp thư (.eml) ngay từ máy tính."
       },
       {
-        "title": "Docs & Bảng tính: Thiết kế bảng chuẩn Word, Bố cục trang & Chia cửa sổ chuẩn Excel",
+        "module": "Docs, Sheets",
+        "title": "Thiết kế bảng chuẩn Word, Bố cục trang & Chia cửa sổ chuẩn Excel",
         "desc": "Bổ sung thanh Thiết kế bảng kèm Cọ vẽ viền, kéo thả ảnh trực tiếp vào văn bản và quản lý trích dẫn Zotero trên Docs; bổ sung thẻ Xem với Bố cục trang, Chia cửa sổ, in 2 mặt, bảo toàn bộ lọc bảng và giao diện thanh công cụ thẻ nổi hiện đại trên Sheets."
       },
       {
+        "module": "PDF, Slides, Markdown, VuaHeThong Pro",
         "title": "PDF, Slides, Markdown & VuaHeThong Pro nâng cao trải nghiệm",
         "desc": "Hộp thoại in PDF mới hỗ trợ in sách nhỏ (Booklet), in áp phích (Poster), nhiều trang trên một tờ và xem trước trực tiếp; thanh công cụ Slides tự co giãn gọn gàng kèm xem ảnh cỡ lớn; Markdown cho phép chọn khổ trang in; VuaHeThong Pro tự phân luồng mở liên kết nội bộ ngay trong ứng dụng và liên kết ngoài trên trình duyệt."
       }
@@ -212,14 +285,17 @@
     "highlight": "Tích hợp thanh menu hệ thống VuaHeThong Pro ngay trên thanh công cụ VuaOffice, tối ưu bộ đệm AI tiết kiệm chi phí, bảo toàn công thức toán học và vị trí đọc khi lưu tài liệu Docs cùng hàng loạt cải tiến hiệu năng toàn diện.",
     "features": [
       {
-        "title": "VuaHeThong Pro: Menu hệ thống ngay trên thanh công cụ",
+        "module": "VuaHeThong Pro",
+        "title": "Menu hệ thống ngay trên thanh công cụ",
         "desc": "Hiển thị trực tiếp các mục menu của từng ứng dụng kèm biểu tượng trực quan trên ribbon, gom gọn thông báo và tài khoản ở góc phải, tối ưu bảng trợ lý VuaAI Pro không che khuất nội dung làm việc."
       },
       {
+        "module": "VuaAI Pro",
         "title": "Tối ưu Bộ đệm AI thông minh & Thống kê chi phí chính xác",
         "desc": "Giảm đáng kể chi phí và tăng tốc độ phản hồi khi làm việc với ngữ cảnh dài, đồng thời hiển thị chính xác tỷ lệ tiết kiệm và lưu lượng sử dụng trong phần Cài đặt."
       },
       {
+        "module": "Docs, Sheets",
         "title": "Nâng cấp Soạn thảo Docs, Bảng tính & Khôi phục phiên an toàn",
         "desc": "Giữ nguyên công thức toán học để tiếp tục chỉnh sửa, bảo toàn vị trí đang đọc sau khi lưu tài liệu, hỗ trợ tuỳ chọn giao diện chế độ tập trung viết và bảo vệ danh sách phiên mở lại an toàn hơn."
       }
@@ -231,14 +307,17 @@
     "highlight": "Tối ưu hoá toàn diện giao diện Hộp thoại In (Print Dialog) trong PDF, hoàn thiện bố cục lưới thẻ Kỹ năng AI, chuẩn hoá nhận diện tài khoản trong Dự án VuaOffice và nâng cao độ mượt mà khi xử lý tài liệu.",
     "features": [
       {
+        "module": "PDF",
         "title": "Chuẩn hoá Hộp thoại In (Print Dialog) trong PDF",
         "desc": "Khung in thiết kế 2 cột rộng rãi, thẳng hàng, chia nhóm phạm vi trang trực quan, chấm dứt hoàn toàn hiện tượng cắt chữ và tự động chuyển ngữ tiếng Việt thân thiện cho mọi tuỳ chọn máy in."
       },
       {
+        "module": "VuaAI Pro",
         "title": "Hoàn thiện Giao diện Kỹ năng (Skills) & Nhận diện Tài khoản",
         "desc": "Bố cục lưới thẻ kỹ năng dạng card hiện đại, xem chi tiết và cài đặt kỹ năng dễ dàng; chuẩn hoá trạng thái hiển thị tài khoản đã đăng nhập trong mục Dự án VuaOffice."
       },
       {
+        "module": "VuaOffice",
         "title": "Nâng cấp hiệu năng & Độ ổn định toàn diện",
         "desc": "Tối ưu hoá tốc độ mở và hiển thị bảng tính Sheets, cải tiến sao chép đồ hoạ sắc nét sang ứng dụng ngoài và gia tăng độ ổn định của toàn bộ hệ thống."
       }
@@ -250,10 +329,12 @@
     "highlight": "Nâng cấp toàn diện bộ công cụ Chụp màn hình vector & Trợ lý AI thực thi tự động, tinh gọn giao diện Cài đặt Siêu Ứng Dụng kèm biểu đồ tiêu thụ AI.",
     "features": [
       {
+        "module": "Chụp màn hình",
         "title": "Chụp màn hình Vector & Trợ lý VuaAI Assistant",
         "desc": "Hỗ trợ chọn, di chuyển, co giãn 8 điểm neo cho mọi hình vẽ; dán/chèn ảnh lớp phủ (⌘V); tích hợp Trợ lý AI tự động làm mờ thông tin nhạy cảm, vẽ chú thích và trích xuất chữ OCR."
       },
       {
+        "module": "VuaOffice",
         "title": "Bảng điều khiển Cài đặt Siêu Ứng Dụng & Quản lý AI",
         "desc": "Giao diện Cài đặt tinh gọn với 4 phân mục tập trung (Tài khoản, Chung, Phím tắt, Kỹ năng); tích hợp biểu đồ tiêu thụ Tokens / Requests / Chi phí và tùy biến phím tắt chụp màn hình toàn hệ thống."
       }
@@ -265,18 +346,22 @@
     "highlight": "Nâng cấp toàn diện bộ công cụ Chụp màn hình AI (mũi tên vector sắc nét, khung cắt 8 điểm neo linh hoạt, bộ phím tắt chuyên nghiệp), hỗ trợ mở tài liệu cũ và cảnh báo hạn gói AI trực quan.",
     "features": [
       {
+        "module": "Chụp màn hình",
         "title": "Công cụ Chụp màn hình & Chú thích ảnh chuyên nghiệp",
         "desc": "Bổ sung mũi tên vector thuôn nhọn tạo điểm nhấn chú thích sắc nét; khung cắt ảnh (Crop) 8 điểm neo trực quan hỗ trợ kéo chỉnh mép, góc và di chuyển khung tự do; tự động ghi nhớ quyền ghi màn hình macOS."
       },
       {
+        "module": "Chụp màn hình",
         "title": "Hệ thống phím tắt và thao tác bàn vẽ nhanh",
         "desc": "Hỗ trợ đầy đủ phím tắt chuyển nhanh công cụ vẽ, phóng to thu nhỏ bàn vẽ (⌘+, ⌘-, ⌘0), tinh chỉnh khung cắt bằng phím mũi tên, dán nhanh ảnh từ bộ nhớ tạm (⌘V), mở tệp (⌘O), sao chép (⌘C) và lưu ảnh (⌘S)."
       },
       {
+        "module": "Docs, Slides",
         "title": "Hỗ trợ mở định dạng tài liệu văn phòng kế thừa",
         "desc": "Tự động chuyển đổi tài liệu Word cũ (.doc/.dot) và PowerPoint (.ppt) sang bản sao định dạng chuẩn (.docx/.pptx) để chỉnh sửa tức thì; nâng cấp sơ đồ SmartArt và quản lý liên kết ngoài trong Sheets."
       },
       {
+        "module": "VuaAI Pro",
         "title": "Đồng bộ nhận diện thẻ Home & Cảnh báo hạn gói AI",
         "desc": "Hiển thị chính xác ngày hết hạn của gói AI Pack trên thanh công cụ kèm nút gia hạn nhanh; đồng bộ biểu tượng thẻ Chụp màn hình AI sắc nét trên màn hình chính."
       }
@@ -288,14 +373,17 @@
     "highlight": "Kéo cập nhật mới nhất từ upstream (Mailings, so sánh tài liệu, ẩn ô khỏi AI), giữ nguyên toàn bộ tính năng 360 CORP và sửa các lỗi phát sinh sau hợp nhất.",
     "features": [
       {
+        "module": "VuaOffice",
         "title": "Cập nhật upstream mới nhất",
         "desc": "Tab Mailings trộn dữ liệu vào tài liệu, so sánh hai tài liệu ra bản redline theo dõi thay đổi, ẩn ô khỏi mô hình AI trong Sheets, mở OpenDocument (.odt/.ods/.odp) dưới dạng bản sao có thể chỉnh sửa."
       },
       {
+        "module": "VuaOffice",
         "title": "Liên kết mở tệp OpenDocument",
         "desc": "Bộ cài khai báo đủ .odt/.ott/.ods/.ots/.odp/.otp để hệ điều hành gửi các tệp này tới VuaOffice từ Finder/Explorer."
       },
       {
+        "module": "VuaOffice",
         "title": "Ổn định sau hợp nhất",
         "desc": "Tab VuaOffice Mail tương thích cơ chế ngủ tab mới; Cài đặt → Tích hợp không còn nạp mã CLI vào giao diện; khử khoá trùng trong bản dịch tiếng Việt Slides."
       }
@@ -307,14 +395,17 @@
     "highlight": "Kéo cập nhật chính thức từ upstream, hợp nhất Native Slide Pipeline, kích hoạt Local AI Egress Proxy chống mass-ban và tự động hủy phiên khi thu hồi thiết bị.",
     "features": [
       {
+        "module": "Slides",
         "title": "Hợp nhất Native Slide Generation & Upstream Updates",
         "desc": "Tích hợp toàn diện các cập nhật mới nhất từ upstream; thay thế toàn bộ tạo slide đám mây bằng Native Pipeline chạy trực tiếp qua pptx-engine trên máy khách."
       },
       {
+        "module": "VuaAI Pro",
         "title": "Local AI Egress Proxy & Bảo toàn IP Dân cư",
         "desc": "Khởi chạy proxy nội bộ 127.0.0.1:3600/v1 để phát request AI trực tiếp từ card mạng gia đình/văn phòng, bảo vệ tài khoản khỏi thuật toán quét bot ASN của nhà cung cấp."
       },
       {
+        "module": "VuaOffice",
         "title": "Tự động phát hiện thu hồi quyền & Đóng tab SSO",
         "desc": "Tự động phát hiện trạng thái device_revoked từ vuahethong.net để đăng xuất an toàn; tối ưu trải nghiệm đăng nhập SSO với cơ chế tự đóng tab sau 10 giây hoặc 3 giây."
       }
@@ -326,14 +417,17 @@
     "highlight": "Hỗ trợ đồng bộ AI Pack hai chiều với vuahethong.net, hiển thị đầy đủ danh sách gói bản quyền và chuẩn hóa tên gọi VuaOffice Projects.",
     "features": [
       {
+        "module": "VuaAI Pro",
         "title": "Tải toàn bộ danh sách AI Pack thời gian thực",
         "desc": "Hiển thị đầy đủ tất cả các gói AI Pack mà bạn sở hữu trên vuahethong.net; tự động chọn đúng gói đang được phân bổ cho thiết bị."
       },
       {
+        "module": "VuaAI Pro",
         "title": "Đồng bộ chuyển đổi gói AI hai chiều",
         "desc": "Khi bạn chọn đổi AI Pack trong VuaOffice, hệ thống tự động cập nhật liên kết thiết bị trên vuahethong.net ngay lập tức."
       },
       {
+        "module": "VuaAI Pro",
         "title": "Giao diện bộ chọn VuaAI Pro tinh gọn",
         "desc": "Rút gọn tên gói AI phẳng và trực quan, loại bỏ các mục thừa và chuẩn hóa nhận diện VuaOffice Projects."
       }
@@ -345,14 +439,17 @@
     "highlight": "Tối ưu hóa bộ chọn gói AI VuaAI Pro tinh gọn, khôi phục ảnh đại diện người dùng tự động và đồng bộ thương hiệu VuaOffice Projects.",
     "features": [
       {
+        "module": "VuaOffice",
         "title": "Hiển thị ảnh đại diện người dùng tự động",
         "desc": "Tự động phân giải và hiển thị ảnh đại diện sắc nét từ tài khoản Vua Hệ Thống ngay trên góc điều hướng ứng dụng."
       },
       {
+        "module": "VuaAI Pro",
         "title": "Bộ chọn gói AI VuaAI Pro tinh gọn",
         "desc": "Tự động rút gọn tên gói phân bổ (ví dụ: premium) trên thanh soạn thảo, chỉ hiển thị gói bản quyền chính chủ từ vuahethong.net."
       },
       {
+        "module": "VuaOffice",
         "title": "Đồng bộ nhận diện VuaOffice Projects",
         "desc": "Chuẩn hóa toàn diện tên gọi danh mục dự án sang VuaOffice Projects trên toàn bộ giao diện điều hướng."
       }
@@ -364,14 +461,17 @@
     "highlight": "Hợp nhất toàn diện các cải tiến mới nhất từ upstream, tích hợp Sơ đồ tư duy AI Mindmap, Scale giao diện độc lập và chuẩn hóa VuaAI Pro.",
     "features": [
       {
+        "module": "VuaAI Pro",
         "title": "Sơ đồ tư duy AI tương tác (Mind Map)",
         "desc": "Trợ lý AI hỗ trợ tự động trực quan hóa ý tưởng thành cây sơ đồ tư duy (Mindmap) sinh động ngay trong tài liệu, giúp nắm bắt cấu trúc thông tin nhanh chóng."
       },
       {
+        "module": "VuaOffice",
         "title": "Tùy chỉnh tỉ lệ giao diện linh hoạt (Interface Scale)",
         "desc": "Cho phép tùy chỉnh phóng to/thu nhỏ kích thước thanh công cụ và giao diện ứng dụng hoàn toàn độc lập với mức zoom của trang tài liệu."
       },
       {
+        "module": "VuaAI Pro",
         "title": "Chuẩn hóa VuaAI Pro & Trí tuệ nhân tạo thế hệ mới",
         "desc": "Quy chuẩn kết nối trợ lý AI trực tiếp qua hạ tầng VuaAI Pro trên vuahethong.net; hỗ trợ hàng đợi tin nhắn thông minh và thống kê token minh bạch."
       }
@@ -383,14 +483,17 @@
     "highlight": "Chuẩn hóa thương hiệu VuaAI Pro, Native Slide Engine, tự động kiểm tra trạng thái AI Pack và hợp nhất bản vá upstream mới nhất.",
     "features": [
       {
+        "module": "VuaAI Pro",
         "title": "Nâng cấp trợ lý VuaAI Pro thông minh",
         "desc": "Chuẩn hóa toàn diện nhận diện thương hiệu AI trên thanh công cụ và bảng điều khiển sang VuaAI Pro, kết nối trực tiếp cổng trí tuệ nhân tạo VuaAI Gateway với tốc độ phản hồi vượt trội."
       },
       {
+        "module": "Slides",
         "title": "Native Slide Engine mượt mà & ổn định",
         "desc": "Chuyển hướng luồng tạo trang trình chiếu sang bộ dựng Native Slide Engine nội bộ của VuaHệThống, loại bỏ triệt để lỗi kết nối và giúp tạo slide nhanh chóng, bố cục sắc nét."
       },
       {
+        "module": "VuaAI Pro",
         "title": "Đồng bộ & cảnh báo trạng thái AI Pack thời gian thực",
         "desc": "Tích hợp biểu tượng làm mới hạn mức phẳng tinh tế cạnh tài khoản người dùng; tự động phát hiện và hướng dẫn xử lý một chạm khi thiết bị cần được phân bổ AI Pack trên vuahethong.net."
       }
@@ -402,14 +505,17 @@
     "highlight": "Nâng cấp tính năng đổi tên tài liệu trực tiếp trên toàn bộ 6 định dạng và tối ưu hóa hệ thống cập nhật tự động.",
     "features": [
       {
+        "module": "VuaOffice",
         "title": "Đổi tên tài liệu nhanh trên mọi định dạng",
         "desc": "Cho phép nhấp chuột để đổi tên tài liệu trực tiếp trên thanh thẻ cho tất cả các loại tệp văn bản Docs, bảng tính Sheets, trình chiếu Slides, tài liệu PDF, Markdown và HTML, tự động lưu và đồng bộ tên tệp trên ổ đĩa."
       },
       {
+        "module": "VuaOffice",
         "title": "Bảo toàn định dạng tệp thông minh",
         "desc": "Tự động khóa phần mở rộng khi đổi tên nhanh, giúp người dùng chỉnh sửa tên văn bản thuận tiện mà không lo lỗi định dạng tệp."
       },
       {
+        "module": "VuaOffice",
         "title": "Đồng bộ hoá cập nhật đa nền tảng",
         "desc": "Bảo đảm quy trình kiểm tra và nâng cấp phiên bản tự động diễn ra mượt mà và chính xác trên mọi hệ điều hành macOS, Windows và Linux."
       }
@@ -421,14 +527,17 @@
     "highlight": "Tối ưu hóa hệ thống cập nhật tự động, nâng cao độ ổn định khi nâng cấp phiên bản và hoàn thiện kênh tải về chính thức.",
     "features": [
       {
+        "module": "VuaOffice",
         "title": "Tự động cập nhật mượt mà & chính xác",
         "desc": "Cải tiến cơ chế kiểm tra và tải gói nâng cấp trên tất cả các hệ điều hành (macOS Apple Silicon & Intel, Windows, Linux), đảm bảo ứng dụng luôn nhận diện ngay phiên bản mới nhất."
       },
       {
+        "module": "VuaOffice",
         "title": "Kênh tải về chính thức an toàn",
         "desc": "Tích hợp điều hướng trực tiếp về trang tải về chính thức của VuaOffice, giúp người dùng dễ dàng cài đặt hoặc nâng cấp bản mới nhanh chóng và an toàn nhất."
       },
       {
+        "module": "VuaOffice",
         "title": "Nâng cao độ ổn định tổng thể",
         "desc": "Tối ưu hóa tiến trình kiểm tra cập nhật chạy ngầm, loại bỏ hiện tượng gián đoạn và giúp ứng dụng khởi động nhanh hơn."
       }
@@ -440,14 +549,17 @@
     "highlight": "Cải thiện trải nghiệm nâng cấp ứng dụng, tăng cường độ tin cậy và bảo toàn toàn bộ tính năng văn phòng thông minh.",
     "features": [
       {
+        "module": "VuaOffice",
         "title": "Trải nghiệm cập nhật trực quan",
         "desc": "Chuẩn hóa liên kết hỗ trợ và tải về trong hộp thoại cập nhật, giúp người dùng dễ dàng tiếp cận phiên bản mới nhất từ cổng dịch vụ chính thức."
       },
       {
+        "module": "VuaOffice",
         "title": "Bảo toàn trải nghiệm trên toàn bộ 7 phân hệ",
         "desc": "Tăng cường kiểm định tự động chất lượng cho toàn bộ các công cụ soạn thảo Docs, bảng tính Sheets, trình chiếu Slides, PDF, Markdown, HTML và VuaOffice Mail."
       },
       {
+        "module": "VuaOffice",
         "title": "Khắc phục sự cố tải bản cập nhật trên macOS",
         "desc": "Xử lý triệt để tình trạng báo lỗi kết nối khi kiểm tra cập nhật trên một số dòng máy Mac, đảm bảo quá trình nâng cấp diễn ra liền mạch."
       }
@@ -459,22 +571,27 @@
     "highlight": "Chuẩn hóa bản quyền 360 CORP, nâng cấp tìm kiếm phông chữ tiếng Việt thông minh, sửa tiêu đề tab và tối ưu hóa xử lý tài liệu.",
     "features": [
       {
+        "module": "VuaOffice",
         "title": "Chuẩn hóa bản quyền & Giấy phép pháp lý",
         "desc": "Khẳng định bản quyền 360 CORP độc quyền tại màn hình chính hộp thoại Giới thiệu; tích hợp toàn diện thông báo tác giả gốc GenOffice và các bên thứ ba vào Third-Party Notices theo Điều 4(d) Apache License 2.0."
       },
       {
+        "module": "VuaOffice",
         "title": "Khôi phục và nâng cấp sửa tiêu đề Tab",
         "desc": "Cho phép sửa tiêu đề tab tiện lợi bằng cả nhấp chuột vào tab đang mở hoặc nhấp đúp; tự động lọc đuôi tệp; hỗ trợ đổi tên cả tệp đã lưu và tài liệu mới chưa lưu."
       },
       {
+        "module": "VuaOffice",
         "title": "Nâng cấp hiệu năng & độ ổn định xử lý tài liệu",
         "desc": "Tối ưu hóa bộ nhớ khi xem biểu đồ trong trình chiếu PPTX, nâng cao độ chính xác khi xử lý văn bản DOCX, bảng tính XLSX và tăng cường bảo mật tệp PDF."
       },
       {
+        "module": "VuaOffice",
         "title": "Tìm kiếm phông chữ thông minh",
         "desc": "Tích hợp tính năng tìm kiếm phông chữ theo chuỗi con và gập dấu tiếng Việt đa âm điệu trên toàn bộ Dropdown và thanh Ribbon."
       },
       {
+        "module": "VuaOffice",
         "title": "Chuẩn hóa trải nghiệm tiếng Việt",
         "desc": "Hoàn thiện và đồng bộ toàn diện ngôn ngữ tiếng Việt trên tất cả các công cụ, mang lại giao diện văn phòng thân thiện và trực quan nhất."
       }
@@ -486,14 +603,17 @@
     "highlight": "Nâng cao tốc độ khởi động ứng dụng và tối ưu hóa khả năng xử lý bảng tính dung lượng lớn trên Windows.",
     "features": [
       {
+        "module": "VuaOffice",
         "title": "Khởi động ứng dụng mượt mà",
         "desc": "Tối ưu hóa giao diện trang chủ, loại bỏ hiện tượng gián đoạn khi mở nhiều cửa sổ và nâng cao tốc độ tải tài liệu."
       },
       {
+        "module": "Sheets",
         "title": "Tối ưu hóa xử lý bảng tính trên Windows",
         "desc": "Đảm bảo khả năng mở và tính toán các bảng tính Excel dung lượng lớn mượt mà trên cả máy tính Windows 64-bit và 32-bit."
       },
       {
+        "module": "VuaAI Pro",
         "title": "Tích hợp trợ lý AI thông minh",
         "desc": "Hoàn thiện tính năng kết nối trợ lý AI và mở rộng các phím tắt điều khiển nhanh trong menu Cài đặt."
       }
@@ -505,14 +625,17 @@
     "highlight": "Tối ưu hóa bộ cài đặt Windows và nâng cao trải nghiệm điều khiển thông minh.",
     "features": [
       {
+        "module": "VuaOffice",
         "title": "Nâng cấp giao diện điều khiển thông minh",
         "desc": "Hỗ trợ các câu lệnh điều khiển nhanh trực tiếp cho trợ lý văn phòng thông minh VuaOffice."
       },
       {
+        "module": "VuaOffice",
         "title": "Cải thiện độ tương thích trên Windows",
         "desc": "Bộ cài đặt tự động nhận diện và tối ưu cho từng cấu hình máy tính cá nhân và doanh nghiệp."
       },
       {
+        "module": "VuaOffice",
         "title": "Kế thừa đầy đủ các cải tiến mới",
         "desc": "Tích hợp trọn vẹn trình soạn thảo HTML, từ điển tiếng Việt chuẩn mực và bộ phông chữ hiển thị sắc nét."
       }
@@ -524,14 +647,17 @@
     "highlight": "Chuẩn hóa hiển thị phông chữ chuyên nghiệp và tối ưu hóa gói cài đặt đa nền tảng.",
     "features": [
       {
+        "module": "Docs",
         "title": "Hiển thị văn bản sắc nét",
         "desc": "Nâng cấp công nghệ vẽ phông chữ và giãn dòng chuẩn mực cho các tài liệu tiếng Việt phức tạp."
       },
       {
+        "module": "VuaOffice",
         "title": "Bộ cài đặt chuẩn hóa cho mọi thiết bị",
         "desc": "Cung cấp đầy đủ các bản cài đặt chuẩn cho máy Mac (chip Apple Silicon và Intel), Windows và Linux."
       },
       {
+        "module": "HTML",
         "title": "Hoàn thiện phân hệ thiết kế HTML",
         "desc": "Bổ sung công cụ thiết kế và chỉnh sửa trang web HTML trực quan kèm đầy đủ giao diện tiếng Việt."
       }
@@ -543,14 +669,17 @@
     "highlight": "Ra mắt phân hệ thiết kế HTML, chuẩn hóa tiếng Việt cho 7 công cụ văn phòng và nâng cấp AI.",
     "features": [
       {
+        "module": "HTML",
         "title": "Hoàn thiện phân hệ HTML",
         "desc": "Trình biên tập mã nguồn và xem trước trang web HTML trực quan, hoạt động ổn định và mượt mà."
       },
       {
+        "module": "VuaOffice",
         "title": "Đồng bộ giao diện tiếng Việt cho trọn bộ 7 công cụ",
         "desc": "Trải nghiệm đồng nhất và trực quan trên Docs, Sheets, Slides, PDF, Markdown, HTML và VuaOffice Mail."
       },
       {
+        "module": "VuaAI Pro, Slides",
         "title": "Nâng cấp tìm kiếm AI và xem trước trình chiếu",
         "desc": "Tích hợp công cụ tìm kiếm dữ liệu trực tuyến thông minh và cải tiến khả năng trình chiếu slide PPTX."
       }
@@ -562,14 +691,17 @@
     "highlight": "Khắc phục triệt để lỗi màn hình trắng khi khởi động và lỗi kiểm tra cập nhật trên menu.",
     "features": [
       {
+        "module": "VuaOffice",
         "title": "Sửa lỗi màn hình trắng khi mở ứng dụng",
         "desc": "Khắc phục lỗi biến trạng thái chưa được định nghĩa trong giao diện chính sau đợt hợp nhất mã nguồn, đảm bảo ứng dụng luôn hiển thị mượt mà ngay khi khởi động."
       },
       {
+        "module": "VuaOffice",
         "title": "Kiểm tra cập nhật thủ công ổn định",
         "desc": "Đồng bộ hàm kiểm tra bản cập nhật mới trên thanh menu và phần cài đặt, cung cấp hộp thoại thông báo chi tiết và rõ ràng cho người dùng."
       },
       {
+        "module": "VuaOffice",
         "title": "Hoàn thiện hệ thống đa ngôn ngữ",
         "desc": "Bổ sung đầy đủ 100% bản dịch tiếng Việt cho các phân hệ Docs, Sheets, Slides, PDF, Markdown và Shell."
       }
@@ -581,14 +713,17 @@
     "highlight": "Hợp nhất 246 cải tiến mới nhất từ dự án gốc, tối ưu MCP Server, tìm kiếm tài liệu nâng cao và hoàn thiện giao diện.",
     "features": [
       {
+        "module": "VuaAI Pro",
         "title": "Tích hợp công cụ MCP & CLI thông minh",
         "desc": "Hỗ trợ kết nối trực tiếp trợ lý AI bên ngoài (Claude Code, Cursor) với các ứng dụng VuaOffice qua giao thức MCP Streamable HTTP để tự động hóa tạo và chỉnh sửa tài liệu."
       },
       {
+        "module": "VuaOffice",
         "title": "Tìm kiếm và sắp xếp tài liệu nâng cao",
         "desc": "Bổ sung thanh tìm kiếm nhanh tệp và nội dung ngay trên trang chủ, hỗ trợ phân loại thư mục linh hoạt."
       },
       {
+        "module": "VuaOffice",
         "title": "Hoàn thiện bản dịch tiếng Việt và tương thích đa nền tảng",
         "desc": "Bổ sung trọn bộ 141 thuật ngữ tiếng Việt cho các tính năng mới, nâng cao độ tương phản biểu tượng cập nhật phần mềm."
       }
@@ -600,18 +735,22 @@
     "highlight": "Siết bảo mật đường truyền thư điện tử và bổ sung nhận thư qua POP3.",
     "features": [
       {
+        "module": "AI Mail",
         "title": "Mã hoá bắt buộc khi gửi và nhận thư",
         "desc": "Ứng dụng nay luôn kiểm tra chứng chỉ của máy chủ thư và bắt buộc nâng cấp kênh mã hoá trước khi gửi mật khẩu. Nếu máy chủ không đáp ứng, phiên làm việc bị huỷ thay vì âm thầm truyền thông tin đăng nhập qua kênh không an toàn."
       },
       {
+        "module": "AI Mail",
         "title": "Nhận thư qua giao thức POP3",
         "desc": "Bổ sung tuỳ chọn chọn giao thức nhận thư IMAP hoặc POP3 trong phần cài đặt tài khoản, cổng kết nối tự điều chỉnh theo lựa chọn. Thư chỉ được tải về, không xoá trên máy chủ."
       },
       {
+        "module": "AI Mail",
         "title": "Giữ đăng nhập ổn định hơn",
         "desc": "Khắc phục các lỗi khiến tài khoản Outlook.com cá nhân bị đăng xuất sau khoảng một giờ và trường hợp ứng dụng thử kết nối lại liên tục khi quyền truy cập đã bị thu hồi."
       },
       {
+        "module": "AI Mail",
         "title": "Sửa lỗi dùng tài khoản thư thật",
         "desc": "Khắc phục việc cấu hình máy chủ không được lưu lại, thư gửi và thư nhận rơi vào thư mục sai, và hai thư khác nhau trùng tiêu đề bị nhận nhầm là một."
       }
@@ -623,14 +762,17 @@
     "highlight": "Hoàn tất bộ cài Windows 64-bit và đồng bộ bản vá từ dự án gốc.",
     "features": [
       {
+        "module": "VuaOffice",
         "title": "Bộ cài Windows 64-bit trở lại đầy đủ",
         "desc": "Khắc phục lỗi khiến tiến trình đóng gói bản 64-bit thất bại do bị yêu cầu dựng nhầm cả bản 32-bit, đồng thời bổ sung kiểm tra tự động chặn lỗi tái phát."
       },
       {
+        "module": "Markdown",
         "title": "Dàn bài tài liệu Markdown",
         "desc": "Bổ sung thanh bên hiển thị dàn bài theo tiêu đề, bấm để nhảy nhanh đến từng mục, kèm bản dịch tiếng Việt."
       },
       {
+        "module": "Docs, Sheets, PDF",
         "title": "Nhiều bản vá cho Docs, Sheets và PDF",
         "desc": "Đếm đúng số từ với tiếng Hy Lạp, Nga, Do Thái và Ả Rập; giữ nguyên ngắt dòng khi dán bảng tính; xử lý chính xác màu sắc và cỡ chữ trong tệp PDF."
       }
@@ -642,10 +784,12 @@
     "highlight": "Tối ưu hóa độ tương thích và nâng cao độ ổn định bộ ứng dụng trên mọi hệ điều hành.",
     "features": [
       {
+        "module": "VuaOffice",
         "title": "Vận hành ổn định đa nền tảng",
         "desc": "Đảm bảo bộ ứng dụng vận hành mượt mà và đồng nhất trên macOS, Windows và Linux."
       },
       {
+        "module": "VuaOffice",
         "title": "Nâng cao độ tin cậy phần mềm",
         "desc": "Tăng cường quy trình kiểm định chất lượng nghiêm ngặt trước khi chuyển giao bản cập nhật đến người dùng."
       }
@@ -657,10 +801,12 @@
     "highlight": "Khôi phục bộ cài đặt đa nền tảng và bổ sung tiếng Việt toàn diện cho ứng dụng HTML.",
     "features": [
       {
+        "module": "VuaOffice",
         "title": "Bộ cài đặt đa nền tảng hoàn thiện",
         "desc": "Cung cấp đầy đủ bộ cài đặt tải về cho macOS, Windows và Linux với thao tác cài đặt nhanh chóng."
       },
       {
+        "module": "HTML",
         "title": "Giao diện tiếng Việt cho ứng dụng HTML",
         "desc": "Bổ sung trọn bộ bản dịch tiếng Việt cho trình soạn thảo HTML và trợ lý AI đi kèm."
       }
@@ -672,10 +818,12 @@
     "highlight": "Đồng bộ hóa phiên bản và nâng cao tính toàn vẹn hệ sinh thái phần mềm.",
     "features": [
       {
+        "module": "VuaOffice",
         "title": "Đồng bộ phiên bản hệ thống",
         "desc": "Đảm bảo toàn bộ hệ sinh thái ứng dụng luôn hoạt động đồng nhất và tương thích tuyệt đối giữa các thiết bị."
       },
       {
+        "module": "VuaOffice",
         "title": "Nâng cao độ an toàn phần mềm",
         "desc": "Đảm bảo tính toàn vẹn và an toàn tuyệt đối cho người dùng khi tải và cài đặt phần mềm."
       }
@@ -687,10 +835,12 @@
     "highlight": "Nâng cao độ ổn định và bảo mật của các gói cài đặt phần mềm.",
     "features": [
       {
+        "module": "VuaOffice",
         "title": "Tối ưu hóa gói cài đặt",
         "desc": "Cải thiện tiến trình cài đặt nhanh chóng và an toàn hơn cho người dùng trên mọi môi trường."
       },
       {
+        "module": "VuaOffice",
         "title": "Bảo toàn tính toàn vẹn dữ liệu",
         "desc": "Đảm bảo tính chính xác và an toàn thông tin tối đa trong toàn bộ hệ sinh thái ứng dụng."
       }
@@ -702,10 +852,12 @@
     "highlight": "Cải thiện hiệu năng và tối ưu hóa dung lượng bộ cài đặt ứng dụng.",
     "features": [
       {
+        "module": "VuaOffice",
         "title": "Bộ cài đặt gọn nhẹ hơn",
         "desc": "Tối ưu hóa dung lượng gói tải về giúp quá trình cài đặt và nâng cấp diễn ra nhanh chóng."
       },
       {
+        "module": "VuaOffice",
         "title": "Bảo vệ an toàn dữ liệu người dùng",
         "desc": "Tăng cường các lớp bảo mật bảo vệ tài liệu cá nhân và doanh nghiệp khi làm việc ngoại tuyến."
       }
@@ -717,10 +869,12 @@
     "highlight": "Khắc phục mở bảng tính trắng trên Windows và nâng cấp nền tảng văn phòng.",
     "features": [
       {
+        "module": "Sheets",
         "title": "Mở file Excel ổn định trên Windows",
         "desc": "Đóng gói đúng bộ máy xử lý bảng tính native cho Windows 64-bit và 32-bit, khắc phục lỗi mở file Excel thành màn hình trắng."
       },
       {
+        "module": "VuaOffice",
         "title": "Cải tiến Docs, Sheets, Slides, PDF và HTML",
         "desc": "Đồng bộ các bản vá và tính năng nền tảng mới nhất, đồng thời tăng độ tin cậy của quy trình đóng gói ứng dụng."
       }
@@ -732,14 +886,17 @@
     "highlight": "Nâng cấp nhận dạng chữ tiếng Việt ngoại tuyến, thay thế ảnh bằng PDF Native và tối ưu trang Changelog.",
     "features": [
       {
+        "module": "PDF",
         "title": "Nhận dạng chữ tiếng Việt & đa ngôn ngữ ngoại tuyến",
         "desc": "Tối ưu hóa bộ xử lý OCR Apple Vision tự động nhận dạng đầy đủ 16 ngôn ngữ bao gồm tiếng Việt và tiếng Anh mà không cần mạng internet, loại bỏ triệt để lỗi không tìm thấy chữ."
       },
       {
+        "module": "PDF",
         "title": "Chuyển trang quét & thay thế ảnh bằng PDF Native",
         "desc": "Bổ sung tùy chọn chuyển trang quét thành PDF văn bản trực tiếp trên thanh công cụ Ribbon và hỗ trợ nhận dạng chữ thay thế hoàn toàn hình ảnh scan bằng văn bản vector có thể tìm kiếm, bôi đen."
       },
       {
+        "module": "Website",
         "title": "Trang lịch sử cập nhật chuyên biệt & tối ưu giao diện",
         "desc": "Giao diện trang chủ hiển thị 6 phiên bản cập nhật mới nhất, bổ sung trang riêng biệt lưu trữ toàn bộ lịch sử phát hành của bộ ứng dụng văn phòng VuaOffice."
       }
@@ -751,10 +908,12 @@
     "highlight": "Kéo thả tài liệu & hình ảnh vào Trợ lý AI và Nhận dạng chữ PDF Scan ngoại tuyến.",
     "features": [
       {
+        "module": "VuaAI Pro",
         "title": "Kéo thả tài liệu và hình ảnh trực tiếp vào AI Chat",
         "desc": "Hỗ trợ kéo thả hoặc dán tệp văn bản, bảng tính, trình chiếu, PDF và hình ảnh trực tiếp vào khung chat AI trên toàn bộ ứng dụng PDF, Markdown và Mail để phân tích và xử lý nội dung tức thì."
       },
       {
+        "module": "PDF",
         "title": "Nhận dạng chữ PDF quét sang PDF chuẩn văn bản (Native OCR)",
         "desc": "Tích hợp công nghệ nhận dạng ký tự quang học hoạt động hoàn toàn ngoại tuyến 100%, cho phép chuyển đổi trang quét và hình ảnh trong PDF thành văn bản có thể bôi đen, tìm kiếm và chỉnh sửa trực tiếp."
       }
@@ -766,10 +925,12 @@
     "highlight": "Giải pháp văn phòng trọn gói thay thế hoàn toàn Microsoft Office.",
     "features": [
       {
+        "module": "VuaOffice",
         "title": "Dải băng Ribbon gập mở linh hoạt",
         "desc": "Tích hợp tính năng Thu gọn / Ghim dải băng thao tác nhanh trên toàn bộ ứng dụng Docs, Sheets, Slides, PDF, Markdown giúp mở rộng tối đa không gian soạn thảo."
       },
       {
+        "module": "PDF, Slides",
         "title": "Nâng cấp bộ công cụ AI PDF & Slides",
         "desc": "Bổ sung công cụ di chuyển khối văn bản, chỉnh sửa đánh dấu, dấu biểu mẫu và hộp thoại xác nhận an toàn tệp; tối ưu hóa toàn diện bản dịch Tiếng Việt."
       }
@@ -781,10 +942,12 @@
     "highlight": "Quản lý tệp thông minh và tối ưu tốc độ khởi động.",
     "features": [
       {
+        "module": "VuaOffice",
         "title": "Quản lý tệp thông minh",
         "desc": "Tự động tổ chức và chuẩn hóa thư mục lưu trữ tài liệu mặc định vào ~/Documents/VuaOffice, giúp người dùng dễ dàng tìm kiếm và đồng bộ dữ liệu."
       },
       {
+        "module": "VuaOffice",
         "title": "Tối ưu hiệu năng khởi động",
         "desc": "Tăng tốc độ mở tệp lớn và xử lý đa nhiệm giữa nhiều thẻ văn bản, bảng tính và tài liệu trình chiếu cùng lúc."
       }
@@ -796,10 +959,12 @@
     "highlight": "Đổi tên tệp nhanh ngay trên Tab không cần Save As.",
     "features": [
       {
+        "module": "VuaOffice",
         "title": "Đổi tên tệp trực tiếp trên thẻ Tab (Inline Rename)",
         "desc": "Cho phép người dùng click thẳng vào tên tệp trên thanh tab để đổi tên và lưu vào ổ cứng tức thì mà không cần phải vào hộp thoại \"Save As\"."
       },
       {
+        "module": "VuaOffice",
         "title": "Tự động bảo toàn đuôi mở rộng",
         "desc": "Tự động khóa và bảo vệ định dạng .docx, .xlsx, .pptx, .pdf khi đổi tên nhanh, chống nguy cơ lỗi tệp."
       }
@@ -811,10 +976,12 @@
     "highlight": "Kẻ viền bảng nâng cao và công cụ thu phóng thông minh.",
     "features": [
       {
+        "module": "Docs",
         "title": "Bổ sung hệ thống kẻ viền bảng phong phú",
         "desc": "Thêm tính năng kẻ viền trong dọc/ngang (Inside Borders) trực tiếp trên Ribbon Docs giúp lập báo cáo chuẩn mực."
       },
       {
+        "module": "Docs",
         "title": "Công cụ thu phóng linh hoạt",
         "desc": "Bổ sung tính năng Zoom in / Zoom out và căn lề thông minh cho tài liệu Markdown."
       }
@@ -826,10 +993,12 @@
     "highlight": "Chỉnh sửa trực tiếp file PDF và ký số không Watermark.",
     "features": [
       {
+        "module": "PDF",
         "title": "Chỉnh sửa văn bản trong tệp PDF",
         "desc": "Cho phép can thiệp gõ sửa trực tiếp từng từ ngữ trong PDF mà không làm lệch phông chữ gốc của tài liệu."
       },
       {
+        "module": "PDF",
         "title": "Ký số điện tử không Watermark",
         "desc": "Ký số tài liệu hợp đồng thuận tiện, cam kết không chèn chữ ký thương hiệu gây phản cảm."
       }

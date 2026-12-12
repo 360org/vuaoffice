@@ -5,6 +5,27 @@ Tất cả các thay đổi đáng chú ý đối với dự án whitelabel VuaO
 
 ## [Unreleased]
 
+## [1.0.77] - 2026-12-12
+
+### [FIX] AI Mail: Tệp .pst đã mở luôn là tệp lưu trữ chỉ đọc, không bao giờ đòi đăng nhập
+
+- **[FIX] Hết báo lỗi "chưa có mật khẩu hoặc token xác thực" cho tệp `.pst`**: Tệp `.pst` / `.olm` / `.mbox` đang mở là tệp lưu trữ trên máy, không đăng nhập, không đồng bộ và không bao giờ bị hỏi mật khẩu.
+- **[FIX] Thư trong tệp `.pst` không còn biến mất** sau khi đọc xong tệp; tệp mở từ bản trước bị ảnh hưởng tự trở lại bình thường khi mở lại ứng dụng.
+- **[FIX] Trả lời / chuyển tiếp thư trong tệp `.pst` gửi bằng hộp thư email thật** của bạn (kể cả trả lời nhanh ngay trong khung đọc), thay vì gửi thất bại.
+- **[IMPROVE] Tệp dữ liệu không còn lẫn vào danh sách Tài khoản**: quản lý tệp đang mở tại mục **Lưu trữ → Tệp dữ liệu**, không còn nút "Sửa cấu hình" máy chủ cho tệp lưu trữ.
+
+### [NEW] Chụp màn hình: quét chữ trên ảnh, chọn nơi lưu và chú thích nhiều dòng
+
+- **[NEW] Sửa chữ ngay trong ảnh**: sau khi Quét chữ, nhấp đúp vào một dòng để gõ lại (vd sửa lỗi chính tả); chữ mới được viết đúng màu chữ và màu nền lấy từ ảnh, che kín chữ cũ — bấm Lưu là ra ảnh đã sửa hoàn chỉnh. Hoàn tác được; nhấp đúp lần nữa để sửa tiếp dòng đó.
+- **[NEW] Quét chữ ngay trên ảnh**: bấm nút Quét chữ, chữ trong ảnh được nhận dạng tại chỗ (bộ nhận dạng sẵn có của máy, không cần mạng) — kéo bôi đen trực tiếp trên ảnh rồi ⌘C, hoặc bấm Sao chép toàn bộ chữ; Esc để thoát. Có gợi ý tiếng Việt để giữ đúng dấu.
+- **[NEW] Chọn nơi lưu ảnh chụp**: Cài đặt › Phím tắt › Nơi lưu ảnh chụp màn hình — chọn thư mục bất kỳ, ảnh lưu vào thư mục con `Screenshots` của nó (mặc định là thư mục Ảnh của hệ thống).
+- **[NEW] Tự đặt tên ảnh theo ngày giờ và tên cửa sổ**: ảnh lưu thành `2026-12-12 00-15-30 VuaOffice.png`; trùng tên thì tự thêm `(2)`.
+- **[NEW] Lưu và Lưu thành… tách riêng**: nút **Lưu** (⌘S) ghi thẳng vào thư mục đã chọn rồi đóng thẻ, không hỏi gì thêm; nút **Lưu thành…** (⇧⌘S) mở hộp thoại để tự đặt tên và chọn chỗ lưu.
+- **[NEW] Ô chữ có nền [T]**: cạnh công cụ Chữ thường, bấm vào ảnh là có ô để gõ (có nền màu, hoặc trong suốt khi chọn Không nền), giãn theo chữ, nhiều dòng.
+- **[IMPROVE] Chú thích linh hoạt hơn**: kéo chấm giữa để uốn cong từng mũi tên; ô màu **Không nền** cho ô chú thích trong suốt, chỉ còn viền và chữ màu; chân mũi tên mọc từ viền ô.
+- **[IMPROVE] Viết chữ nhiều dòng**: trong chú thích, ô chữ và công cụ Chữ — **Enter** để xong, **Shift+Enter** (hoặc ⌘+Enter) để xuống dòng; ô giãn theo chữ ngay khi gõ, nhấp đúp đặt con trỏ đúng chỗ vừa bấm.
+- **[NEW] Mở nhanh từ menu Tệp**: mở Chụp màn hình, Mail và VuaHeThong Pro ngay từ menu Tệp.
+
 ## [1.0.76] - 2026-12-12
 
 ### [IMPROVE] AI Mail: Thao tác mượt, soạn thư không còn treo và tạo thư mục con

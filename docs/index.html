@@ -76,7 +76,7 @@
             "alternateName": ["360 Office Suite", "Vua Office", "VuaOffice AI"],
             "operatingSystem": "Windows 10, Windows 11, macOS 12+, Linux (Ubuntu, Debian, Fedora)",
             "applicationCategory": "BusinessApplication, OfficeApplication",
-            "softwareVersion": "1.0.76",
+            "softwareVersion": "1.0.77",
             "offers": {
               "@type": "Offer",
               "price": "0",
@@ -1127,7 +1127,7 @@
   <body>
     <!-- Top Announcement Bar -->
     <div class="top-bar">
-      ⚡ <strong>VuaOffice <span id="top-bar-version">v1.0.76</span> đã ra mắt:</strong> AI Mail thao tác mượt, soạn thư và Tạo nháp AI không còn treo, tạo được thư mục con; VuaHeThong Pro làm việc được khi mất mạng; Chụp màn hình có phím tắt toàn hệ thống và nhiều công cụ chú thích mới. <a href="#changelog">Khám phá tính năng mới &rarr;</a>
+      ⚡ <strong>VuaOffice <span id="top-bar-version">v1.0.77</span> đã ra mắt:</strong> Chụp màn hình quét và sửa được chữ ngay trên ảnh, tự lưu vào thư mục bạn chọn với tên theo ngày giờ; tệp .pst đã mở không còn đòi đăng nhập hay mất thư. <a href="#changelog">Khám phá tính năng mới &rarr;</a>
     </div>
 
     <!-- Header -->
@@ -2081,39 +2081,63 @@
         </div>
 
         <div class="timeline">
-        <!-- v1.0.76 -->
+        <!-- v1.0.77 -->
         <div class="timeline-item">
           <div class="timeline-header">
             <span class="timeline-ver">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
-              Phiên bản v1.0.76 (Mới nhất)
+              Phiên bản v1.0.76 – v1.0.77 (Mới nhất)
             </span>
             <span class="timeline-date">12/12/2026</span>
           </div>
           <ul>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Mail mượt, không còn khựng:</strong> Mở thư, đánh dấu đã đọc, gắn cờ phản hồi tức thì; danh sách hàng nghìn thư cuộn nhẹ nhàng; gửi / nhận thư chạy ngầm nên bạn vẫn thao tác bình thường khi đang nhận nhiều thư.</span>
+              <span><strong>Chụp màn hình: Quét chữ ngay trên ảnh:</strong> Bấm Quét chữ để nhận dạng chữ trong ảnh ngay trên máy, không cần mạng; bôi đen và sao chép trực tiếp trên ảnh, giữ đúng dấu tiếng Việt.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Soạn thư & Tạo nháp AI không còn treo:</strong> Trả lời thư có trích dẫn dài, gõ chữ và bấm Tạo nháp AI phản hồi ngay; tự lưu nháp không còn làm ứng dụng đứng hình.</span>
+              <span><strong>Chụp màn hình: Sửa chữ ngay trong ảnh:</strong> Sau khi quét chữ, nhấp đúp vào một dòng để gõ lại; chữ cũ được che bằng màu nền của ảnh và chữ mới viết đúng màu chữ gốc, lưu ra ảnh hoàn chỉnh.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Tạo thư mục con:</strong> Chuột phải vào thư mục để tạo thư mục con ngay bên dưới; cây thư mục hiển thị phân cấp cha – con rõ ràng.</span>
+              <span><strong>Chụp màn hình: Lưu nhanh vào thư mục bạn chọn:</strong> Chọn nơi lưu trong Cài đặt; ảnh tự đặt tên theo ngày giờ và tên cửa sổ. Lưu (⌘S) ghi thẳng, Lưu thành… (⇧⌘S) cho đặt tên và chọn chỗ.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Không còn hộp thư trùng:</strong> Đăng nhập lại cùng một email không tạo thêm hộp thư mới; các hộp thư đã bị trùng trước đây tự gộp làm một, giữ nguyên thư và thư mục.</span>
+              <span><strong>Chụp màn hình: Chú thích và ô chữ linh hoạt:</strong> Ô chữ có nền mới, chú thích nhiều dòng (Shift+Enter để xuống dòng), mũi tên uốn cong từng nhánh, ô chú thích trong suốt.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>VuaHeThong Pro làm việc khi mất mạng:</strong> Dữ liệu tạo hoặc sửa qua VuaAI Pro lúc mất mạng được lưu trên máy, hiện ngay với nhãn "(Chờ gửi)" và tự đồng bộ khi có mạng lại, không mất hay gửi trùng.</span>
+              <span><strong>AI Mail: Tệp .pst luôn đọc được:</strong> Tệp .pst đã mở không còn báo thiếu mật khẩu hay mất thư; trả lời thư trong tệp được gửi bằng hộp thư thật của bạn.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Chụp màn hình mạnh hơn:</strong> Phím tắt chụp toàn hệ thống, mỗi lần chụp mở tab riêng; thêm mũi tên cong, nét đứt, nét gấp khúc, chú thích có mũi tên, hình bo góc và đổi kích thước ảnh; hết lỗi ảnh đen khi đang toàn màn hình.</span>
+              <span><strong>VuaOffice: Mở nhanh từ menu Tệp:</strong> Mở Chụp màn hình, Mail và VuaHeThong Pro ngay từ menu Tệp.</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong>AI Mail: Mượt, không còn khựng:</strong> Mở thư, đánh dấu đã đọc, gắn cờ phản hồi tức thì; danh sách hàng nghìn thư cuộn nhẹ nhàng; gửi / nhận thư chạy ngầm nên bạn vẫn thao tác bình thường khi đang nhận nhiều thư.</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong>AI Mail: Soạn thư & Tạo nháp AI không còn treo:</strong> Trả lời thư có trích dẫn dài, gõ chữ và bấm Tạo nháp AI phản hồi ngay; tự lưu nháp không còn làm ứng dụng đứng hình.</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong>AI Mail: Tạo thư mục con:</strong> Chuột phải vào thư mục để tạo thư mục con ngay bên dưới; cây thư mục hiển thị phân cấp cha – con rõ ràng.</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong>AI Mail: Không còn hộp thư trùng:</strong> Đăng nhập lại cùng một email không tạo thêm hộp thư mới; các hộp thư đã bị trùng trước đây tự gộp làm một, giữ nguyên thư và thư mục.</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong>VuaHeThong Pro: Làm việc khi mất mạng:</strong> Dữ liệu tạo hoặc sửa qua VuaAI Pro lúc mất mạng được lưu trên máy, hiện ngay với nhãn "(Chờ gửi)" và tự đồng bộ khi có mạng lại, không mất hay gửi trùng.</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong>Chụp màn hình: Phím tắt toàn hệ thống & công cụ chú thích mới:</strong> Phím tắt chụp toàn hệ thống, mỗi lần chụp mở tab riêng; thêm mũi tên cong, nét đứt, nét gấp khúc, chú thích có mũi tên, hình bo góc và đổi kích thước ảnh; hết lỗi ảnh đen khi đang toàn màn hình.</span>
             </li>
           </ul>
         </div>
@@ -2130,63 +2154,63 @@
           <ul>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Mở hộp thư lớn không còn treo:</strong> Hộp thư có hàng nghìn thư chứa ảnh (trên 1 GB) giờ mở trong vài giây. Nội dung thư chỉ được nạp khi bạn mở thư, nên Mail chạy nhẹ và không còn tự thoát.</span>
+              <span><strong>AI Mail: Mở hộp thư lớn không còn treo:</strong> Hộp thư có hàng nghìn thư chứa ảnh (trên 1 GB) giờ mở trong vài giây. Nội dung thư chỉ được nạp khi bạn mở thư, nên Mail chạy nhẹ và không còn tự thoát.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Thư mới không còn bị sót:</strong> Thư mới vào Hộp thư đến được nhận đầy đủ, kể cả khi đến nhiều thư cùng lúc; hai hộp thư cùng tên miền công ty không còn lẫn thư của nhau. Lần mở đầu sau khi cập nhật, Mail tự tải bù thư bị sót.</span>
+              <span><strong>AI Mail: Thư mới không còn bị sót:</strong> Thư mới vào Hộp thư đến được nhận đầy đủ, kể cả khi đến nhiều thư cùng lúc; hai hộp thư cùng tên miền công ty không còn lẫn thư của nhau. Lần mở đầu sau khi cập nhật, Mail tự tải bù thư bị sót.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Hiện tên hộp thư dễ nhận biết:</strong> Danh sách thư và khung đọc hiện tên hộp thư bạn đã đặt thay cho địa chỉ email; di chuột vào vẫn thấy đủ email.</span>
+              <span><strong>AI Mail: Hiện tên hộp thư dễ nhận biết:</strong> Danh sách thư và khung đọc hiện tên hộp thư bạn đã đặt thay cho địa chỉ email; di chuột vào vẫn thấy đủ email.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Xuất sao lưu .mbox đầy đủ:</strong> Tệp .mbox xuất ra giữ đúng ngày gửi, chuỗi hội thoại, trạng thái đã đọc và tệp đính kèm để chuyển sang hộp thư mới.</span>
+              <span><strong>AI Mail: Xuất sao lưu .mbox đầy đủ:</strong> Tệp .mbox xuất ra giữ đúng ngày gửi, chuỗi hội thoại, trạng thái đã đọc và tệp đính kèm để chuyển sang hộp thư mới.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>VuaHeThong Pro: xem ảnh và popup trọn vẹn:</strong> Trình xem ảnh, hộp thoại và menu tự căn vào vùng trống, không còn bị thanh công cụ hay bảng VuaAI Pro che; kéo đổi độ rộng bảng VuaAI Pro mượt mà.</span>
+              <span><strong>VuaHeThong Pro: Xem ảnh và popup trọn vẹn:</strong> Trình xem ảnh, hộp thoại và menu tự căn vào vùng trống, không còn bị thanh công cụ hay bảng VuaAI Pro che; kéo đổi độ rộng bảng VuaAI Pro mượt mà.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Thư mục nhận đủ thư:</strong> Khắc phục lỗi thư đã tải về nhưng không hiện trong Thư rác, Thư đã gửi và các thư mục bạn tự tạo. Thư bị lẫn vào Hộp thư đến từ một thư mục con khác được tự động trả về đúng chỗ.</span>
+              <span><strong>AI Mail: Thư mục nhận đủ thư:</strong> Khắc phục lỗi thư đã tải về nhưng không hiện trong Thư rác, Thư đã gửi và các thư mục bạn tự tạo. Thư bị lẫn vào Hộp thư đến từ một thư mục con khác được tự động trả về đúng chỗ.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Mở tệp .pst ổn định:</strong> Mở tệp hộp thư lưu trữ .pst không còn báo lỗi màn hình trắng khi chọn thư đầu tiên trong tệp.</span>
+              <span><strong>AI Mail: Mở tệp .pst ổn định:</strong> Mở tệp hộp thư lưu trữ .pst không còn báo lỗi màn hình trắng khi chọn thư đầu tiên trong tệp.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Không còn bị văng ra màn hình đăng nhập:</strong> VuaHeThong Pro xác thực trực tiếp qua tài khoản VuaOffice đang đăng nhập. Khi phiên hết hạn, ứng dụng hiện màn hình xác thực lại ngay tại chỗ thay vì chuyển sang trang đăng nhập riêng.</span>
+              <span><strong>VuaHeThong Pro: Không còn bị văng ra màn hình đăng nhập:</strong> VuaHeThong Pro xác thực trực tiếp qua tài khoản VuaOffice đang đăng nhập. Khi phiên hết hạn, ứng dụng hiện màn hình xác thực lại ngay tại chỗ thay vì chuyển sang trang đăng nhập riêng.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Đồng bộ ổn định, báo lỗi rõ ràng:</strong> Nút Đồng bộ kiểm tra xác thực trước khi tải dữ liệu, không làm mất phiên đang mở và hiện thông báo cụ thể nếu đồng bộ thất bại.</span>
+              <span><strong>VuaHeThong Pro: Đồng bộ ổn định, báo lỗi rõ ràng:</strong> Nút Đồng bộ kiểm tra xác thực trước khi tải dữ liệu, không làm mất phiên đang mở và hiện thông báo cụ thể nếu đồng bộ thất bại.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Nhập liệu mượt mà:</strong> Khắc phục tình trạng ô nhập liệu hiện con trỏ nhưng không nhận phím khi gõ mật khẩu và dữ liệu trên Windows và macOS.</span>
+              <span><strong>VuaHeThong Pro: Nhập liệu mượt mà:</strong> Khắc phục tình trạng ô nhập liệu hiện con trỏ nhưng không nhận phím khi gõ mật khẩu và dữ liệu trên Windows và macOS.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Nhận thư đầy đủ ở mọi thư mục:</strong> Thư rác, Thư đã gửi và mọi thư mục bạn tự tạo (kể cả thư mục con) nay tự động nhận thư, không chỉ riêng Hộp thư đến. Thư cũ được tải dần, thư mới nhất trước, không làm chậm ứng dụng.</span>
+              <span><strong>AI Mail: Nhận thư đầy đủ ở mọi thư mục:</strong> Thư rác, Thư đã gửi và mọi thư mục bạn tự tạo (kể cả thư mục con) nay tự động nhận thư, không chỉ riêng Hộp thư đến. Thư cũ được tải dần, thư mới nhất trước, không làm chậm ứng dụng.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Đồng bộ ổn định hơn:</strong> Khắc phục lỗi báo "Outbox … Mailbox does not exist" khi đồng bộ toàn bộ tài khoản, và lỗi Hộp thư đến hiển thị sai thư với tài khoản có thư mục con tên "Inbox" nằm trong thư mục khác.</span>
+              <span><strong>AI Mail: Đồng bộ ổn định hơn:</strong> Khắc phục lỗi báo "Outbox … Mailbox does not exist" khi đồng bộ toàn bộ tài khoản, và lỗi Hộp thư đến hiển thị sai thư với tài khoản có thư mục con tên "Inbox" nằm trong thư mục khác.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Cây thư mục gọn gàng:</strong> Biểu tượng kéo-thả sắp xếp hộp thư chỉ hiện khi bạn đang kéo, tên hộp thư có thêm chỗ hiển thị.</span>
+              <span><strong>AI Mail: Cây thư mục gọn gàng:</strong> Biểu tượng kéo-thả sắp xếp hộp thư chỉ hiện khi bạn đang kéo, tên hộp thư có thêm chỗ hiển thị.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Mở tệp hộp thư lưu trữ rất lớn mượt mà:</strong> Tệp .pst hàng chục GB mở ra là thấy ngay cây thư mục; thư được đọc dần ở chế độ nền kèm thanh tiến trình, ứng dụng vẫn thao tác bình thường trong suốt quá trình. Thư mục đang xem được ưu tiên đọc trước, tắt ứng dụng giữa chừng thì lần sau đọc tiếp từ chỗ dừng, tệp đính kèm lớn được lưu thẳng ra đĩa và tìm kiếm được trong toàn bộ tệp.</span>
+              <span><strong>AI Mail: Mở tệp hộp thư lưu trữ rất lớn mượt mà:</strong> Tệp .pst hàng chục GB mở ra là thấy ngay cây thư mục; thư được đọc dần ở chế độ nền kèm thanh tiến trình, ứng dụng vẫn thao tác bình thường trong suốt quá trình. Thư mục đang xem được ưu tiên đọc trước, tắt ứng dụng giữa chừng thì lần sau đọc tiếp từ chỗ dừng, tệp đính kèm lớn được lưu thẳng ra đĩa và tìm kiếm được trong toàn bộ tệp.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Hỏi lại trước khi mở liên kết trong thư:</strong> Bấm vào liên kết trong thư sẽ hiện hộp cảnh báo ghi rõ trang web thật sẽ mở; chỉ khi bạn đồng ý liên kết mới được mở trong trình duyệt. Liên kết ghi một địa chỉ nhưng dẫn tới trang khác, hoặc dùng địa chỉ số / tên miền giả dạng, được cảnh báo màu đỏ. Liên kết gửi email mở thẳng khung soạn thư.</span>
+              <span><strong>AI Mail: Hỏi lại trước khi mở liên kết trong thư:</strong> Bấm vào liên kết trong thư sẽ hiện hộp cảnh báo ghi rõ trang web thật sẽ mở; chỉ khi bạn đồng ý liên kết mới được mở trong trình duyệt. Liên kết ghi một địa chỉ nhưng dẫn tới trang khác, hoặc dùng địa chỉ số / tên miền giả dạng, được cảnh báo màu đỏ. Liên kết gửi email mở thẳng khung soạn thư.</span>
             </li>
           </ul>
         </div>
@@ -2203,31 +2227,31 @@
           <ul>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Mở tệp hộp thư lưu trữ thành hộp thư riêng:</strong> Mở trực tiếp tệp .pst, .olm hoặc .mbox thành một hộp thư lưu trữ chỉ đọc trên cây thư mục: giữ nguyên thư mục, nội dung và tệp đính kèm, tìm kiếm toàn văn tức thì. Trả lời/Chuyển tiếp tự dùng tài khoản thật; đóng tệp không bao giờ xoá tệp gốc.</span>
+              <span><strong>AI Mail: Mở tệp hộp thư lưu trữ thành hộp thư riêng:</strong> Mở trực tiếp tệp .pst, .olm hoặc .mbox thành một hộp thư lưu trữ chỉ đọc trên cây thư mục: giữ nguyên thư mục, nội dung và tệp đính kèm, tìm kiếm toàn văn tức thì. Trả lời/Chuyển tiếp tự dùng tài khoản thật; đóng tệp không bao giờ xoá tệp gốc.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Đăng nhập lại hộp thư chỉ bằng một nút:</strong> Khi phiên đăng nhập Google hoặc Microsoft hết hạn, hộp thư hiện ngay nút Đăng nhập lại: đăng nhập xong là kết nối lại, giữ nguyên toàn bộ thư và cài đặt, không tạo hộp thư trùng. Đồng thời khắc phục lỗi không đăng nhập được tài khoản Google / Gmail khi thêm mới hoặc kết nối lại hộp thư.</span>
+              <span><strong>AI Mail: Đăng nhập lại hộp thư chỉ bằng một nút:</strong> Khi phiên đăng nhập Google hoặc Microsoft hết hạn, hộp thư hiện ngay nút Đăng nhập lại: đăng nhập xong là kết nối lại, giữ nguyên toàn bộ thư và cài đặt, không tạo hộp thư trùng. Đồng thời khắc phục lỗi không đăng nhập được tài khoản Google / Gmail khi thêm mới hoặc kết nối lại hộp thư.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>AI Mail mượt và rõ ràng hơn:</strong> Bấm vào tài khoản trong cửa sổ Gửi/Nhận để đồng bộ ưu tiên; sửa lỗi chọn một thư mục bị sáng nhiều thư mục; kéo giãn cột thư mục, danh sách và khung đọc; luôn thấy thư thuộc hộp thư nào; chuyển hộp thư có thanh % và chạy nền; menu ••• gọn gàng; kết nối tài khoản chỉ với một ô email.</span>
+              <span><strong>AI Mail: AI Mail mượt và rõ ràng hơn:</strong> Bấm vào tài khoản trong cửa sổ Gửi/Nhận để đồng bộ ưu tiên; sửa lỗi chọn một thư mục bị sáng nhiều thư mục; kéo giãn cột thư mục, danh sách và khung đọc; luôn thấy thư thuộc hộp thư nào; chuyển hộp thư có thanh % và chạy nền; menu ••• gọn gàng; kết nối tài khoản chỉ với một ô email.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>AI Whiteboard:</strong> Thẻ mới trên màn hình chính để phác thảo ý tưởng, sơ đồ và ghi chú trên bảng trắng vô hạn cùng Trợ lý AI, lưu thành tệp .whiteboard.</span>
+              <span><strong>AI Whiteboard: AI Whiteboard:</strong> Thẻ mới trên màn hình chính để phác thảo ý tưởng, sơ đồ và ghi chú trên bảng trắng vô hạn cùng Trợ lý AI, lưu thành tệp .whiteboard.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Nâng cấp PDF, Docs, Sheets & phím tắt:</strong> Sửa chữ trong PDF như khung văn bản giữ nguyên định dạng; thư viện kiểu bảng dựng sẵn của Word trong Docs; tắt được nút Hỏi AI trong Sheets; phím tắt chuẩn theo Windows và Mac; trang HTML lớn mở nhanh hơn.</span>
+              <span><strong>PDF, Docs, Sheets: Nâng cấp PDF, Docs, Sheets & phím tắt:</strong> Sửa chữ trong PDF như khung văn bản giữ nguyên định dạng; thư viện kiểu bảng dựng sẵn của Word trong Docs; tắt được nút Hỏi AI trong Sheets; phím tắt chuẩn theo Windows và Mac; trang HTML lớn mở nhanh hơn.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Sửa lỗi video hướng dẫn & đăng nhập Google an toàn hơn:</strong> Video hướng dẫn ở màn hình chào mừng phát bình thường trên Windows, macOS, Linux.</span>
+              <span><strong>VuaOffice: Sửa lỗi video hướng dẫn & đăng nhập Google an toàn hơn:</strong> Video hướng dẫn ở màn hình chào mừng phát bình thường trên Windows, macOS, Linux.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Giao diện AI Mail đồng nhất với bộ ứng dụng:</strong> Biểu tượng AI Mail và VuaAI Pro dùng chung một bộ với Docs, Sheets, Slides; thanh công cụ cùng phong cách; dải thông báo chặn ảnh thu gọn một hàng để nhường chỗ cho nội dung thư; chú thích nút không còn che menu đang mở.</span>
+              <span><strong>AI Mail: Giao diện AI Mail đồng nhất với bộ ứng dụng:</strong> Biểu tượng AI Mail và VuaAI Pro dùng chung một bộ với Docs, Sheets, Slides; thanh công cụ cùng phong cách; dải thông báo chặn ảnh thu gọn một hàng để nhường chỗ cho nội dung thư; chú thích nút không còn che menu đang mở.</span>
             </li>
           </ul>
         </div>
@@ -2244,35 +2268,35 @@
           <ul>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Đăng nhập Google / Gmail chính chủ VuaOffice:</strong> Kết nối tài khoản Gmail và Google Workspace trực tiếp với nhận diện chính chủ VuaOffice trên trình duyệt hệ thống, mang lại trải nghiệm đăng nhập an toàn và đồng bộ thư hai chiều liền mạch.</span>
+              <span><strong>AI Mail: Đăng nhập Google / Gmail chính chủ VuaOffice:</strong> Kết nối tài khoản Gmail và Google Workspace trực tiếp với nhận diện chính chủ VuaOffice trên trình duyệt hệ thống, mang lại trải nghiệm đăng nhập an toàn và đồng bộ thư hai chiều liền mạch.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Chặn & tải hình ảnh bên ngoài theo yêu cầu, lưu sẵn xem ngoại tuyến:</strong> Mặc định chặn toàn bộ hình ảnh và nội dung đa phương tiện bên ngoài để bảo vệ quyền riêng tư. Khi bấm 'Tải hình ảnh' hoặc 'Tin cậy người gửi', hình ảnh được tải xuống lưu trực tiếp trên máy để xem lại thư, đọc chuỗi hội thoại hoặc mở lại ứng dụng khi không có mạng vẫn hiển thị ngay lập tức.</span>
+              <span><strong>AI Mail: Chặn & tải hình ảnh bên ngoài theo yêu cầu, lưu sẵn xem ngoại tuyến:</strong> Mặc định chặn toàn bộ hình ảnh và nội dung đa phương tiện bên ngoài để bảo vệ quyền riêng tư. Khi bấm 'Tải hình ảnh' hoặc 'Tin cậy người gửi', hình ảnh được tải xuống lưu trực tiếp trên máy để xem lại thư, đọc chuỗi hội thoại hoặc mở lại ứng dụng khi không có mạng vẫn hiển thị ngay lập tức.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Thêm tài khoản Mail nhanh gọn, tự động dò máy chủ & đồng bộ Lịch / Danh bạ ổn định:</strong> Tab Tài khoản hiển thị ngay lưới 8 nhà cung cấp email phổ biến kèm nút thu gọn mở rộng giúp xem trọn danh sách hộp thư đang liên kết; nâng cấp tự động nhận diện máy chủ thư đến/thư đi và khắc phục triệt để lỗi khi đồng bộ Lịch, Danh bạ hai chiều và tra cứu danh bạ tổ chức.</span>
+              <span><strong>AI Mail: Thêm tài khoản Mail nhanh gọn, tự động dò máy chủ & đồng bộ Lịch / Danh bạ ổn định:</strong> Tab Tài khoản hiển thị ngay lưới 8 nhà cung cấp email phổ biến kèm nút thu gọn mở rộng giúp xem trọn danh sách hộp thư đang liên kết; nâng cấp tự động nhận diện máy chủ thư đến/thư đi và khắc phục triệt để lỗi khi đồng bộ Lịch, Danh bạ hai chiều và tra cứu danh bạ tổ chức.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Hoàn thiện hệ thống thông tin & trang nhật ký trên VuaOffice.com:</strong> Bổ sung trang Chính sách Bảo mật và Điều khoản Sử dụng chính thức, đồng thời chuẩn hoá hiển thị giao diện trang Nhật ký cập nhật.</span>
+              <span><strong>Website: Hoàn thiện hệ thống thông tin & trang nhật ký trên VuaOffice.com:</strong> Bổ sung trang Chính sách Bảo mật và Điều khoản Sử dụng chính thức, đồng thời chuẩn hoá hiển thị giao diện trang Nhật ký cập nhật.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Chính thức ra mắt AI Mail (VuaOffice Mail) ngay trên màn hình chính:</strong> Mở và sử dụng trực tiếp không cần bật chế độ thử nghiệm: đồng bộ thư hai chiều nhanh chóng không tải lặp, hiển thị tiếng Việt sắc nét cho mọi thư kể cả từ Microsoft Outlook, tìm kiếm thông minh và tìm trực tiếp xuyên suốt toàn bộ chuỗi hội thoại (kể cả thư đang đóng), mở riêng từng thư trong cửa sổ nổi, thu gọn thanh công cụ khi soạn, chuỗi hội thoại gọn gàng, bộ đếm Thư nháp & Hộp thư đi, tự động lưu nháp, hẹn giờ & hoàn tác gửi, chặn ảnh ngoài bảo vệ quyền riêng tư, bộ chữ ký chuyên nghiệp, Lịch biểu, Danh bạ, Công việc, Ghi chú và Trợ lý VuaAI Pro đồng nhất.</span>
+              <span><strong>AI Mail: Chính thức ra mắt AI Mail (VuaOffice Mail) ngay trên màn hình chính:</strong> Mở và sử dụng trực tiếp không cần bật chế độ thử nghiệm: đồng bộ thư hai chiều nhanh chóng không tải lặp, hiển thị tiếng Việt sắc nét cho mọi thư kể cả từ Microsoft Outlook, tìm kiếm thông minh và tìm trực tiếp xuyên suốt toàn bộ chuỗi hội thoại (kể cả thư đang đóng), mở riêng từng thư trong cửa sổ nổi, thu gọn thanh công cụ khi soạn, chuỗi hội thoại gọn gàng, bộ đếm Thư nháp & Hộp thư đi, tự động lưu nháp, hẹn giờ & hoàn tác gửi, chặn ảnh ngoài bảo vệ quyền riêng tư, bộ chữ ký chuyên nghiệp, Lịch biểu, Danh bạ, Công việc, Ghi chú và Trợ lý VuaAI Pro đồng nhất.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Di chuyển hộp thư doanh nghiệp mượt mà & Mở trực tiếp tệp thư:</strong> Hỗ trợ chuyển toàn bộ hộp thư từ hệ thống thư cũ hoặc tệp lưu trữ sang tài khoản mới tự động chuẩn hoá người nhận và chống trùng lặp; cho phép bấm mở trực tiếp tệp thư (.eml) ngay từ máy tính.</span>
+              <span><strong>AI Mail: Di chuyển hộp thư doanh nghiệp mượt mà & Mở trực tiếp tệp thư:</strong> Hỗ trợ chuyển toàn bộ hộp thư từ hệ thống thư cũ hoặc tệp lưu trữ sang tài khoản mới tự động chuẩn hoá người nhận và chống trùng lặp; cho phép bấm mở trực tiếp tệp thư (.eml) ngay từ máy tính.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Docs & Bảng tính: Thiết kế bảng chuẩn Word, Bố cục trang & Chia cửa sổ chuẩn Excel:</strong> Bổ sung thanh Thiết kế bảng kèm Cọ vẽ viền, kéo thả ảnh trực tiếp vào văn bản và quản lý trích dẫn Zotero trên Docs; bổ sung thẻ Xem với Bố cục trang, Chia cửa sổ, in 2 mặt, bảo toàn bộ lọc bảng và giao diện thanh công cụ thẻ nổi hiện đại trên Sheets.</span>
+              <span><strong>Docs, Sheets: Thiết kế bảng chuẩn Word, Bố cục trang & Chia cửa sổ chuẩn Excel:</strong> Bổ sung thanh Thiết kế bảng kèm Cọ vẽ viền, kéo thả ảnh trực tiếp vào văn bản và quản lý trích dẫn Zotero trên Docs; bổ sung thẻ Xem với Bố cục trang, Chia cửa sổ, in 2 mặt, bảo toàn bộ lọc bảng và giao diện thanh công cụ thẻ nổi hiện đại trên Sheets.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>PDF, Slides, Markdown & VuaHeThong Pro nâng cao trải nghiệm:</strong> Hộp thoại in PDF mới hỗ trợ in sách nhỏ (Booklet), in áp phích (Poster), nhiều trang trên một tờ và xem trước trực tiếp; thanh công cụ Slides tự co giãn gọn gàng kèm xem ảnh cỡ lớn; Markdown cho phép chọn khổ trang in; VuaHeThong Pro tự phân luồng mở liên kết nội bộ ngay trong ứng dụng và liên kết ngoài trên trình duyệt.</span>
+              <span><strong>PDF, Slides, Markdown, VuaHeThong Pro: PDF, Slides, Markdown & VuaHeThong Pro nâng cao trải nghiệm:</strong> Hộp thoại in PDF mới hỗ trợ in sách nhỏ (Booklet), in áp phích (Poster), nhiều trang trên một tờ và xem trước trực tiếp; thanh công cụ Slides tự co giãn gọn gàng kèm xem ảnh cỡ lớn; Markdown cho phép chọn khổ trang in; VuaHeThong Pro tự phân luồng mở liên kết nội bộ ngay trong ứng dụng và liên kết ngoài trên trình duyệt.</span>
             </li>
           </ul>
         </div>
@@ -2293,11 +2317,11 @@
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Tối ưu Bộ đệm AI thông minh & Thống kê chi phí chính xác:</strong> Giảm đáng kể chi phí và tăng tốc độ phản hồi khi làm việc với ngữ cảnh dài, đồng thời hiển thị chính xác tỷ lệ tiết kiệm và lưu lượng sử dụng trong phần Cài đặt.</span>
+              <span><strong>VuaAI Pro: Tối ưu Bộ đệm AI thông minh & Thống kê chi phí chính xác:</strong> Giảm đáng kể chi phí và tăng tốc độ phản hồi khi làm việc với ngữ cảnh dài, đồng thời hiển thị chính xác tỷ lệ tiết kiệm và lưu lượng sử dụng trong phần Cài đặt.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Nâng cấp Soạn thảo Docs, Bảng tính & Khôi phục phiên an toàn:</strong> Giữ nguyên công thức toán học để tiếp tục chỉnh sửa, bảo toàn vị trí đang đọc sau khi lưu tài liệu, hỗ trợ tuỳ chọn giao diện chế độ tập trung viết và bảo vệ danh sách phiên mở lại an toàn hơn.</span>
+              <span><strong>Docs, Sheets: Nâng cấp Soạn thảo Docs, Bảng tính & Khôi phục phiên an toàn:</strong> Giữ nguyên công thức toán học để tiếp tục chỉnh sửa, bảo toàn vị trí đang đọc sau khi lưu tài liệu, hỗ trợ tuỳ chọn giao diện chế độ tập trung viết và bảo vệ danh sách phiên mở lại an toàn hơn.</span>
             </li>
           </ul>
         </div>
@@ -2314,22 +2338,22 @@
           <ul>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Chuẩn hoá Hộp thoại In (Print Dialog) trong PDF:</strong> Khung in thiết kế 2 cột rộng rãi, thẳng hàng, chia nhóm phạm vi trang trực quan, chấm dứt hoàn toàn hiện tượng cắt chữ và tự động chuyển ngữ tiếng Việt thân thiện cho mọi tuỳ chọn máy in.</span>
+              <span><strong>PDF: Chuẩn hoá Hộp thoại In (Print Dialog) trong PDF:</strong> Khung in thiết kế 2 cột rộng rãi, thẳng hàng, chia nhóm phạm vi trang trực quan, chấm dứt hoàn toàn hiện tượng cắt chữ và tự động chuyển ngữ tiếng Việt thân thiện cho mọi tuỳ chọn máy in.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Hoàn thiện Giao diện Kỹ năng (Skills) & Nhận diện Tài khoản:</strong> Bố cục lưới thẻ kỹ năng dạng card hiện đại, xem chi tiết và cài đặt kỹ năng dễ dàng; chuẩn hoá trạng thái hiển thị tài khoản đã đăng nhập trong mục Dự án VuaOffice.</span>
+              <span><strong>VuaAI Pro: Hoàn thiện Giao diện Kỹ năng (Skills) & Nhận diện Tài khoản:</strong> Bố cục lưới thẻ kỹ năng dạng card hiện đại, xem chi tiết và cài đặt kỹ năng dễ dàng; chuẩn hoá trạng thái hiển thị tài khoản đã đăng nhập trong mục Dự án VuaOffice.</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>Nâng cấp hiệu năng & Độ ổn định toàn diện:</strong> Tối ưu hoá tốc độ mở và hiển thị bảng tính Sheets, cải tiến sao chép đồ hoạ sắc nét sang ứng dụng ngoài và gia tăng độ ổn định của toàn bộ hệ thống.</span>
+              <span><strong>VuaOffice: Nâng cấp hiệu năng & Độ ổn định toàn diện:</strong> Tối ưu hoá tốc độ mở và hiển thị bảng tính Sheets, cải tiến sao chép đồ hoạ sắc nét sang ứng dụng ngoài và gia tăng độ ổn định của toàn bộ hệ thống.</span>
             </li>
           </ul>
         </div>
 
         <div style="text-align: center; margin-top: 36px;">
           <a href="changelog.html" class="btn-main" style="display: inline-flex; padding: 12px 28px; font-size: 15px;">
-            Xem toàn bộ lịch sử cập nhật (44 phiên bản) →
+            Xem toàn bộ lịch sử cập nhật (45 phiên bản) →
           </a>
         </div>
       </div>
