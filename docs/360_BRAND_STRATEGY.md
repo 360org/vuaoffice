@@ -238,6 +238,13 @@ Lệnh này thêm remote `upstream` và **đăng ký merge driver `ours`**.
 ### Bước 1–6 — Quy trình đồng bộ
 
 ```bash
+# 0a. XEM TRƯỚC lần merge: tệp nào upstream sẽ đụng, tệp dùng chung nào có móc `// 360:`,
+#     tệp `merge=ours` nào upstream có sửa (phần đó sẽ bị BỎ QUA — phải chép tay sau merge)
+npm run upstream:audit -- --plan
+
+# 0b. Mốc khôi phục CỤC BỘ (không push), xoá sau khi push xong
+git tag -f pre-upstream-merge
+
 # 1. Đưa mã về trạng thái upstream sạch để Git merge 3 chiều tối ưu
 npm run whitelabel:restore
 
@@ -249,6 +256,10 @@ git merge --no-ff upstream/main
 
 # 4. Áp lại thương hiệu
 npm run whitelabel:apply
+
+# 4a. KIỂM LẦN MERGE: không xoá tệp 360, không mất dòng móc `// 360:`, liệt kê phần upstream
+#     bị `merge=ours` bỏ qua (vd: module mới trong electron-builder.cjs) để chép tay
+npm run upstream:audit
 
 # 5. CỔNG BẮT BUỘC — phải đạt TRƯỚC KHI PUSH (push mới là điểm không lùi được)
 npm run brand:gate          # selftest + status + check-brand + audit + site + check:boundary + check-module-wiring

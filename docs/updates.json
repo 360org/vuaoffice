@@ -1,5 +1,42 @@
 [
   {
+    "version": "1.0.78",
+    "date": "14/12/2026",
+    "highlight": "VuaHeThong Pro làm việc được khi mất mạng; AI Whiteboard vẽ sơ đồ chuyên nghiệp, mở bản vẽ Visio; ảnh chụp đã lưu xuất hiện trong Gần đây và nhớ cỡ chữ bạn vừa kéo.",
+    "features": [
+      {
+        "module": "VuaHeThong Pro",
+        "title": "Làm việc đầy đủ khi mất mạng",
+        "desc": "Không có Internet vẫn mở phân hệ, xem danh sách, tìm kiếm, tạo và sửa bản ghi. Dữ liệu được giữ trên máy và tự đồng bộ đúng thứ tự khi có mạng lại."
+      },
+      {
+        "module": "AI Whiteboard",
+        "title": "Vẽ sơ đồ chuyên nghiệp & mở bản vẽ Visio",
+        "desc": "Dựng lưu đồ, sơ đồ tổ chức và quy trình bằng thư viện hình, đường nối bám hình, làn bơi; mở trực tiếp tệp .vsdx/.vsdm để tiếp tục chỉnh sửa."
+      },
+      {
+        "module": "AI Whiteboard",
+        "title": "Trợ lý AI dựng và chỉnh sơ đồ",
+        "desc": "Mô tả quy trình hoặc kiến trúc để AI tạo sơ đồ; yêu cầu tiếp theo có thể đổi màu, di chuyển, nối hoặc thêm chú thích."
+      },
+      {
+        "module": "Chụp màn hình",
+        "title": "Ảnh đã lưu xuất hiện trong Gần đây",
+        "desc": "Ảnh vừa lưu hiện ngay tại màn hình chính, có bộ lọc Ảnh chụp và mở lại được để chú thích hoặc lưu tiếp."
+      },
+      {
+        "module": "Chụp màn hình",
+        "title": "Nhớ cỡ chữ vừa kéo",
+        "desc": "Chữ, ô chữ và chú thích mới dùng luôn cỡ bạn vừa kéo; sửa dòng chữ đã phóng to không bị thu về cỡ mặc định."
+      },
+      {
+        "module": "Chụp màn hình",
+        "title": "Giữ phím tắt đã đổi",
+        "desc": "Đổi phím, nơi lưu hoặc định dạng ảnh không làm mất các phím tắt bạn đã đặt; cập nhật ứng dụng vẫn giữ nguyên cấu hình."
+      }
+    ]
+  },
+  {
     "version": "1.0.77",
     "date": "12/12/2026",
     "highlight": "Chụp màn hình quét và sửa được chữ ngay trên ảnh, tự lưu vào thư mục bạn chọn với tên theo ngày giờ; tệp .pst đã mở không còn đòi đăng nhập hay mất thư.",

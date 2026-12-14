@@ -5,6 +5,29 @@ Tất cả các thay đổi đáng chú ý đối với dự án whitelabel VuaO
 
 ## [Unreleased]
 
+## [1.0.78] - 2026-12-14
+
+### [NEW] AI Whiteboard: Vẽ sơ đồ chuyên nghiệp và mở bản vẽ Visio
+
+- **[NEW] Thư viện hình, đường nối và làn bơi**: tạo lưu đồ, sơ đồ tổ chức, sơ đồ kiến trúc và quy trình bằng nhiều hình có sẵn; đường nối tự bám theo hình khi kéo thả.
+- **[NEW] Mở bản vẽ Visio để tiếp tục chỉnh sửa**: mở trực tiếp tệp `.vsdx` / `.vsdm` dưới dạng bảng trắng có thể chỉnh sửa, rồi xuất thành ảnh, PDF hoặc bản vẽ mới.
+- **[NEW] Trợ lý AI dựng và chỉnh sơ đồ theo câu lệnh**: mô tả quy trình hoặc kiến trúc để AI tạo sơ đồ; yêu cầu tiếp theo có thể đổi màu, di chuyển, nối hoặc thêm chú thích.
+- **[IMPROVE] Giao diện Whiteboard tiếng Việt đầy đủ**: khi ứng dụng dùng tiếng Việt, các công cụ, hộp thoại và thông báo của bảng trắng hiển thị đồng nhất bằng tiếng Việt.
+
+### [NEW] VuaHeThong Pro: Làm việc đầy đủ khi mất mạng
+
+- **[NEW] Làm việc bình thường khi mất mạng**: mất Internet vẫn mở mọi phân hệ trong menu, xem danh sách, lọc, tìm kiếm, nhóm theo cột, mở chi tiết; tạo mới, sửa, xoá, lưu trữ và bấm nút xử lý như khi có mạng. Bản ghi tạo lúc mất mạng hiện ngay đầu danh sách với nhãn "(Chờ gửi)".
+- **[NEW] Tự đồng bộ khi có mạng lại**: mọi thao tác được gửi lên đúng thứ tự, bản ghi đang mở tự chuyển sang mã chính thức; mạng chập chờn không làm mất hay gửi trùng.
+- **[IMPROVE] Chuẩn bị sẵn dữ liệu**: khi có mạng, ứng dụng tự tải trước giao diện và dữ liệu mới nhất của từng phân hệ để mất mạng vẫn mở được cả những phân hệ chưa vào.
+- **[IMPROVE] Biểu tượng mới**: VuaHeThong Pro dùng biểu tượng quả địa cầu của 360 CORP trên màn hình chính và thanh tab.
+
+### [NEW] Chụp màn hình: ảnh đã lưu trong Gần đây, nhớ cỡ chữ
+
+- **[NEW] Ảnh chụp hiện trong danh sách Gần đây**: ảnh vừa lưu xuất hiện ngay ở màn hình chính, bấm vào là mở lại trong trình chỉnh sửa để chú thích hoặc lưu tiếp; có thêm bộ lọc **Ảnh chụp** cạnh Tài liệu / Bảng tính / PDF. Hộp thoại Mở tệp cũng nhận ảnh (.png, .jpg, .jpeg, .webp, .gif, .bmp).
+- **[NEW] Nhớ cỡ chữ vừa kéo**: kéo phóng to (hoặc thu nhỏ) một dòng chữ thì chữ, ô chữ và chú thích gõ tiếp theo dùng luôn cỡ đó thay vì cỡ mặc định; bấm chọn độ dày nét để quay về cỡ theo nét.
+- **[FIX] Phím tắt chụp màn hình đã đổi không còn bị mất**: mỗi thay đổi trong Cài đặt › Phím tắt (đổi phím, chọn thư mục lưu, đổi định dạng, bật/tắt) chỉ lưu đúng mục vừa đổi, không ghi lại cả bộ phím mặc định lên phím người dùng đã đặt; cập nhật phiên bản mới vẫn giữ nguyên phím cũ.
+- **[FIX] Sửa chữ không còn bị thu nhỏ**: nhấp đúp sửa một dòng chữ đã phóng to thì chữ giữ nguyên cỡ của nó.
+
 ## [1.0.77] - 2026-12-12
 
 ### [FIX] AI Mail: Tệp .pst đã mở luôn là tệp lưu trữ chỉ đọc, không bao giờ đòi đăng nhập
