@@ -5,6 +5,20 @@ Tất cả các thay đổi đáng chú ý đối với dự án whitelabel VuaO
 
 ## [Unreleased]
 
+## [1.0.79] - 2026-12-14
+
+### [FIX] Chụp màn hình: chỉnh sửa chữ và thu phóng chính xác hơn
+
+- **[FIX] Cỡ chữ giữ nguyên khi sửa**: kéo phóng to chữ rồi nhấp đúp để sửa vẫn giữ đúng cỡ chữ đã kéo, kể cả với chữ nhiều dòng.
+- **[NEW] Co giãn ô chữ và chú thích**: ô chữ cùng chú thích một / hai mũi tên có bốn tay nắm góc để phóng to hoặc thu nhỏ cả hộp lẫn chữ, trong khi mũi tên vẫn chỉ đúng điểm đã chọn.
+- **[NEW] Thu phóng ảnh bằng chuột hoặc trackpad**: giữ **⌘** trên Mac hoặc **Ctrl** trên Windows rồi cuộn chuột, hoặc chụm hai ngón, để thu phóng ảnh từ 25% đến 400%; cuộn bình thường vẫn chỉ cuộn ảnh.
+- **[IMPROVE] Biểu tượng ô chữ đồng nhất**: biểu tượng **[T]** có kích thước và nét vẽ cân đối với biểu tượng chữ **T**.
+
+### [IMPROVE] AI Mail: Ẩn / hiện khung đọc linh hoạt
+
+- **[NEW] Ẩn / hiện khung đọc ngay trên thanh công cụ**: bấm nút cạnh Đồng bộ để tập trung vào danh sách thư; ứng dụng ghi nhớ vị trí khung đọc bên phải hoặc phía dưới cho lần mở sau.
+- **[IMPROVE] Danh sách thư toàn chiều rộng**: khi ẩn khung đọc, thư hiển thị dạng bảng **Từ · Chủ đề · Ngày** để đọc và xử lý nhiều thư nhanh hơn.
+
 ## [1.0.78] - 2026-12-14
 
 ### [NEW] AI Whiteboard: Vẽ sơ đồ chuyên nghiệp và mở bản vẽ Visio

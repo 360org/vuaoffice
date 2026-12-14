@@ -1,5 +1,32 @@
 [
   {
+    "version": "1.0.79",
+    "date": "14/12/2026",
+    "highlight": "Chụp màn hình giữ đúng cỡ chữ khi sửa, co giãn chú thích và thu phóng bằng chuột/trackpad; AI Mail ẩn hoặc hiện khung đọc linh hoạt.",
+    "features": [
+      {
+        "module": "Chụp màn hình",
+        "title": "Giữ cỡ chữ khi sửa",
+        "desc": "Kéo phóng to chữ rồi nhấp đúp để sửa vẫn giữ nguyên cỡ đã kéo; ô chữ và chú thích một hoặc hai mũi tên có bốn tay nắm để co giãn cả hộp lẫn chữ."
+      },
+      {
+        "module": "Chụp màn hình",
+        "title": "Thu phóng bằng chuột hoặc trackpad",
+        "desc": "Giữ ⌘ trên Mac hoặc Ctrl trên Windows rồi cuộn chuột, hoặc chụm hai ngón, để zoom ảnh 25–400% mà không làm mất điểm dưới con trỏ."
+      },
+      {
+        "module": "Chụp màn hình",
+        "title": "Biểu tượng ô chữ cân đối",
+        "desc": "Biểu tượng [T] được căn lại để đồng nhất kích thước và nét vẽ với biểu tượng chữ T."
+      },
+      {
+        "module": "AI Mail",
+        "title": "Ẩn / hiện khung đọc",
+        "desc": "Nút mới cạnh Đồng bộ ẩn hoặc hiện khung đọc và ghi nhớ vị trí bên phải hoặc bên dưới; khi ẩn, danh sách thư hiển thị dạng bảng toàn chiều rộng."
+      }
+    ]
+  },
+  {
     "version": "1.0.78",
     "date": "14/12/2026",
     "highlight": "VuaHeThong Pro làm việc được khi mất mạng; AI Whiteboard vẽ sơ đồ chuyên nghiệp, mở bản vẽ Visio; ảnh chụp đã lưu xuất hiện trong Gần đây và nhớ cỡ chữ bạn vừa kéo.",
