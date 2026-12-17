@@ -1,0 +1,31 @@
+VuaOffice
+Derivative Work Copyright 2026 360 CORP (https://github.com/360org/vuaoffice).
+Original Work Copyright 2026 Mainfunc, Inc. (GenOffice).
+
+This product includes software originally developed at Mainfunc, Inc. (GenOffice),
+licensed under the Apache License, Version 2.0.
+
+Distributed packaged binaries of VuaOffice are provided by 360 CORP as Proprietary
+Freeware for end users under 360 CORP terms of service, with original open-source
+copyright notices and third-party attributions strictly preserved.
+
+Bundled third-party components are listed in THIRD-PARTY-NOTICES.txt, which
+tools/gen-third-party-notices.mjs generates at packaging time. It is not
+checked into this repository; in a release build it ships inside the
+application bundle (Contents/Resources on macOS, resources/ on Windows).
+Run `node tools/gen-third-party-notices.mjs` to produce it from a source
+checkout.
+
+Bundled fonts and their licenses are documented in
+apps/docs/src/renderer/fonts/README.md.
+
+Unicode Character Database
+
+apps/pdf/src/shared/radicals.ts contains a generated mapping derived from
+Unicode Character Database 17.0.0, EquivalentUnifiedIdeograph.txt
+(2025-08-01):
+https://www.unicode.org/Public/17.0.0/ucd/EquivalentUnifiedIdeograph.txt
+
+Copyright © 1991-2026 Unicode, Inc. This data is distributed under Unicode
+License v3. The complete copyright and permission notice is reproduced in
+LICENSE-UNICODE.txt.
