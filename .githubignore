@@ -1,0 +1,87 @@
+# .githubignore
+# File cấu hình chứa danh sách các file/thư mục CHỈ LƯU TRÊN GITLAB.
+# Khi đồng bộ sang GitHub, script sẽ tự động xóa sạch các file này.
+
+# Môi trường và cấu hình bảo mật
+.env
+.env.*
+*.local
+credentials/
+secrets/
+private_keys/
+*.pem
+*.key
+
+# File dữ liệu, database backup và logs phát sinh
+db_backup/
+backups/
+dumps/
+logs/
+*.sql
+*.tar.gz
+*.zip
+*.bak
+
+# Các file rác tạm thời của hệ thống dev
+.DS_Store
+tmp/
+temp/
+audit-work/
+
+# =============================================================================
+# KIẾN TRÚC MÃ NGUỒN ĐỘC QUYỀN CỦA 360 CORP (PRIVATE TRÊN GITLAB)
+# GitHub chỉ làm mặt tiền lưu trữ tài liệu (docs/, tutorials), issues & release installer.
+# =============================================================================
+apps/
+packages/
+crates/
+ee/
+tools/
+scripts/
+360/
+e2e/
+fixtures/
+graphify-out/
+eslint.config.mjs
+tsconfig.base.json
+vitest.config.ts
+package-lock.json
+# Mã nguồn Cloudflare Worker nhận form góp ý. Triển khai bằng `wrangler deploy`
+# từ GitLab, không phần nào của trang tĩnh cần tới nó.
+/worker
+
+# Cấu hình nội bộ dành cho AI agent — lộ đường dẫn máy trạm và quy trình nội bộ
+# Dấu "/" đầu dòng neo vào thư mục gốc. Thiếu nó thì `find -name` trong
+# git-sync-publish.sh khớp mọi cấp và xoá nhầm tệp cùng tên ở thư mục con.
+/AGENTS.md
+/CLAUDE.md
+/.mcp.json
+.claude/
+
+# =============================================================================
+# TÀI LIỆU NỘI BỘ — CHỈ SỐNG TRÊN GITLAB (nguồn chân lý duy nhất là nhánh `main`)
+# GitHub chỉ giữ trang tĩnh phục vụ vuaoffice.com: index.html, changelog.html,
+# updates.json, assets/, CNAME, robots.txt, sitemap.xml.
+# Không trang HTML nào tham chiếu tệp .md — toàn bộ chúng là tài liệu nội bộ
+# (kiến trúc, đặc tả, kiểm toán, quy chế phát hành, quy trình cấp OAuth).
+#
+# Tệp này có HAI bộ đọc: cú pháp gitignore (bản chụp phát hành chép nó vào
+# .git/info/exclude) và find/rm của git-sync-publish.sh. Mỗi mẫu phải đúng
+# với CẢ HAI — `npm run mirror:check` (trong brand:gate) kiểm tra điều đó.
+# `./docs/*.md` cũ chỉ đúng với find nên 23 tệp .md đã lên GitHub từ v1.0.70.
+# =============================================================================
+**/docs/*.md
+/docs/platforms
+/docs/audits
+/docs/CODEMAPS
+/docs/i18n
+/docs/mail
+/docs/docs
+/docs/sheets
+/docs/slides
+/docs/shell
+/docs/pdf
+/docs/markdown
+/docs/pro
+/docs/whiteboard
+
