@@ -1,0 +1,1277 @@
+[
+  {
+    "version": "1.0.87",
+    "date": "28/12/2026",
+    "highlight": "Version 1.0.87 improves VuaOffice Website.",
+    "features": [
+      {
+        "module": "VuaOffice Website",
+        "title": "VuaOffice Website: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaOffice Website."
+      }
+    ]
+  },
+  {
+    "version": "1.0.86",
+    "date": "25/12/2026",
+    "highlight": "Version 1.0.86 improves AI Mail.",
+    "features": [
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      }
+    ]
+  },
+  {
+    "version": "1.0.85",
+    "date": "24/12/2026",
+    "highlight": "Version 1.0.85 improves AI Mail.",
+    "features": [
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      },
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      },
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      },
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      }
+    ]
+  },
+  {
+    "version": "1.0.84",
+    "date": "23/12/2026",
+    "highlight": "Version 1.0.84 improves AI Mail, VuaOffice, AI Whiteboard, VUA HE THONG Pro.",
+    "features": [
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      },
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      },
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for VuaOffice."
+      },
+      {
+        "module": "AI Whiteboard",
+        "title": "AI Whiteboard: whiteboard diagrams, templates, and AI-assisted visual work",
+        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for AI Whiteboard."
+      },
+      {
+        "module": "VUA HE THONG Pro",
+        "title": "VUA HE THONG Pro: screen capture, annotation, and image editing",
+        "desc": "This release delivers the user-facing screen capture, annotation, and image editing improvements described for VUA HE THONG Pro."
+      }
+    ]
+  },
+  {
+    "version": "1.0.83",
+    "date": "21/12/2026",
+    "highlight": "Version 1.0.83 improves AI Whiteboard, VuaAI Pro, AI Sheets, AI Docs, PDF & Markdown, AI Mail & VUA HE THONG Pro.",
+    "features": [
+      {
+        "module": "AI Whiteboard",
+        "title": "AI Whiteboard: whiteboard diagrams, templates, and AI-assisted visual work",
+        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for AI Whiteboard."
+      },
+      {
+        "module": "AI Whiteboard",
+        "title": "AI Whiteboard: whiteboard diagrams, templates, and AI-assisted visual work",
+        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for AI Whiteboard."
+      },
+      {
+        "module": "VuaAI Pro",
+        "title": "VuaAI Pro: installation, updates, and cross-platform reliability",
+        "desc": "This release delivers the user-facing installation, updates, and cross-platform reliability improvements described for VuaAI Pro."
+      },
+      {
+        "module": "AI Sheets",
+        "title": "AI Sheets: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for AI Sheets."
+      },
+      {
+        "module": "AI Docs, PDF & Markdown",
+        "title": "AI Docs, PDF & Markdown: screen capture, annotation, and image editing",
+        "desc": "This release delivers the user-facing screen capture, annotation, and image editing improvements described for AI Docs, PDF & Markdown."
+      },
+      {
+        "module": "AI Mail & VUA HE THONG Pro",
+        "title": "AI Mail & VUA HE THONG Pro: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail & VUA HE THONG Pro."
+      }
+    ]
+  },
+  {
+    "version": "1.0.82",
+    "date": "19/12/2026",
+    "highlight": "Version 1.0.82 improves AI Whiteboard, AI Mail.",
+    "features": [
+      {
+        "module": "AI Whiteboard",
+        "title": "AI Whiteboard: whiteboard diagrams, templates, and AI-assisted visual work",
+        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for AI Whiteboard."
+      },
+      {
+        "module": "AI Whiteboard",
+        "title": "AI Whiteboard: whiteboard diagrams, templates, and AI-assisted visual work",
+        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for AI Whiteboard."
+      },
+      {
+        "module": "AI Whiteboard",
+        "title": "AI Whiteboard: whiteboard diagrams, templates, and AI-assisted visual work",
+        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for AI Whiteboard."
+      },
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      }
+    ]
+  },
+  {
+    "version": "1.0.81",
+    "date": "18/12/2026",
+    "highlight": "Version 1.0.81 improves AI Whiteboard, AI Mail.",
+    "features": [
+      {
+        "module": "AI Whiteboard",
+        "title": "AI Whiteboard: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Whiteboard."
+      },
+      {
+        "module": "AI Whiteboard",
+        "title": "AI Whiteboard: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for AI Whiteboard."
+      },
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      }
+    ]
+  },
+  {
+    "version": "1.0.80",
+    "date": "17/12/2026",
+    "highlight": "Version 1.0.80 improves VuaHeThong Pro, AI Mail, AI Whiteboard, Screenshots.",
+    "features": [
+      {
+        "module": "VuaHeThong Pro",
+        "title": "VuaHeThong Pro: whiteboard diagrams, templates, and AI-assisted visual work",
+        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for VuaHeThong Pro."
+      },
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      },
+      {
+        "module": "AI Whiteboard",
+        "title": "AI Whiteboard: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Whiteboard."
+      },
+      {
+        "module": "AI Whiteboard",
+        "title": "AI Whiteboard: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Whiteboard."
+      },
+      {
+        "module": "Screenshots",
+        "title": "Screenshots: screen capture, annotation, and image editing",
+        "desc": "This release delivers the user-facing screen capture, annotation, and image editing improvements described for Screenshots."
+      }
+    ]
+  },
+  {
+    "version": "1.0.79",
+    "date": "14/12/2026",
+    "highlight": "Version 1.0.79 improves Screenshots, AI Mail.",
+    "features": [
+      {
+        "module": "Screenshots",
+        "title": "Screenshots: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for Screenshots."
+      },
+      {
+        "module": "Screenshots",
+        "title": "Screenshots: screen capture, annotation, and image editing",
+        "desc": "This release delivers the user-facing screen capture, annotation, and image editing improvements described for Screenshots."
+      },
+      {
+        "module": "Screenshots",
+        "title": "Screenshots: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for Screenshots."
+      },
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      }
+    ]
+  },
+  {
+    "version": "1.0.78",
+    "date": "14/12/2026",
+    "highlight": "Version 1.0.78 improves VuaHeThong Pro, AI Whiteboard, Screenshots.",
+    "features": [
+      {
+        "module": "VuaHeThong Pro",
+        "title": "VuaHeThong Pro: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaHeThong Pro."
+      },
+      {
+        "module": "AI Whiteboard",
+        "title": "AI Whiteboard: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Whiteboard."
+      },
+      {
+        "module": "AI Whiteboard",
+        "title": "AI Whiteboard: whiteboard diagrams, templates, and AI-assisted visual work",
+        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for AI Whiteboard."
+      },
+      {
+        "module": "Screenshots",
+        "title": "Screenshots: screen capture, annotation, and image editing",
+        "desc": "This release delivers the user-facing screen capture, annotation, and image editing improvements described for Screenshots."
+      },
+      {
+        "module": "Screenshots",
+        "title": "Screenshots: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for Screenshots."
+      },
+      {
+        "module": "Screenshots",
+        "title": "Screenshots: screen capture, annotation, and image editing",
+        "desc": "This release delivers the user-facing screen capture, annotation, and image editing improvements described for Screenshots."
+      }
+    ]
+  },
+  {
+    "version": "1.0.77",
+    "date": "12/12/2026",
+    "highlight": "Version 1.0.77 improves Screenshots, AI Mail, VuaOffice.",
+    "features": [
+      {
+        "module": "Screenshots",
+        "title": "Screenshots: screen capture, annotation, and image editing",
+        "desc": "This release delivers the user-facing screen capture, annotation, and image editing improvements described for Screenshots."
+      },
+      {
+        "module": "Screenshots",
+        "title": "Screenshots: screen capture, annotation, and image editing",
+        "desc": "This release delivers the user-facing screen capture, annotation, and image editing improvements described for Screenshots."
+      },
+      {
+        "module": "Screenshots",
+        "title": "Screenshots: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for Screenshots."
+      },
+      {
+        "module": "Screenshots",
+        "title": "Screenshots: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for Screenshots."
+      },
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for VuaOffice."
+      }
+    ]
+  },
+  {
+    "version": "1.0.76",
+    "date": "12/12/2026",
+    "highlight": "Version 1.0.76 improves AI Mail, VuaHeThong Pro, Screenshots.",
+    "features": [
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      },
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      },
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      },
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      },
+      {
+        "module": "VuaHeThong Pro",
+        "title": "VuaHeThong Pro: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaHeThong Pro."
+      },
+      {
+        "module": "Screenshots",
+        "title": "Screenshots: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for Screenshots."
+      }
+    ]
+  },
+  {
+    "version": "1.0.75",
+    "date": "11/12/2026",
+    "highlight": "Version 1.0.75 improves AI Mail, VuaHeThong Pro.",
+    "features": [
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      },
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      },
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      },
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      },
+      {
+        "module": "VuaHeThong Pro",
+        "title": "VuaHeThong Pro: whiteboard diagrams, templates, and AI-assisted visual work",
+        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for VuaHeThong Pro."
+      }
+    ]
+  },
+  {
+    "version": "1.0.74",
+    "date": "11/12/2026",
+    "highlight": "Version 1.0.74 improves AI Mail.",
+    "features": [
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      },
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      }
+    ]
+  },
+  {
+    "version": "1.0.73",
+    "date": "11/12/2026",
+    "highlight": "Version 1.0.73 improves VuaHeThong Pro.",
+    "features": [
+      {
+        "module": "VuaHeThong Pro",
+        "title": "VuaHeThong Pro: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaHeThong Pro."
+      },
+      {
+        "module": "VuaHeThong Pro",
+        "title": "VuaHeThong Pro: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaHeThong Pro."
+      },
+      {
+        "module": "VuaHeThong Pro",
+        "title": "VuaHeThong Pro: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaHeThong Pro."
+      }
+    ]
+  },
+  {
+    "version": "1.0.72",
+    "date": "11/12/2026",
+    "highlight": "Version 1.0.72 improves AI Mail.",
+    "features": [
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      },
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      },
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      }
+    ]
+  },
+  {
+    "version": "1.0.71",
+    "date": "11/12/2026",
+    "highlight": "Version 1.0.71 improves AI Mail.",
+    "features": [
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      },
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      }
+    ]
+  },
+  {
+    "version": "1.0.70",
+    "date": "10/12/2026",
+    "highlight": "Version 1.0.70 improves AI Mail, AI Whiteboard, PDF, Docs, Sheets, VuaOffice.",
+    "features": [
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      },
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      },
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      },
+      {
+        "module": "AI Whiteboard",
+        "title": "AI Whiteboard: whiteboard diagrams, templates, and AI-assisted visual work",
+        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for AI Whiteboard."
+      },
+      {
+        "module": "PDF, Docs, Sheets",
+        "title": "PDF, Docs, Sheets: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for PDF, Docs, Sheets."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for VuaOffice."
+      },
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      }
+    ]
+  },
+  {
+    "version": "1.0.69",
+    "date": "09/12/2026",
+    "highlight": "Version 1.0.69 improves AI Mail, Website.",
+    "features": [
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      },
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      },
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      },
+      {
+        "module": "Website",
+        "title": "Website: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for Website."
+      }
+    ]
+  },
+  {
+    "version": "1.0.68",
+    "date": "09/12/2026",
+    "highlight": "Version 1.0.68 improves AI Mail, Docs, Sheets, PDF, Slides, Markdown, VuaHeThong Pro.",
+    "features": [
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      },
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      },
+      {
+        "module": "Docs, Sheets",
+        "title": "Docs, Sheets: whiteboard diagrams, templates, and AI-assisted visual work",
+        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for Docs, Sheets."
+      },
+      {
+        "module": "PDF, Slides, Markdown, VuaHeThong Pro",
+        "title": "PDF, Slides, Markdown, VuaHeThong Pro: screen capture, annotation, and image editing",
+        "desc": "This release delivers the user-facing screen capture, annotation, and image editing improvements described for PDF, Slides, Markdown, VuaHeThong Pro."
+      }
+    ]
+  },
+  {
+    "version": "1.0.66",
+    "date": "03/12/2026",
+    "highlight": "Version 1.0.66 improves VuaHeThong Pro, VuaAI Pro, Docs, Sheets.",
+    "features": [
+      {
+        "module": "VuaHeThong Pro",
+        "title": "VuaHeThong Pro: whiteboard diagrams, templates, and AI-assisted visual work",
+        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for VuaHeThong Pro."
+      },
+      {
+        "module": "VuaAI Pro",
+        "title": "VuaAI Pro: screen capture, annotation, and image editing",
+        "desc": "This release delivers the user-facing screen capture, annotation, and image editing improvements described for VuaAI Pro."
+      },
+      {
+        "module": "Docs, Sheets",
+        "title": "Docs, Sheets: whiteboard diagrams, templates, and AI-assisted visual work",
+        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for Docs, Sheets."
+      }
+    ]
+  },
+  {
+    "version": "1.0.65",
+    "date": "18/11/2026",
+    "highlight": "Version 1.0.65 improves PDF, VuaAI Pro, VuaOffice.",
+    "features": [
+      {
+        "module": "PDF",
+        "title": "PDF: PDF editing, conversion, and document handling",
+        "desc": "This release delivers the user-facing PDF editing, conversion, and document handling improvements described for PDF."
+      },
+      {
+        "module": "VuaAI Pro",
+        "title": "VuaAI Pro: installation, updates, and cross-platform reliability",
+        "desc": "This release delivers the user-facing installation, updates, and cross-platform reliability improvements described for VuaAI Pro."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: whiteboard diagrams, templates, and AI-assisted visual work",
+        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for VuaOffice."
+      }
+    ]
+  },
+  {
+    "version": "1.0.64",
+    "date": "16/11/2026",
+    "highlight": "Version 1.0.64 improves Screenshots, VuaOffice.",
+    "features": [
+      {
+        "module": "Screenshots",
+        "title": "Screenshots: screen capture, annotation, and image editing",
+        "desc": "This release delivers the user-facing screen capture, annotation, and image editing improvements described for Screenshots."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: whiteboard diagrams, templates, and AI-assisted visual work",
+        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for VuaOffice."
+      }
+    ]
+  },
+  {
+    "version": "1.0.63",
+    "date": "09/11/2026",
+    "highlight": "Version 1.0.63 improves Screenshots, Docs, Slides, VuaAI Pro.",
+    "features": [
+      {
+        "module": "Screenshots",
+        "title": "Screenshots: screen capture, annotation, and image editing",
+        "desc": "This release delivers the user-facing screen capture, annotation, and image editing improvements described for Screenshots."
+      },
+      {
+        "module": "Screenshots",
+        "title": "Screenshots: screen capture, annotation, and image editing",
+        "desc": "This release delivers the user-facing screen capture, annotation, and image editing improvements described for Screenshots."
+      },
+      {
+        "module": "Docs, Slides",
+        "title": "Docs, Slides: whiteboard diagrams, templates, and AI-assisted visual work",
+        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for Docs, Slides."
+      },
+      {
+        "module": "VuaAI Pro",
+        "title": "VuaAI Pro: screen capture, annotation, and image editing",
+        "desc": "This release delivers the user-facing screen capture, annotation, and image editing improvements described for VuaAI Pro."
+      }
+    ]
+  },
+  {
+    "version": "1.0.62",
+    "date": "23/10/2026",
+    "highlight": "Version 1.0.62 improves VuaOffice.",
+    "features": [
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for VuaOffice."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: installation, updates, and cross-platform reliability",
+        "desc": "This release delivers the user-facing installation, updates, and cross-platform reliability improvements described for VuaOffice."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for VuaOffice."
+      }
+    ]
+  },
+  {
+    "version": "1.0.61",
+    "date": "19/10/2026",
+    "highlight": "Version 1.0.61 improves Slides, VuaAI Pro, VuaOffice.",
+    "features": [
+      {
+        "module": "Slides",
+        "title": "Slides: installation, updates, and cross-platform reliability",
+        "desc": "This release delivers the user-facing installation, updates, and cross-platform reliability improvements described for Slides."
+      },
+      {
+        "module": "VuaAI Pro",
+        "title": "VuaAI Pro: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaAI Pro."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaOffice."
+      }
+    ]
+  },
+  {
+    "version": "1.0.60",
+    "date": "14/10/2026",
+    "highlight": "Version 1.0.60 improves VuaAI Pro.",
+    "features": [
+      {
+        "module": "VuaAI Pro",
+        "title": "VuaAI Pro: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaAI Pro."
+      },
+      {
+        "module": "VuaAI Pro",
+        "title": "VuaAI Pro: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaAI Pro."
+      },
+      {
+        "module": "VuaAI Pro",
+        "title": "VuaAI Pro: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaAI Pro."
+      }
+    ]
+  },
+  {
+    "version": "1.0.58",
+    "date": "14/10/2026",
+    "highlight": "Version 1.0.58 improves VuaOffice, VuaAI Pro.",
+    "features": [
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: screen capture, annotation, and image editing",
+        "desc": "This release delivers the user-facing screen capture, annotation, and image editing improvements described for VuaOffice."
+      },
+      {
+        "module": "VuaAI Pro",
+        "title": "VuaAI Pro: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaAI Pro."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaOffice."
+      }
+    ]
+  },
+  {
+    "version": "1.0.57",
+    "date": "13/10/2026",
+    "highlight": "Version 1.0.57 improves VuaAI Pro, VuaOffice.",
+    "features": [
+      {
+        "module": "VuaAI Pro",
+        "title": "VuaAI Pro: whiteboard diagrams, templates, and AI-assisted visual work",
+        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for VuaAI Pro."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for VuaOffice."
+      },
+      {
+        "module": "VuaAI Pro",
+        "title": "VuaAI Pro: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaAI Pro."
+      }
+    ]
+  },
+  {
+    "version": "1.0.55",
+    "date": "05/10/2026",
+    "highlight": "Version 1.0.55 improves VuaAI Pro, Slides.",
+    "features": [
+      {
+        "module": "VuaAI Pro",
+        "title": "VuaAI Pro: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for VuaAI Pro."
+      },
+      {
+        "module": "Slides",
+        "title": "Slides: presentation creation and viewing",
+        "desc": "This release delivers the user-facing presentation creation and viewing improvements described for Slides."
+      },
+      {
+        "module": "VuaAI Pro",
+        "title": "VuaAI Pro: screen capture, annotation, and image editing",
+        "desc": "This release delivers the user-facing screen capture, annotation, and image editing improvements described for VuaAI Pro."
+      }
+    ]
+  },
+  {
+    "version": "1.0.54",
+    "date": "02/10/2026",
+    "highlight": "Version 1.0.54 improves VuaOffice.",
+    "features": [
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: whiteboard diagrams, templates, and AI-assisted visual work",
+        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for VuaOffice."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaOffice."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: installation, updates, and cross-platform reliability",
+        "desc": "This release delivers the user-facing installation, updates, and cross-platform reliability improvements described for VuaOffice."
+      }
+    ]
+  },
+  {
+    "version": "1.0.53",
+    "date": "02/10/2026",
+    "highlight": "Version 1.0.53 improves VuaOffice.",
+    "features": [
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: installation, updates, and cross-platform reliability",
+        "desc": "This release delivers the user-facing installation, updates, and cross-platform reliability improvements described for VuaOffice."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: installation, updates, and cross-platform reliability",
+        "desc": "This release delivers the user-facing installation, updates, and cross-platform reliability improvements described for VuaOffice."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaOffice."
+      }
+    ]
+  },
+  {
+    "version": "1.0.52",
+    "date": "01/10/2026",
+    "highlight": "Version 1.0.52 improves VuaOffice.",
+    "features": [
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: installation, updates, and cross-platform reliability",
+        "desc": "This release delivers the user-facing installation, updates, and cross-platform reliability improvements described for VuaOffice."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for VuaOffice."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaOffice."
+      }
+    ]
+  },
+  {
+    "version": "1.0.51",
+    "date": "29/09/2026",
+    "highlight": "Version 1.0.51 improves VuaOffice.",
+    "features": [
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaOffice."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaOffice."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: whiteboard diagrams, templates, and AI-assisted visual work",
+        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for VuaOffice."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaOffice."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaOffice."
+      }
+    ]
+  },
+  {
+    "version": "1.0.50",
+    "date": "28/09/2026",
+    "highlight": "Version 1.0.50 improves VuaOffice, Sheets, VuaAI Pro.",
+    "features": [
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaOffice."
+      },
+      {
+        "module": "Sheets",
+        "title": "Sheets: whiteboard diagrams, templates, and AI-assisted visual work",
+        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for Sheets."
+      },
+      {
+        "module": "VuaAI Pro",
+        "title": "VuaAI Pro: installation, updates, and cross-platform reliability",
+        "desc": "This release delivers the user-facing installation, updates, and cross-platform reliability improvements described for VuaAI Pro."
+      }
+    ]
+  },
+  {
+    "version": "1.0.49",
+    "date": "28/09/2026",
+    "highlight": "Version 1.0.49 improves VuaOffice.",
+    "features": [
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaOffice."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: installation, updates, and cross-platform reliability",
+        "desc": "This release delivers the user-facing installation, updates, and cross-platform reliability improvements described for VuaOffice."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaOffice."
+      }
+    ]
+  },
+  {
+    "version": "1.0.48",
+    "date": "28/09/2026",
+    "highlight": "Version 1.0.48 improves Docs, VuaOffice, HTML.",
+    "features": [
+      {
+        "module": "Docs",
+        "title": "Docs: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for Docs."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: installation, updates, and cross-platform reliability",
+        "desc": "This release delivers the user-facing installation, updates, and cross-platform reliability improvements described for VuaOffice."
+      },
+      {
+        "module": "HTML",
+        "title": "HTML: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for HTML."
+      }
+    ]
+  },
+  {
+    "version": "1.0.47",
+    "date": "28/09/2026",
+    "highlight": "Version 1.0.47 improves HTML, VuaOffice, VuaAI Pro, Slides.",
+    "features": [
+      {
+        "module": "HTML",
+        "title": "HTML: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for HTML."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for VuaOffice."
+      },
+      {
+        "module": "VuaAI Pro, Slides",
+        "title": "VuaAI Pro, Slides: presentation creation and viewing",
+        "desc": "This release delivers the user-facing presentation creation and viewing improvements described for VuaAI Pro, Slides."
+      }
+    ]
+  },
+  {
+    "version": "1.0.46",
+    "date": "September 9/2026",
+    "highlight": "Version 1.0.46 improves VuaOffice.",
+    "features": [
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaOffice."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: installation, updates, and cross-platform reliability",
+        "desc": "This release delivers the user-facing installation, updates, and cross-platform reliability improvements described for VuaOffice."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: PDF editing, conversion, and document handling",
+        "desc": "This release delivers the user-facing PDF editing, conversion, and document handling improvements described for VuaOffice."
+      }
+    ]
+  },
+  {
+    "version": "1.0.45",
+    "date": "September 9/2026",
+    "highlight": "Version 1.0.45 improves VuaAI Pro, VuaOffice.",
+    "features": [
+      {
+        "module": "VuaAI Pro",
+        "title": "VuaAI Pro: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaAI Pro."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for VuaOffice."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaOffice."
+      }
+    ]
+  },
+  {
+    "version": "1.0.40",
+    "date": "September 9/2026",
+    "highlight": "Version 1.0.40 improves AI Mail.",
+    "features": [
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      },
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      },
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for AI Mail."
+      },
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      }
+    ]
+  },
+  {
+    "version": "1.0.39",
+    "date": "September 9/2026",
+    "highlight": "Version 1.0.39 improves VuaOffice, Markdown, Docs, Sheets, PDF.",
+    "features": [
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: installation, updates, and cross-platform reliability",
+        "desc": "This release delivers the user-facing installation, updates, and cross-platform reliability improvements described for VuaOffice."
+      },
+      {
+        "module": "Markdown",
+        "title": "Markdown: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for Markdown."
+      },
+      {
+        "module": "Docs, Sheets, PDF",
+        "title": "Docs, Sheets, PDF: whiteboard diagrams, templates, and AI-assisted visual work",
+        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for Docs, Sheets, PDF."
+      }
+    ]
+  },
+  {
+    "version": "1.0.38",
+    "date": "September 9/2026",
+    "highlight": "Version 1.0.38 improves VuaOffice.",
+    "features": [
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaOffice."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaOffice."
+      }
+    ]
+  },
+  {
+    "version": "1.0.37",
+    "date": "September 9/2026",
+    "highlight": "Version 1.0.37 improves VuaOffice, HTML.",
+    "features": [
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: installation, updates, and cross-platform reliability",
+        "desc": "This release delivers the user-facing installation, updates, and cross-platform reliability improvements described for VuaOffice."
+      },
+      {
+        "module": "HTML",
+        "title": "HTML: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for HTML."
+      }
+    ]
+  },
+  {
+    "version": "1.0.36",
+    "date": "September 9/2026",
+    "highlight": "Version 1.0.36 improves VuaOffice.",
+    "features": [
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: installation, updates, and cross-platform reliability",
+        "desc": "This release delivers the user-facing installation, updates, and cross-platform reliability improvements described for VuaOffice."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: installation, updates, and cross-platform reliability",
+        "desc": "This release delivers the user-facing installation, updates, and cross-platform reliability improvements described for VuaOffice."
+      }
+    ]
+  },
+  {
+    "version": "1.0.35",
+    "date": "September 9/2026",
+    "highlight": "Version 1.0.35 improves VuaOffice.",
+    "features": [
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: installation, updates, and cross-platform reliability",
+        "desc": "This release delivers the user-facing installation, updates, and cross-platform reliability improvements described for VuaOffice."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaOffice."
+      }
+    ]
+  },
+  {
+    "version": "1.0.34",
+    "date": "September 9/2026",
+    "highlight": "Version 1.0.34 improves VuaOffice.",
+    "features": [
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: installation, updates, and cross-platform reliability",
+        "desc": "This release delivers the user-facing installation, updates, and cross-platform reliability improvements described for VuaOffice."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaOffice."
+      }
+    ]
+  },
+  {
+    "version": "1.0.33",
+    "date": "September 9/2026",
+    "highlight": "Version 1.0.33 improves Sheets, VuaOffice.",
+    "features": [
+      {
+        "module": "Sheets",
+        "title": "Sheets: whiteboard diagrams, templates, and AI-assisted visual work",
+        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for Sheets."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: PDF editing, conversion, and document handling",
+        "desc": "This release delivers the user-facing PDF editing, conversion, and document handling improvements described for VuaOffice."
+      }
+    ]
+  },
+  {
+    "version": "1.0.32",
+    "date": "September 9/2026",
+    "highlight": "Version 1.0.32 improves PDF, Website.",
+    "features": [
+      {
+        "module": "PDF",
+        "title": "PDF: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for PDF."
+      },
+      {
+        "module": "PDF",
+        "title": "PDF: screen capture, annotation, and image editing",
+        "desc": "This release delivers the user-facing screen capture, annotation, and image editing improvements described for PDF."
+      },
+      {
+        "module": "Website",
+        "title": "Website: installation, updates, and cross-platform reliability",
+        "desc": "This release delivers the user-facing installation, updates, and cross-platform reliability improvements described for Website."
+      }
+    ]
+  },
+  {
+    "version": "1.0.31",
+    "date": "September 9/2026",
+    "highlight": "Version 1.0.31 improves VuaAI Pro, PDF.",
+    "features": [
+      {
+        "module": "VuaAI Pro",
+        "title": "VuaAI Pro: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for VuaAI Pro."
+      },
+      {
+        "module": "PDF",
+        "title": "PDF: screen capture, annotation, and image editing",
+        "desc": "This release delivers the user-facing screen capture, annotation, and image editing improvements described for PDF."
+      }
+    ]
+  },
+  {
+    "version": "1.0.30",
+    "date": "September 9/2026",
+    "highlight": "Version 1.0.30 improves VuaOffice, PDF, Slides.",
+    "features": [
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: PDF editing, conversion, and document handling",
+        "desc": "This release delivers the user-facing PDF editing, conversion, and document handling improvements described for VuaOffice."
+      },
+      {
+        "module": "PDF, Slides",
+        "title": "PDF, Slides: PDF editing, conversion, and document handling",
+        "desc": "This release delivers the user-facing PDF editing, conversion, and document handling improvements described for PDF, Slides."
+      }
+    ]
+  },
+  {
+    "version": "1.0.29",
+    "date": "September 9/2026",
+    "highlight": "Version 1.0.29 improves VuaOffice.",
+    "features": [
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for VuaOffice."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: whiteboard diagrams, templates, and AI-assisted visual work",
+        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for VuaOffice."
+      }
+    ]
+  },
+  {
+    "version": "1.0.27",
+    "date": "September 9/2026",
+    "highlight": "Version 1.0.27 improves VuaOffice.",
+    "features": [
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaOffice."
+      },
+      {
+        "module": "VuaOffice",
+        "title": "VuaOffice: PDF editing, conversion, and document handling",
+        "desc": "This release delivers the user-facing PDF editing, conversion, and document handling improvements described for VuaOffice."
+      }
+    ]
+  },
+  {
+    "version": "1.0.26",
+    "date": "September 9/2026",
+    "highlight": "Version 1.0.26 improves Docs.",
+    "features": [
+      {
+        "module": "Docs",
+        "title": "Docs: whiteboard diagrams, templates, and AI-assisted visual work",
+        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for Docs."
+      },
+      {
+        "module": "Docs",
+        "title": "Docs: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for Docs."
+      }
+    ]
+  },
+  {
+    "version": "1.0.20",
+    "date": "September 8/2026",
+    "highlight": "Version 1.0.20 improves PDF.",
+    "features": [
+      {
+        "module": "PDF",
+        "title": "PDF: PDF editing, conversion, and document handling",
+        "desc": "This release delivers the user-facing PDF editing, conversion, and document handling improvements described for PDF."
+      },
+      {
+        "module": "PDF",
+        "title": "PDF: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for PDF."
+      }
+    ]
+  }
+]

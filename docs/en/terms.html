@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Terms of Service (Terms of Service) — VuaOffice</title>
+    <meta
+      name="description"
+      content="Điều khoản sử dụng chính thức cho bộ ứng dụng văn phòng AI VuaOffice và VuaOffice Mail do 360 CORP phát hành."
+    />
+    <meta name="author" content="360 CORP" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://vuaoffice.com/en/terms.html" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/assets/icon-512.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0077cd" />
+
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Terms of Service — VuaOffice" />
+    <meta
+      property="og:description"
+      content="Quy định về quyền sử dụng miễn phí, tích hợp thư điện tử OAuth và trách nhiệm khi sử dụng VuaOffice."
+    />
+    <meta property="og:url" content="https://vuaoffice.com/terms.html" />
+    <meta property="og:site_name" content="VuaOffice" />
+
+    <style>
+      :root {
+        --bg: #090d16;
+        --bg-card: #131b2e;
+        --bg-card-hover: #1b2640;
+        --text: #f8fafc;
+        --text-muted: #94a3b8;
+        --accent: #2563eb;
+        --accent-light: #38bdf8;
+        --border: #222f49;
+        --font-sans:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        --radius: 14px;
+        --container: 1140px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: var(--font-sans);
+        background-color: var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+      }
+      a {
+        color: var(--accent-light);
+        text-decoration: none;
+        transition: 0.2s ease;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .container {
+        max-width: var(--container);
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+      .top-bar {
+        background: linear-gradient(90deg, #1d4ed8, #0891b2);
+        color: #fff;
+        text-align: center;
+        padding: 9px 16px;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .top-bar a {
+        color: #fff;
+        text-decoration: underline;
+        font-weight: 700;
+        margin-left: 8px;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        background: rgba(9, 13, 22, 0.88);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        z-index: 100;
+        padding: 12px 0;
+      }
+      .nav-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        text-decoration: none;
+      }
+      .brand-logo {
+        height: 40px;
+        width: auto;
+        display: block;
+      }
+      nav ul {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        list-style: none;
+        padding: 5px 8px;
+        background: rgba(19, 27, 46, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 999px;
+      }
+      nav a {
+        color: #94a3b8;
+        font-weight: 500;
+        font-size: 14.5px;
+        padding: 8px 18px;
+        border-radius: 999px;
+        text-decoration: none;
+        display: inline-block;
+        white-space: nowrap;
+      }
+      nav a:hover {
+        color: #ffffff;
+        background: rgba(255, 255, 255, 0.08);
+        text-decoration: none;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 16px;
+        border-radius: 999px;
+        background: rgba(37, 99, 235, 0.16);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        color: var(--accent-light);
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 16px;
+      }
+      .legal-section {
+        padding: 56px 0 80px;
+      }
+      .legal-header {
+        margin-bottom: 36px;
+      }
+      .legal-header h1 {
+        font-size: 36px;
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: 10px;
+      }
+      .legal-meta {
+        font-size: 14px;
+        color: var(--text-muted);
+      }
+      .legal-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 28px 32px;
+        margin-bottom: 22px;
+      }
+      .legal-card h2 {
+        font-size: 20px;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 12px;
+      }
+      .legal-card p {
+        color: #cbd5e1;
+        margin-bottom: 12px;
+        font-size: 15px;
+      }
+      .legal-card p:last-child {
+        margin-bottom: 0;
+      }
+      .legal-card ul {
+        padding-left: 20px;
+        color: #cbd5e1;
+        font-size: 15px;
+        display: grid;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .footer-divider {
+        height: 1px;
+        background: rgba(255, 255, 255, 0.08);
+        margin: 24px 0 30px;
+      }
+      footer {
+        padding: 10px 0 50px;
+      }
+      .footer-wrap {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 24px;
+        margin-bottom: 26px;
+      }
+      .footer-wrap p {
+        font-size: 14px;
+        color: var(--text-muted);
+        max-width: 360px;
+      }
+      .footer-links {
+        display: flex;
+        gap: 22px;
+        flex-wrap: wrap;
+        font-size: 14px;
+      }
+      .footer-links a {
+        color: var(--text-muted);
+      }
+      .footer-links a:hover {
+        color: #fff;
+      }
+      .legal-note {
+        text-align: center;
+        font-size: 12px;
+        color: #64748b;
+        line-height: 1.6;
+      }
+      @media (max-width: 768px) {
+        nav ul {
+          display: none;
+        }
+        .brand-logo {
+          height: 30px;
+        }
+        .legal-header h1 {
+          font-size: 28px;
+        }
+        .legal-card {
+          padding: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="top-bar">
+      📜
+      <strong>VuaOffice provides practical, private, and reliable tools for everyday work.</strong>
+      <a href="index.html">← Back to Home</a>
+    </div>
+
+    <header>
+      <div class="container nav-wrap">
+        <a
+          href="https://vuaoffice.com"
+          class="brand"
+          title="VuaOffice provides practical, private, and reliable tools for everyday work."
+        >
+          <img src="../assets/vuaoffice-logo.png" alt="VuaOffice" class="brand-logo" />
+        </a>
+        <nav>
+          <ul>
+            <li><a href="index.html#apps">10 Apps</a></li>
+            <li><a href="index.html#compare">Compare</a></li>
+            <li><a href="changelog.html">Updates</a></li>
+            <li><a href="index.html#download">Download</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+            <li><a href="terms.html">Terms</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-section">
+      <div class="container">
+        <div style="margin-bottom: 20px">
+          <a href="index.html" style="font-weight: 600">← Back to Home</a>
+          &nbsp;·&nbsp;
+          <a href="privacy.html" style="font-weight: 600"
+            >Your data remains under your control with privacy-focused local storage.</a
+          >
+        </div>
+
+        <div class="legal-header">
+          <div class="badge">Terms of Service</div>
+          <h1>Terms of Service VuaOffice (Terms of Service)</h1>
+          <p class="legal-meta">
+            VuaOffice provides practical, private, and reliable tools for everyday work.<strong
+              >360 CORP</strong
+            >
+            · Home: <a href="https://vuaoffice.com">https://vuaoffice.com</a>VuaOffice provides
+            practical, private, and reliable tools for everyday work.<strong>09/12/2026</strong>
+          </p>
+        </div>
+
+        <div class="legal-card">
+          <h2>VuaOffice provides practical, private, and reliable tools for everyday work.</h2>
+          <p>
+            Installation, updates, and reliable everyday use across supported
+            platforms.<strong>VuaOffice</strong>Improved mail access, synchronization, and inbox
+            management for a smoother email experience.<code>vuaoffice.com</code>VuaOffice provides
+            practical, private, and reliable tools for everyday work.<a href="privacy.html"
+              >Your data remains under your control with privacy-focused local storage.</a
+            >.
+          </p>
+        </div>
+
+        <div class="legal-card">
+          <h2>Your data remains under your control with privacy-focused local storage.</h2>
+          <ul>
+            <li>
+              <strong
+                >VuaOffice provides practical, private, and reliable tools for everyday
+                work.</strong
+              >Your data remains under your control with privacy-focused local storage.
+            </li>
+            <li>
+              <strong
+                >VuaOffice provides practical, private, and reliable tools for everyday
+                work.</strong
+              >VuaOffice provides practical, private, and reliable tools for everyday work.<strong
+                >Apache License 2.0</strong
+              >VuaOffice provides practical, private, and reliable tools for everyday work.
+            </li>
+            <li>
+              <strong
+                >VuaOffice provides practical, private, and reliable tools for everyday
+                work.</strong
+              >VuaOffice provides practical, private, and reliable tools for everyday
+              work.<strong>VuaOffice</strong>, <strong>VuaHeThong</strong>,
+              <strong>VuaAI Pro</strong>Your data remains under your control with privacy-focused
+              local storage.
+            </li>
+          </ul>
+        </div>
+
+        <div class="legal-card">
+          <h2>
+            Improved mail access, synchronization, and inbox management for a smoother email
+            experience.
+          </h2>
+          <ul>
+            <li>
+              VuaOffice provides practical, private, and reliable tools for everyday work.<strong
+                >VuaOffice Mail</strong
+              >Improved mail access, synchronization, and inbox management for a smoother email
+              experience.
+            </li>
+            <li>
+              Improved mail access, synchronization, and inbox management for a smoother email
+              experience.
+            </li>
+            <li>Your data remains under your control with privacy-focused local storage.</li>
+          </ul>
+        </div>
+
+        <div class="legal-card">
+          <h2>VuaOffice provides practical, private, and reliable tools for everyday work.</h2>
+          <ul>
+            <li>
+              Improved mail access, synchronization, and inbox management for a smoother email
+              experience.
+            </li>
+            <li>Practical document creation, editing, formatting, and export tools.</li>
+            <li>VuaOffice provides practical, private, and reliable tools for everyday work.</li>
+          </ul>
+        </div>
+
+        <div class="legal-card">
+          <h2>VuaOffice provides practical, private, and reliable tools for everyday work.</h2>
+          <p>
+            VuaOffice provides practical, private, and reliable tools for everyday work.<em
+              >"AS IS"</em
+            >Practical document creation, editing, formatting, and export tools.
+          </p>
+        </div>
+
+        <div class="legal-card">
+          <h2>VuaOffice provides practical, private, and reliable tools for everyday work.</h2>
+          <p>
+            VuaOffice provides practical, private, and reliable tools for everyday work.<a
+              href="https://vuaoffice.com/terms.html"
+              >https://vuaoffice.com/terms.html</a
+            >.
+          </p>
+          <ul>
+            <li>
+              <strong
+                >VuaOffice provides practical, private, and reliable tools for everyday
+                work.</strong
+              >
+              360 CORP
+            </li>
+            <li>
+              <strong
+                >Improved mail access, synchronization, and inbox management for a smoother email
+                experience.</strong
+              >
+              <a href="mailto:support@360.org.vn">support@360.org.vn</a>
+            </li>
+            <li>
+              <strong
+                >VuaOffice provides practical, private, and reliable tools for everyday
+                work.</strong
+              >
+              <a href="https://vuahethong.net" target="_blank" rel="noopener"
+                >https://vuahethong.net</a
+              >
+            </li>
+          </ul>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="container">
+        <div class="footer-divider"></div>
+        <div class="footer-wrap">
+          <div>
+            <div class="brand" style="margin-bottom: 12px">
+              <img
+                src="../assets/vuaoffice-logo.png"
+                alt="VuaOffice"
+                style="height: 32px; width: auto"
+              />
+            </div>
+            <p>Your data remains under your control with privacy-focused local storage.</p>
+          </div>
+          <div class="footer-links">
+            <a href="index.html">Home</a>
+            <a href="index.html#apps">10 Apps Core</a>
+            <a href="changelog.html">History Updates</a>
+            <a href="privacy.html">Privacy Policy</a>
+            <a href="terms.html">Terms of Service</a>
+            <a href="https://vuahethong.net" target="_blank" rel="noopener">VuaHeThong.net</a>
+          </div>
+        </div>
+        <div class="legal-note">
+          Your data remains under your control with privacy-focused local storage.
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
