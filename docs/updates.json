@@ -1,5 +1,27 @@
 [
   {
+    "version": "1.0.88",
+    "date": "30/12/2026",
+    "highlight": "VUA HE THONG Pro chuyển sang đăng nhập an toàn qua tài khoản VuaOffice; VuaAI Pro tách phiên theo tài khoản; AI Mail bảo vệ thư nháp và tránh gửi trùng khi mạng chập chờn.",
+    "features": [
+      {
+        "module": "VUA HE THONG Pro",
+        "title": "Đăng nhập qua tài khoản VuaOffice theo luồng mới",
+        "desc": "Mở VUA HE THONG Pro xác thực trực tiếp qua máy chủ VUA HE THONG và kiểm tra đúng tài khoản đang sử dụng trước khi hiển thị dữ liệu; tên phân hệ hiển thị thống nhất là VUA HE THONG Pro. Tạm dừng chế độ ngoại tuyến trong bản này và phiên đăng nhập cũ cần đăng nhập lại một lần sau khi cập nhật."
+      },
+      {
+        "module": "VuaAI Pro",
+        "title": "Bảo vệ cuộc trò chuyện AI khi đổi tài khoản",
+        "desc": "Khi đăng xuất hoặc chuyển sang tài khoản khác, mọi lượt trò chuyện AI đang chạy được dừng ngay lập tức để câu trả lời cũ không hiển thị nhầm sang tài khoản mới."
+      },
+      {
+        "module": "AI Mail",
+        "title": "Bảo vệ thư nháp và tránh gửi trùng thư",
+        "desc": "Huỷ hẹn giờ gửi thì thư quay về Nháp; gửi lỗi hoặc đóng cửa sổ không làm mất nội dung đang soạn và không tự gửi lại thư khi máy chủ chưa xác nhận. Tạm dừng đồng bộ hộp thư với Webmail, tự gộp hộp thư trùng và nhập tệp .eml để bảo vệ dữ liệu khi đổi tài khoản; việc gửi, nhận và lưu trữ thư hằng ngày vẫn hoạt động bình thường."
+      }
+    ]
+  },
+  {
     "version": "1.0.87",
     "date": "28/12/2026",
     "highlight": "Website VuaOffice có giao diện tiếng Anh hoàn chỉnh hơn, chuyển đổi Việt/Anh ngay trên trang; sửa dữ liệu changelog tiếng Anh không còn lặp nội dung.",
@@ -176,10 +198,10 @@
   {
     "version": "1.0.80",
     "date": "17/12/2026",
-    "highlight": "VuaHeThong Pro và AI Mail chạy mượt cả khi có mạng lẫn ngoại tuyến; AI Whiteboard thêm Sơ đồ tư duy 10 bố cục và mẫu Kế hoạch năm 1 trang 360 CORP; Chụp màn hình nâng cấp thao tác vẽ, cắt và tự sao chép nhanh.",
+    "highlight": "VUA HE THONG Pro và AI Mail chạy mượt cả khi có mạng lẫn ngoại tuyến; AI Whiteboard thêm Sơ đồ tư duy 10 bố cục và mẫu Kế hoạch năm 1 trang 360 CORP; Chụp màn hình nâng cấp thao tác vẽ, cắt và tự sao chép nhanh.",
     "features": [
       {
-        "module": "VuaHeThong Pro",
+        "module": "VUA HE THONG Pro",
         "title": "Phản hồi mượt cả khi có mạng lẫn ngoại tuyến",
         "desc": "Mở danh sách, lọc, cuộn bảng và chuyển phân hệ phản hồi nhanh hơn rõ rệt mà vẫn giữ đầy đủ dữ liệu làm việc khi mất mạng; khởi động lại nhẹ nhàng, không tải lại toàn bộ dữ liệu đã chuẩn bị sẵn."
       },
@@ -235,10 +257,10 @@
   {
     "version": "1.0.78",
     "date": "14/12/2026",
-    "highlight": "VuaHeThong Pro làm việc được khi mất mạng; AI Whiteboard vẽ sơ đồ chuyên nghiệp, mở bản vẽ Visio; ảnh chụp đã lưu xuất hiện trong Gần đây và nhớ cỡ chữ bạn vừa kéo.",
+    "highlight": "VUA HE THONG Pro làm việc được khi mất mạng; AI Whiteboard vẽ sơ đồ chuyên nghiệp, mở bản vẽ Visio; ảnh chụp đã lưu xuất hiện trong Gần đây và nhớ cỡ chữ bạn vừa kéo.",
     "features": [
       {
-        "module": "VuaHeThong Pro",
+        "module": "VUA HE THONG Pro",
         "title": "Làm việc đầy đủ khi mất mạng",
         "desc": "Không có Internet vẫn mở phân hệ, xem danh sách, tìm kiếm, tạo và sửa bản ghi. Dữ liệu được giữ trên máy và tự đồng bộ đúng thứ tự khi có mạng lại."
       },
@@ -302,14 +324,14 @@
       {
         "module": "VuaOffice",
         "title": "Mở nhanh từ menu Tệp",
-        "desc": "Mở Chụp màn hình, Mail và VuaHeThong Pro ngay từ menu Tệp."
+        "desc": "Mở Chụp màn hình, Mail và VUA HE THONG Pro ngay từ menu Tệp."
       }
     ]
   },
   {
     "version": "1.0.76",
     "date": "12/12/2026",
-    "highlight": "AI Mail thao tác mượt, soạn thư và Tạo nháp AI không còn treo, tạo được thư mục con; VuaHeThong Pro làm việc được khi mất mạng; Chụp màn hình có phím tắt toàn hệ thống và nhiều công cụ chú thích mới.",
+    "highlight": "AI Mail thao tác mượt, soạn thư và Tạo nháp AI không còn treo, tạo được thư mục con; VUA HE THONG Pro làm việc được khi mất mạng; Chụp màn hình có phím tắt toàn hệ thống và nhiều công cụ chú thích mới.",
     "features": [
       {
         "module": "AI Mail",
@@ -332,7 +354,7 @@
         "desc": "Đăng nhập lại cùng một email không tạo thêm hộp thư mới; các hộp thư đã bị trùng trước đây tự gộp làm một, giữ nguyên thư và thư mục."
       },
       {
-        "module": "VuaHeThong Pro",
+        "module": "VUA HE THONG Pro",
         "title": "Làm việc khi mất mạng",
         "desc": "Dữ liệu tạo hoặc sửa qua VuaAI Pro lúc mất mạng được lưu trên máy, hiện ngay với nhãn \"(Chờ gửi)\" và tự đồng bộ khi có mạng lại, không mất hay gửi trùng."
       },
@@ -346,7 +368,7 @@
   {
     "version": "1.0.75",
     "date": "11/12/2026",
-    "highlight": "AI Mail mở hộp thư lớn chỉ trong vài giây, không còn treo hay tự thoát; thư mới không còn bị sót; VuaHeThong Pro xem ảnh và popup không bị che khuất.",
+    "highlight": "AI Mail mở hộp thư lớn chỉ trong vài giây, không còn treo hay tự thoát; thư mới không còn bị sót; VUA HE THONG Pro xem ảnh và popup không bị che khuất.",
     "features": [
       {
         "module": "AI Mail",
@@ -369,7 +391,7 @@
         "desc": "Tệp .mbox xuất ra giữ đúng ngày gửi, chuỗi hội thoại, trạng thái đã đọc và tệp đính kèm để chuyển sang hộp thư mới."
       },
       {
-        "module": "VuaHeThong Pro",
+        "module": "VUA HE THONG Pro",
         "title": "Xem ảnh và popup trọn vẹn",
         "desc": "Trình xem ảnh, hộp thoại và menu tự căn vào vùng trống, không còn bị thanh công cụ hay bảng VuaAI Pro che; kéo đổi độ rộng bảng VuaAI Pro mượt mà."
       }
@@ -395,20 +417,20 @@
   {
     "version": "1.0.73",
     "date": "11/12/2026",
-    "highlight": "VuaHeThong Pro xác thực trực tiếp qua tài khoản VuaOffice: không còn bị văng ra màn hình đăng nhập, đồng bộ báo lỗi rõ ràng và gõ mật khẩu, nhập liệu bình thường.",
+    "highlight": "VUA HE THONG Pro xác thực trực tiếp qua tài khoản VuaOffice: không còn bị văng ra màn hình đăng nhập, đồng bộ báo lỗi rõ ràng và gõ mật khẩu, nhập liệu bình thường.",
     "features": [
       {
-        "module": "VuaHeThong Pro",
+        "module": "VUA HE THONG Pro",
         "title": "Không còn bị văng ra màn hình đăng nhập",
-        "desc": "VuaHeThong Pro xác thực trực tiếp qua tài khoản VuaOffice đang đăng nhập. Khi phiên hết hạn, ứng dụng hiện màn hình xác thực lại ngay tại chỗ thay vì chuyển sang trang đăng nhập riêng."
+        "desc": "VUA HE THONG Pro xác thực trực tiếp qua tài khoản VuaOffice đang đăng nhập. Khi phiên hết hạn, ứng dụng hiện màn hình xác thực lại ngay tại chỗ thay vì chuyển sang trang đăng nhập riêng."
       },
       {
-        "module": "VuaHeThong Pro",
+        "module": "VUA HE THONG Pro",
         "title": "Đồng bộ ổn định, báo lỗi rõ ràng",
         "desc": "Nút Đồng bộ kiểm tra xác thực trước khi tải dữ liệu, không làm mất phiên đang mở và hiện thông báo cụ thể nếu đồng bộ thất bại."
       },
       {
-        "module": "VuaHeThong Pro",
+        "module": "VUA HE THONG Pro",
         "title": "Nhập liệu mượt mà",
         "desc": "Khắc phục tình trạng ô nhập liệu hiện con trỏ nhưng không nhận phím khi gõ mật khẩu và dữ liệu trên Windows và macOS."
       }
@@ -543,19 +565,19 @@
         "desc": "Bổ sung thanh Thiết kế bảng kèm Cọ vẽ viền, kéo thả ảnh trực tiếp vào văn bản và quản lý trích dẫn Zotero trên Docs; bổ sung thẻ Xem với Bố cục trang, Chia cửa sổ, in 2 mặt, bảo toàn bộ lọc bảng và giao diện thanh công cụ thẻ nổi hiện đại trên Sheets."
       },
       {
-        "module": "PDF, Slides, Markdown, VuaHeThong Pro",
-        "title": "PDF, Slides, Markdown & VuaHeThong Pro nâng cao trải nghiệm",
-        "desc": "Hộp thoại in PDF mới hỗ trợ in sách nhỏ (Booklet), in áp phích (Poster), nhiều trang trên một tờ và xem trước trực tiếp; thanh công cụ Slides tự co giãn gọn gàng kèm xem ảnh cỡ lớn; Markdown cho phép chọn khổ trang in; VuaHeThong Pro tự phân luồng mở liên kết nội bộ ngay trong ứng dụng và liên kết ngoài trên trình duyệt."
+        "module": "PDF, Slides, Markdown, VUA HE THONG Pro",
+        "title": "PDF, Slides, Markdown & VUA HE THONG Pro nâng cao trải nghiệm",
+        "desc": "Hộp thoại in PDF mới hỗ trợ in sách nhỏ (Booklet), in áp phích (Poster), nhiều trang trên một tờ và xem trước trực tiếp; thanh công cụ Slides tự co giãn gọn gàng kèm xem ảnh cỡ lớn; Markdown cho phép chọn khổ trang in; VUA HE THONG Pro tự phân luồng mở liên kết nội bộ ngay trong ứng dụng và liên kết ngoài trên trình duyệt."
       }
     ]
   },
   {
     "version": "1.0.66",
     "date": "03/12/2026",
-    "highlight": "Tích hợp thanh menu hệ thống VuaHeThong Pro ngay trên thanh công cụ VuaOffice, tối ưu bộ đệm AI tiết kiệm chi phí, bảo toàn công thức toán học và vị trí đọc khi lưu tài liệu Docs cùng hàng loạt cải tiến hiệu năng toàn diện.",
+    "highlight": "Tích hợp thanh menu hệ thống VUA HE THONG Pro ngay trên thanh công cụ VuaOffice, tối ưu bộ đệm AI tiết kiệm chi phí, bảo toàn công thức toán học và vị trí đọc khi lưu tài liệu Docs cùng hàng loạt cải tiến hiệu năng toàn diện.",
     "features": [
       {
-        "module": "VuaHeThong Pro",
+        "module": "VUA HE THONG Pro",
         "title": "Menu hệ thống ngay trên thanh công cụ",
         "desc": "Hiển thị trực tiếp các mục menu của từng ứng dụng kèm biểu tượng trực quan trên ribbon, gom gọn thông báo và tài khoản ở góc phải, tối ưu bảng trợ lý VuaAI Pro không che khuất nội dung làm việc."
       },

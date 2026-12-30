@@ -21,16 +21,16 @@
 
 Tất cả các bản phát hành được đóng gói tự động, bảo đảm tính toàn vẹn và chữ ký số an toàn:
 
-| Hệ điều hành | Kiến trúc | Tải về trực tiếp | Gói bổ trợ |
-| :--- | :--- | :--- | :--- |
-| **macOS** | **Apple Silicon** (`M1/M2/M3/M4`) | [📥 Tải .DMG (Khuyên dùng)](https://github.com/360org/vuaoffice/releases/latest/download/VuaOffice-1.0.50-macOS-arm64.dmg) | [Bản nén .ZIP](https://github.com/360org/vuaoffice/releases/latest/download/VuaOffice-1.0.50-macOS-arm64.zip) |
-| **macOS** | **Intel** (`x86_64`) | [📥 Tải .DMG](https://github.com/360org/vuaoffice/releases/latest/download/VuaOffice-1.0.50-macOS-x64.dmg) | [Bản nén .ZIP](https://github.com/360org/vuaoffice/releases/latest/download/VuaOffice-1.0.50-macOS-x64.zip) |
-| **Windows** | **64-bit** (`x64`) | [📥 Tải .EXE Installer](https://github.com/360org/vuaoffice/releases/latest/download/VuaOffice-1.0.50-Windows-x64-Setup.exe) | Windows 10 / 11 |
-| **Windows** | **32-bit** (`ia32`) | [📥 Tải .EXE (Legacy)](https://github.com/360org/vuaoffice/releases/latest/download/VuaOffice-1.0.50-Windows-ia32-Setup.exe) | Máy cấu hình thấp |
-| **Linux** | **Ubuntu / Debian** (`amd64`) | [📥 Tải gói .DEB](https://github.com/360org/vuaoffice/releases/latest/download/vuaoffice_1.0.50_amd64.deb) | Ubuntu 20.04+, Debian |
-| **Linux** | **Mọi bản phân phối** (`x86_64`) | [📥 Tải .AppImage](https://github.com/360org/vuaoffice/releases/latest/download/VuaOffice-1.0.50.AppImage) | Chạy ngay không cần cài |
+| Hệ điều hành | Kiến trúc                         | Tải về trực tiếp                                                                                                             | Gói bổ trợ                                                                                                    |
+| :----------- | :-------------------------------- | :--------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------ |
+| **macOS**    | **Apple Silicon** (`M1/M2/M3/M4`) | [📥 Tải .DMG (Khuyên dùng)](https://github.com/360org/vuaoffice/releases/latest/download/VuaOffice-1.0.50-macOS-arm64.dmg)   | [Bản nén .ZIP](https://github.com/360org/vuaoffice/releases/latest/download/VuaOffice-1.0.50-macOS-arm64.zip) |
+| **macOS**    | **Intel** (`x86_64`)              | [📥 Tải .DMG](https://github.com/360org/vuaoffice/releases/latest/download/VuaOffice-1.0.50-macOS-x64.dmg)                   | [Bản nén .ZIP](https://github.com/360org/vuaoffice/releases/latest/download/VuaOffice-1.0.50-macOS-x64.zip)   |
+| **Windows**  | **64-bit** (`x64`)                | [📥 Tải .EXE Installer](https://github.com/360org/vuaoffice/releases/latest/download/VuaOffice-1.0.50-Windows-x64-Setup.exe) | Windows 10 / 11                                                                                               |
+| **Windows**  | **32-bit** (`ia32`)               | [📥 Tải .EXE (Legacy)](https://github.com/360org/vuaoffice/releases/latest/download/VuaOffice-1.0.50-Windows-ia32-Setup.exe) | Máy cấu hình thấp                                                                                             |
+| **Linux**    | **Ubuntu / Debian** (`amd64`)     | [📥 Tải gói .DEB](https://github.com/360org/vuaoffice/releases/latest/download/vuaoffice_1.0.50_amd64.deb)                   | Ubuntu 20.04+, Debian                                                                                         |
+| **Linux**    | **Mọi bản phân phối** (`x86_64`)  | [📥 Tải .AppImage](https://github.com/360org/vuaoffice/releases/latest/download/VuaOffice-1.0.50.AppImage)                   | Chạy ngay không cần cài                                                                                       |
 
-> 💡 *Sếp có thể xem toàn bộ các phiên bản và nhật ký thay đổi tại [Trang Releases GitHub](https://github.com/360org/vuaoffice/releases).*
+> 💡 _Sếp có thể xem toàn bộ các phiên bản và nhật ký thay đổi tại [Trang Releases GitHub](https://github.com/360org/vuaoffice/releases)._
 
 ---
 
@@ -49,7 +49,7 @@ VuaOffice Suite
 ├── ✉️ VuaOffice Mail         → Quản lý Hộp thư điện tử (IMAP/SMTP) và Lịch làm việc đa tài khoản, bảo mật cao thay thế Outlook 365.
 ├── 📸 VuaOffice Screenshots  → Chụp màn hình đa chế độ, biên tập đồ họa vector chuyên nghiệp và Trợ lý AI nhận diện thị giác.
 ├── 🧩 VuaOffice Whiteboard   → Bảng trắng vô hạn để phác thảo ý tưởng, vẽ sơ đồ và brainstorm cùng Trợ lý AI (.whiteboard).
-├── 🏢 VuaHeThong Pro         → Hệ thống quản trị doanh nghiệp VuaHeThong (bán hàng, CRM, kho, kế toán, nhân sự) mở ngay trong VuaOffice, gói PRO.
+├── 🏢 VUA HE THONG Pro         → Hệ thống quản trị doanh nghiệp VuaHeThong (bán hàng, CRM, kho, kế toán, nhân sự) mở ngay trong VuaOffice, gói PRO.
 └── 🧠 Nền tảng Native AI     → Động cơ Trợ lý AI trung tâm (VuaAI Pro), tự động hóa tác vụ đa ứng dụng và kết nối Egress Tunnel.
 ```
 
@@ -58,22 +58,27 @@ VuaOffice Suite
 ## ✨ Tính năng đột phá
 
 ### 1. Tương thích 100% định dạng Microsoft Office
+
 Mở, chỉnh sửa và lưu trực tiếp các tệp `.docx`, `.xlsx`, `.pptx` với cơ chế **bảo toàn nguyên vẹn byte (Byte-Preserving)**. Các phần nội dung không can thiệp sẽ được giữ nguyên tuyệt đối, không lo xô lệch font chữ, vỡ bảng hay sai định dạng khi trao đổi với người dùng Microsoft Office.
 
 ### 2. Trợ lý Trí tuệ Nhân tạo (AI-Native) tích hợp sẵn
+
 Mỗi phân hệ đều tích hợp sẵn thanh công cụ AI thông minh:
-* **Docs & Markdown**: Tự động viết tiếp, tóm tắt báo cáo, sửa lỗi chính tả, dịch thuật đa ngôn ngữ và định dạng lại văn bản theo ngữ cảnh.
-* **Sheets**: Diễn giải dữ liệu bằng ngôn ngữ tự nhiên, tự động sinh công thức Excel phức tạp, gợi ý tạo biểu đồ trực quan.
-* **Slides**: Tạo cấu trúc bài thuyết trình, gợi ý nội dung từng trang trình chiếu và tối ưu hóa thông điệp.
-* **PDF OCR Ngoại tuyến**: Nhận dạng chữ viết tiếng Việt và tiếng Anh trên các trang quét (scan) hoàn toàn offline mà không cần kết nối mạng.
+
+- **Docs & Markdown**: Tự động viết tiếp, tóm tắt báo cáo, sửa lỗi chính tả, dịch thuật đa ngôn ngữ và định dạng lại văn bản theo ngữ cảnh.
+- **Sheets**: Diễn giải dữ liệu bằng ngôn ngữ tự nhiên, tự động sinh công thức Excel phức tạp, gợi ý tạo biểu đồ trực quan.
+- **Slides**: Tạo cấu trúc bài thuyết trình, gợi ý nội dung từng trang trình chiếu và tối ưu hóa thông điệp.
+- **PDF OCR Ngoại tuyến**: Nhận dạng chữ viết tiếng Việt và tiếng Anh trên các trang quét (scan) hoàn toàn offline mà không cần kết nối mạng.
 
 ### 3. Quyền riêng tư & Bảo mật dữ liệu tuyệt đối
-* **Soạn thảo Offline**: Mọi thao tác đọc, sửa, lưu tệp đều diễn ra 100% tại máy tính của người dùng. Tài liệu không bao giờ bị tải lên máy chủ ngoài ý muốn.
-* **Linh hoạt AI Provider (BYOK)**: Người dùng có thể tùy chọn kết nối cổng AI Gateway riêng của doanh nghiệp (360 CORP OmiRouter, OpenAI, Anthropic Claude, Google Gemini, DeepSeek, Ollama...) hoặc sử dụng kết nối mặc định.
+
+- **Soạn thảo Offline**: Mọi thao tác đọc, sửa, lưu tệp đều diễn ra 100% tại máy tính của người dùng. Tài liệu không bao giờ bị tải lên máy chủ ngoài ý muốn.
+- **Linh hoạt AI Provider (BYOK)**: Người dùng có thể tùy chọn kết nối cổng AI Gateway riêng của doanh nghiệp (360 CORP OmiRouter, OpenAI, Anthropic Claude, Google Gemini, DeepSeek, Ollama...) hoặc sử dụng kết nối mặc định.
 
 ### 4. Giao diện thuần Việt & Trải nghiệm thân thiện
-* Giao diện người dùng được thiết kế chuẩn mực theo phong cách Flat Design hiện đại với hai tông màu công nghệ đặc trưng của 360 CORP: **Xanh dương Công nghệ (`#0077cd`)** và **Xanh lá Chuyển đổi số (`#00ce2c`)**.
-* Hỗ trợ đầy đủ chế độ Sáng (Light), Tối (Dark) và Tự động theo Hệ thống (System), bảo vệ thị lực khi làm việc ban đêm.
+
+- Giao diện người dùng được thiết kế chuẩn mực theo phong cách Flat Design hiện đại với hai tông màu công nghệ đặc trưng của 360 CORP: **Xanh dương Công nghệ (`#0077cd`)** và **Xanh lá Chuyển đổi số (`#00ce2c`)**.
+- Hỗ trợ đầy đủ chế độ Sáng (Light), Tối (Dark) và Tự động theo Hệ thống (System), bảo vệ thị lực khi làm việc ban đêm.
 
 ---
 
@@ -82,6 +87,7 @@ Mỗi phân hệ đều tích hợp sẵn thanh công cụ AI thông minh:
 VuaOffice là bộ ứng dụng văn phòng tiên phong hỗ trợ giao thức **Model Context Protocol (MCP)**, cho phép các trợ lý lập trình thông minh (như Claude Code, Cursor, Codex, Windsurf) trực tiếp đọc, trích xuất dữ liệu và tạo báo cáo văn phòng tự động.
 
 ### 1. Kích hoạt Kỹ năng `/vuaoffice` trên Claude Code
+
 Sau khi cài đặt ứng dụng, Sếp có thể kích hoạt kỹ năng VuaOffice ngay trong terminal của Claude Code hoặc Cursor:
 
 ```bash
@@ -93,7 +99,9 @@ vuaoffice skill install
 ```
 
 ### 2. Kết nối MCP Server
+
 VuaOffice cung cấp sẵn máy chủ MCP nội bộ:
+
 ```json
 {
   "mcpServers": {
@@ -133,9 +141,9 @@ Tuyệt đối không. Ứng dụng cam kết không bao giờ thu thập, đọ
 
 ## ⚖️ Bản quyền & Giấy phép (License & Attribution)
 
-* **Phát triển & Sở hữu thương hiệu**: Bản quyền © 2026 **360 CORP**. Nhãn hiệu "VuaOffice", logo và nhận diện thương hiệu thuộc quyền sở hữu của 360 CORP.
-* **Mã nguồn nền tảng**: VuaOffice được phát triển dựa trên dự án mã nguồn mở GenOffice (bản quyền © 2026 Mainfunc, Inc.) và tuân thủ đầy đủ các điều khoản của **[Apache License 2.0](LICENSE)**.
-* **Thành phần bên thứ ba**: Dự án sử dụng và ghi nhận sự đóng góp của các thư viện mã nguồn mở uy tín: Electron, Univer, PDFium, PDF.js, Tiptap, ProseMirror, Konva, HarfBuzz, calamine, IronCalc và các phông chữ mở Liberation, Carlito, Noto Sans. Chi tiết xem tại Thông báo Bản quyền Bên thứ ba (`npm run notices`).
+- **Phát triển & Sở hữu thương hiệu**: Bản quyền © 2026 **360 CORP**. Nhãn hiệu "VuaOffice", logo và nhận diện thương hiệu thuộc quyền sở hữu của 360 CORP.
+- **Mã nguồn nền tảng**: VuaOffice được phát triển dựa trên dự án mã nguồn mở GenOffice (bản quyền © 2026 Mainfunc, Inc.) và tuân thủ đầy đủ các điều khoản của **[Apache License 2.0](LICENSE)**.
+- **Thành phần bên thứ ba**: Dự án sử dụng và ghi nhận sự đóng góp của các thư viện mã nguồn mở uy tín: Electron, Univer, PDFium, PDF.js, Tiptap, ProseMirror, Konva, HarfBuzz, calamine, IronCalc và các phông chữ mở Liberation, Carlito, Noto Sans. Chi tiết xem tại Thông báo Bản quyền Bên thứ ba (`npm run notices`).
 
 ---
 
@@ -143,6 +151,6 @@ Tuyệt đối không. Ứng dụng cam kết không bao giờ thu thập, đọ
 
 **[Trang chủ VuaOffice](https://vuaoffice.com)** · **[Tài liệu Kỹ thuật](docs/)** · **[Trung tâm Hỗ trợ](https://vuahethong.net)**
 
-*Đồng hành cùng Doanh nghiệp Việt Nam trong Kỷ nguyên Văn phòng Thông minh & Chuyển đổi số.*
+_Đồng hành cùng Doanh nghiệp Việt Nam trong Kỷ nguyên Văn phòng Thông minh & Chuyển đổi số._
 
 </div>

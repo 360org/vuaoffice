@@ -1,5 +1,27 @@
 [
   {
+    "version": "1.0.88",
+    "date": "30/12/2026",
+    "highlight": "Version 1.0.88 improves VUA HE THONG Pro, VuaAI Pro, AI Mail.",
+    "features": [
+      {
+        "module": "VUA HE THONG Pro",
+        "title": "VUA HE THONG Pro: account sign-in, session protection, and workspace stability",
+        "desc": "This release delivers the user-facing account sign-in, session protection, and workspace stability improvements described for VUA HE THONG Pro."
+      },
+      {
+        "module": "VuaAI Pro",
+        "title": "VuaAI Pro: AI chat session isolation and account switching",
+        "desc": "This release delivers the user-facing AI chat session isolation and account switching improvements described for VuaAI Pro."
+      },
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      }
+    ]
+  },
+  {
     "version": "1.0.87",
     "date": "28/12/2026",
     "highlight": "Version 1.0.87 improves VuaOffice Website.",
@@ -77,8 +99,8 @@
       },
       {
         "module": "AI Whiteboard",
-        "title": "AI Whiteboard: whiteboard diagrams, templates, and AI-assisted visual work",
-        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for AI Whiteboard."
+        "title": "AI Whiteboard: AI chat session isolation and account switching",
+        "desc": "This release delivers the user-facing AI chat session isolation and account switching improvements described for AI Whiteboard."
       },
       {
         "module": "VUA HE THONG Pro",
@@ -94,8 +116,8 @@
     "features": [
       {
         "module": "AI Whiteboard",
-        "title": "AI Whiteboard: whiteboard diagrams, templates, and AI-assisted visual work",
-        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for AI Whiteboard."
+        "title": "AI Whiteboard: AI chat session isolation and account switching",
+        "desc": "This release delivers the user-facing AI chat session isolation and account switching improvements described for AI Whiteboard."
       },
       {
         "module": "AI Whiteboard",
@@ -104,8 +126,8 @@
       },
       {
         "module": "VuaAI Pro",
-        "title": "VuaAI Pro: installation, updates, and cross-platform reliability",
-        "desc": "This release delivers the user-facing installation, updates, and cross-platform reliability improvements described for VuaAI Pro."
+        "title": "VuaAI Pro: account sign-in, session protection, and workspace stability",
+        "desc": "This release delivers the user-facing account sign-in, session protection, and workspace stability improvements described for VuaAI Pro."
       },
       {
         "module": "AI Sheets",
@@ -131,18 +153,18 @@
     "features": [
       {
         "module": "AI Whiteboard",
-        "title": "AI Whiteboard: whiteboard diagrams, templates, and AI-assisted visual work",
-        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for AI Whiteboard."
+        "title": "AI Whiteboard: AI chat session isolation and account switching",
+        "desc": "This release delivers the user-facing AI chat session isolation and account switching improvements described for AI Whiteboard."
       },
       {
         "module": "AI Whiteboard",
-        "title": "AI Whiteboard: whiteboard diagrams, templates, and AI-assisted visual work",
-        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for AI Whiteboard."
+        "title": "AI Whiteboard: AI chat session isolation and account switching",
+        "desc": "This release delivers the user-facing AI chat session isolation and account switching improvements described for AI Whiteboard."
       },
       {
         "module": "AI Whiteboard",
-        "title": "AI Whiteboard: whiteboard diagrams, templates, and AI-assisted visual work",
-        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for AI Whiteboard."
+        "title": "AI Whiteboard: AI chat session isolation and account switching",
+        "desc": "This release delivers the user-facing AI chat session isolation and account switching improvements described for AI Whiteboard."
       },
       {
         "module": "AI Mail",
@@ -176,12 +198,12 @@
   {
     "version": "1.0.80",
     "date": "17/12/2026",
-    "highlight": "Version 1.0.80 improves VuaHeThong Pro, AI Mail, AI Whiteboard, Screenshots.",
+    "highlight": "Version 1.0.80 improves VUA HE THONG Pro, AI Mail, AI Whiteboard, Screenshots.",
     "features": [
       {
-        "module": "VuaHeThong Pro",
-        "title": "VuaHeThong Pro: whiteboard diagrams, templates, and AI-assisted visual work",
-        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for VuaHeThong Pro."
+        "module": "VUA HE THONG Pro",
+        "title": "VUA HE THONG Pro: whiteboard diagrams, templates, and AI-assisted visual work",
+        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for VUA HE THONG Pro."
       },
       {
         "module": "AI Mail",
@@ -235,12 +257,12 @@
   {
     "version": "1.0.78",
     "date": "14/12/2026",
-    "highlight": "Version 1.0.78 improves VuaHeThong Pro, AI Whiteboard, Screenshots.",
+    "highlight": "Version 1.0.78 improves VUA HE THONG Pro, AI Whiteboard, Screenshots.",
     "features": [
       {
-        "module": "VuaHeThong Pro",
-        "title": "VuaHeThong Pro: document editing, local data handling, and day-to-day productivity",
-        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaHeThong Pro."
+        "module": "VUA HE THONG Pro",
+        "title": "VUA HE THONG Pro: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VUA HE THONG Pro."
       },
       {
         "module": "AI Whiteboard",
@@ -309,7 +331,7 @@
   {
     "version": "1.0.76",
     "date": "12/12/2026",
-    "highlight": "Version 1.0.76 improves AI Mail, VuaHeThong Pro, Screenshots.",
+    "highlight": "Version 1.0.76 improves AI Mail, VUA HE THONG Pro, Screenshots.",
     "features": [
       {
         "module": "AI Mail",
@@ -332,9 +354,9 @@
         "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
       },
       {
-        "module": "VuaHeThong Pro",
-        "title": "VuaHeThong Pro: document editing, local data handling, and day-to-day productivity",
-        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaHeThong Pro."
+        "module": "VUA HE THONG Pro",
+        "title": "VUA HE THONG Pro: AI chat session isolation and account switching",
+        "desc": "This release delivers the user-facing AI chat session isolation and account switching improvements described for VUA HE THONG Pro."
       },
       {
         "module": "Screenshots",
@@ -346,7 +368,7 @@
   {
     "version": "1.0.75",
     "date": "11/12/2026",
-    "highlight": "Version 1.0.75 improves AI Mail, VuaHeThong Pro.",
+    "highlight": "Version 1.0.75 improves AI Mail, VUA HE THONG Pro.",
     "features": [
       {
         "module": "AI Mail",
@@ -369,9 +391,9 @@
         "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
       },
       {
-        "module": "VuaHeThong Pro",
-        "title": "VuaHeThong Pro: whiteboard diagrams, templates, and AI-assisted visual work",
-        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for VuaHeThong Pro."
+        "module": "VUA HE THONG Pro",
+        "title": "VUA HE THONG Pro: AI chat session isolation and account switching",
+        "desc": "This release delivers the user-facing AI chat session isolation and account switching improvements described for VUA HE THONG Pro."
       }
     ]
   },
@@ -395,22 +417,22 @@
   {
     "version": "1.0.73",
     "date": "11/12/2026",
-    "highlight": "Version 1.0.73 improves VuaHeThong Pro.",
+    "highlight": "Version 1.0.73 improves VUA HE THONG Pro.",
     "features": [
       {
-        "module": "VuaHeThong Pro",
-        "title": "VuaHeThong Pro: document editing, local data handling, and day-to-day productivity",
-        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaHeThong Pro."
+        "module": "VUA HE THONG Pro",
+        "title": "VUA HE THONG Pro: account sign-in, session protection, and workspace stability",
+        "desc": "This release delivers the user-facing account sign-in, session protection, and workspace stability improvements described for VUA HE THONG Pro."
       },
       {
-        "module": "VuaHeThong Pro",
-        "title": "VuaHeThong Pro: document editing, local data handling, and day-to-day productivity",
-        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaHeThong Pro."
+        "module": "VUA HE THONG Pro",
+        "title": "VUA HE THONG Pro: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VUA HE THONG Pro."
       },
       {
-        "module": "VuaHeThong Pro",
-        "title": "VuaHeThong Pro: document editing, local data handling, and day-to-day productivity",
-        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaHeThong Pro."
+        "module": "VUA HE THONG Pro",
+        "title": "VUA HE THONG Pro: document editing, local data handling, and day-to-day productivity",
+        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VUA HE THONG Pro."
       }
     ]
   },
@@ -525,7 +547,7 @@
   {
     "version": "1.0.68",
     "date": "09/12/2026",
-    "highlight": "Version 1.0.68 improves AI Mail, Docs, Sheets, PDF, Slides, Markdown, VuaHeThong Pro.",
+    "highlight": "Version 1.0.68 improves AI Mail, Docs, Sheets, PDF, Slides, Markdown, VUA HE THONG Pro.",
     "features": [
       {
         "module": "AI Mail",
@@ -543,21 +565,21 @@
         "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for Docs, Sheets."
       },
       {
-        "module": "PDF, Slides, Markdown, VuaHeThong Pro",
-        "title": "PDF, Slides, Markdown, VuaHeThong Pro: screen capture, annotation, and image editing",
-        "desc": "This release delivers the user-facing screen capture, annotation, and image editing improvements described for PDF, Slides, Markdown, VuaHeThong Pro."
+        "module": "PDF, Slides, Markdown, VUA HE THONG Pro",
+        "title": "PDF, Slides, Markdown, VUA HE THONG Pro: account sign-in, session protection, and workspace stability",
+        "desc": "This release delivers the user-facing account sign-in, session protection, and workspace stability improvements described for PDF, Slides, Markdown, VUA HE THONG Pro."
       }
     ]
   },
   {
     "version": "1.0.66",
     "date": "03/12/2026",
-    "highlight": "Version 1.0.66 improves VuaHeThong Pro, VuaAI Pro, Docs, Sheets.",
+    "highlight": "Version 1.0.66 improves VUA HE THONG Pro, VuaAI Pro, Docs, Sheets.",
     "features": [
       {
-        "module": "VuaHeThong Pro",
-        "title": "VuaHeThong Pro: whiteboard diagrams, templates, and AI-assisted visual work",
-        "desc": "This release delivers the user-facing whiteboard diagrams, templates, and AI-assisted visual work improvements described for VuaHeThong Pro."
+        "module": "VUA HE THONG Pro",
+        "title": "VUA HE THONG Pro: AI chat session isolation and account switching",
+        "desc": "This release delivers the user-facing AI chat session isolation and account switching improvements described for VUA HE THONG Pro."
       },
       {
         "module": "VuaAI Pro",
@@ -583,8 +605,8 @@
       },
       {
         "module": "VuaAI Pro",
-        "title": "VuaAI Pro: installation, updates, and cross-platform reliability",
-        "desc": "This release delivers the user-facing installation, updates, and cross-platform reliability improvements described for VuaAI Pro."
+        "title": "VuaAI Pro: account sign-in, session protection, and workspace stability",
+        "desc": "This release delivers the user-facing account sign-in, session protection, and workspace stability improvements described for VuaAI Pro."
       },
       {
         "module": "VuaOffice",
@@ -600,8 +622,8 @@
     "features": [
       {
         "module": "Screenshots",
-        "title": "Screenshots: screen capture, annotation, and image editing",
-        "desc": "This release delivers the user-facing screen capture, annotation, and image editing improvements described for Screenshots."
+        "title": "Screenshots: AI chat session isolation and account switching",
+        "desc": "This release delivers the user-facing AI chat session isolation and account switching improvements described for Screenshots."
       },
       {
         "module": "VuaOffice",
@@ -676,8 +698,8 @@
       },
       {
         "module": "VuaOffice",
-        "title": "VuaOffice: document editing, local data handling, and day-to-day productivity",
-        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaOffice."
+        "title": "VuaOffice: account sign-in, session protection, and workspace stability",
+        "desc": "This release delivers the user-facing account sign-in, session protection, and workspace stability improvements described for VuaOffice."
       }
     ]
   },
@@ -698,8 +720,8 @@
       },
       {
         "module": "VuaAI Pro",
-        "title": "VuaAI Pro: document editing, local data handling, and day-to-day productivity",
-        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaAI Pro."
+        "title": "VuaAI Pro: AI chat session isolation and account switching",
+        "desc": "This release delivers the user-facing AI chat session isolation and account switching improvements described for VuaAI Pro."
       }
     ]
   },
@@ -715,8 +737,8 @@
       },
       {
         "module": "VuaAI Pro",
-        "title": "VuaAI Pro: document editing, local data handling, and day-to-day productivity",
-        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaAI Pro."
+        "title": "VuaAI Pro: AI chat session isolation and account switching",
+        "desc": "This release delivers the user-facing AI chat session isolation and account switching improvements described for VuaAI Pro."
       },
       {
         "module": "VuaOffice",
@@ -742,8 +764,8 @@
       },
       {
         "module": "VuaAI Pro",
-        "title": "VuaAI Pro: document editing, local data handling, and day-to-day productivity",
-        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for VuaAI Pro."
+        "title": "VuaAI Pro: AI chat session isolation and account switching",
+        "desc": "This release delivers the user-facing AI chat session isolation and account switching improvements described for VuaAI Pro."
       }
     ]
   },
@@ -1016,8 +1038,8 @@
       },
       {
         "module": "AI Mail",
-        "title": "AI Mail: document editing, local data handling, and day-to-day productivity",
-        "desc": "This release delivers the user-facing document editing, local data handling, and day-to-day productivity improvements described for AI Mail."
+        "title": "AI Mail: account sign-in, session protection, and workspace stability",
+        "desc": "This release delivers the user-facing account sign-in, session protection, and workspace stability improvements described for AI Mail."
       },
       {
         "module": "AI Mail",
