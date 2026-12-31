@@ -1,5 +1,22 @@
 [
   {
+    "version": "1.0.89",
+    "date": "31/12/2026",
+    "highlight": "AI Mail đi theo tài khoản VuaOffice: đăng nhập là có ngay hộp thư từ Webmail và ứng dụng di động, đăng xuất thì gỡ khỏi máy; đăng nhập Outlook bằng ứng dụng chính thức của VuaOffice.",
+    "features": [
+      {
+        "module": "AI Mail",
+        "title": "Hộp thư đi theo tài khoản VuaOffice",
+        "desc": "Đăng nhập tài khoản VuaOffice là hộp thư đã lưu trên Webmail và ứng dụng di động tự thêm vào Mail; đăng xuất thì gỡ hộp thư khỏi máy, tệp dữ liệu .pst đã mở được giữ nguyên. Đổi sang tài khoản khác thì hộp thư của tài khoản cũ được gỡ trước, không lẫn sang tài khoản mới."
+      },
+      {
+        "module": "AI Mail",
+        "title": "Đăng nhập Outlook / Microsoft 365 an toàn hơn",
+        "desc": "Đăng nhập hộp thư Outlook và Microsoft 365 bằng ứng dụng chính thức của VuaOffice, kèm mã xác nhận hiện trên trang đăng nhập để bạn chắc chắn đang cấp quyền đúng chỗ."
+      }
+    ]
+  },
+  {
     "version": "1.0.88",
     "date": "30/12/2026",
     "highlight": "VUA HE THONG Pro chuyển sang đăng nhập an toàn qua tài khoản VuaOffice; VuaAI Pro tách phiên theo tài khoản; AI Mail bảo vệ thư nháp và tránh gửi trùng khi mạng chập chờn.",

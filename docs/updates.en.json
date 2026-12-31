@@ -1,5 +1,22 @@
 [
   {
+    "version": "1.0.89",
+    "date": "31/12/2026",
+    "highlight": "Version 1.0.89 improves AI Mail.",
+    "features": [
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      },
+      {
+        "module": "AI Mail",
+        "title": "AI Mail: mail synchronization, account access, and mailbox management",
+        "desc": "This release delivers the user-facing mail synchronization, account access, and mailbox management improvements described for AI Mail."
+      }
+    ]
+  },
+  {
     "version": "1.0.88",
     "date": "30/12/2026",
     "highlight": "Version 1.0.88 improves VUA HE THONG Pro, VuaAI Pro, AI Mail.",
